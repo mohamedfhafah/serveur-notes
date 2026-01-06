@@ -1,0 +1,45 @@
+plugins {
+    id("java")
+    id("antlr")
+    id("application")
+}
+
+group = "fr.univ_amu.fr.formation.m1info.gla"
+version = "0.1.0"
+
+repositories {
+    mavenCentral()
+}
+
+application {
+    mainClass = "fr.univ_amu.fr.formation.m1info.gla.Main"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+dependencies {
+    implementation("io.javalin:javalin:6.7.0")
+    implementation("org.slf4j:slf4j-simple:2.0.16")
+    implementation("io.javalin:javalin-rendering:6.7.0")
+    implementation("gg.jte:jte:3.2.1")
+    implementation("org.apache.commons:commons-collections4:4.5.0")
+    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.20.1")
+    testImplementation(platform("org.junit:junit-bom:5.10.0"))
+    testImplementation("commons-io:commons-io:2.21.0")
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    antlr("org.antlr:antlr4:4.13.2")
+    testImplementation("org.assertj:assertj-core:3.27.2")
+}
+
+tasks.generateGrammarSource {
+    arguments = arguments + listOf("-visitor")
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
