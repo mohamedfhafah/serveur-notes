@@ -1,4 +1,4 @@
-package fr.univ_amu.fr.formation.m1info.gla.controler;
+package fr.univ_amu.fr.formation.m1info.gla.controller;
 
 import fr.univ_amu.fr.formation.m1info.gla.Main;
 import fr.univ_amu.fr.formation.m1info.gla.data.*;

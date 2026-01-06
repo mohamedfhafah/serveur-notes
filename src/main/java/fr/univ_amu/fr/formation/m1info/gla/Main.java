@@ -1,6 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla;
 
-import fr.univ_amu.fr.formation.m1info.gla.controler.Controller;
+import fr.univ_amu.fr.formation.m1info.gla.controller.Controller;
 
 public class Main {
 
