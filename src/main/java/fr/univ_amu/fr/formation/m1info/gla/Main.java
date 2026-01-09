@@ -1,12 +1,45 @@
 package fr.univ_amu.fr.formation.m1info.gla;
 
-import fr.univ_amu.fr.formation.m1info.gla.controller.Controller;
+import fr.univ_amu.fr.formation.m1info.gla.config.JavalinConfig;
+import fr.univ_amu.fr.formation.m1info.gla.controller.CourseController;
+import fr.univ_amu.fr.formation.m1info.gla.controller.StudentController;
+import fr.univ_amu.fr.formation.m1info.gla.data.*;
+import fr.univ_amu.fr.formation.m1info.gla.model.Course;
+import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
+import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
+import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
+import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
+import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
+import io.javalin.Javalin;
+
+import java.util.List;
 
 public class Main {
 
     public static void main(String[] args) {
-        Controller controller = new Controller();
-        controller.start();
+        var teacherDAO = new InMemoryDAO<Integer, IntegerFactory, TeacherDTO>(new IntegerFactory(-1));
+        var courseDAO = new InMemoryDAO<Integer, IntegerFactory, CourseDTO>(new IntegerFactory(-1));
+        var studentDAO = new InMemoryDAO<Integer, IntegerFactory, StudentDTO>(new IntegerFactory(-1));
+
+        new DataPopulator(teacherDAO, courseDAO, studentDAO).populate();
+
+        TeacherConvertor teacherConvertor = new TeacherConvertor();
+        List<Teacher> teachers = teacherDAO.getAll().stream()
+                .map(teacherConvertor::fromDTO).toList();
+
+        CourseConvertor courseConvertor = new CourseConvertor(teachers);
+        List<Course> courses = courseDAO.getAll().stream()
+                .map(courseConvertor::fromDTO).toList();
+
+        CourseService courseService = new CourseService(courseDAO, teachers);
+        StudentService studentService = new StudentService(studentDAO, courses, teachers);
+
+        Javalin app = new JavalinConfig().getApp();
+        new CourseController(app, courseService);
+        new StudentController(app, studentService);
+
+        app.start();
+
     }
 
 }
