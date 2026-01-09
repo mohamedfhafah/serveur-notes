@@ -24,7 +24,7 @@ public class CourseController {
 
     private void routes(){
         this.app.post("/course/find", ctx -> {
-            List<CourseDTO> listCourse = service.findCourse(ctx.formParam("name"));
+            List<CourseDTO> listCourse = service.findCourseByName(ctx.formParam("name"));
             Map<String, Object> params = new HashMap<>();
             params.put("listCourses", listCourse);
             ctx.render("listcourses.jte", params);
@@ -32,7 +32,7 @@ public class CourseController {
 
         this.app.get("/course/show", ctx -> {
             Integer id = Integer.parseInt(ctx.queryParam("id"));
-            CourseDTO course = service.getCourseDAO().get(id).get();
+            CourseDTO course = service.getCourseById(id).get();
             Map<String, Object> params = new HashMap<>();
             params.put("course", course);
             ctx.render("fillmarks.jte", params);
