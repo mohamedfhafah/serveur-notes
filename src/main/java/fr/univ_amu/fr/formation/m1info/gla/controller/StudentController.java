@@ -16,6 +16,7 @@ public class StudentController {
     public StudentController(Javalin app, StudentService service){
         this.service = service;
         this.app = app;
+        routes();
     }
 
     private void routes(){
@@ -28,7 +29,7 @@ public class StudentController {
 
         this.app.get("/student/show", ctx -> {
             Integer id = Integer.parseInt(ctx.queryParam("id"));
-            StudentDTO student = service.getStudentDAO().get(id).get();
+            StudentDTO student = service.getStudentById(id).get();
             GradeDTO grades = service.getStudentGradeDTO(student);
             Map<String, Object> params = new HashMap<>();
             params.put("grades", grades);
