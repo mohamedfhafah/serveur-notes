@@ -17,18 +17,13 @@ class StudentControllerTest {
     @Test
     @DisplayName("GET /student/show retourne 404 si étudiant non trouvé")
     void showStudent_shouldReturn404WhenNotFound() {
-        // Given
         StudentService mockService = mock(StudentService.class);
         when(mockService.getStudentById(999)).thenReturn(Optional.empty());
-
         Javalin app = Javalin.create();
         new StudentController(app, mockService);
 
         JavalinTest.test(app, (server, client) -> {
-            // When
             var response = client.get("/student/show?id=999");
-
-            // Then
             assertThat(response.code()).isEqualTo(404);
         });
     }
@@ -36,7 +31,6 @@ class StudentControllerTest {
     @Test
     @DisplayName("POST /student/find fonctionne")
     void findStudent_shouldWork() {
-        // Given
         StudentService mockService = mock(StudentService.class);
         List<StudentDTO> students = List.of(
                 new StudentDTO(1, "Dupont", "Jean", List.of(), Map.of()));
@@ -46,10 +40,7 @@ class StudentControllerTest {
         new StudentController(app, mockService);
 
         JavalinTest.test(app, (server, client) -> {
-            // When - POST avec form data
             var response = client.post("/student/find", "name=Dupont&surname=Jean");
-
-            // Then - Le controller doit appeler le service
             verify(mockService).findStudent("Dupont", "Jean");
         });
     }
