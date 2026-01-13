@@ -3,7 +3,7 @@
 @import java.util.List
 
 @param CourseDTO course
-@param List<StudentDTO> students
+@param List<StudentDTO> listStudents
 
 <html>
 
@@ -32,7 +32,7 @@
                 </tr>
             </thead>
             <tbody>
-                @for(StudentDTO student : students)
+                @for(StudentDTO student : listStudents)
                     <tr>
                         <td>${student.name()}</td>
                         <td>${student.surname()}</td>
