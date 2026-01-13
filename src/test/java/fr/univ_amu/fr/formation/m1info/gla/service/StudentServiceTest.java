@@ -31,16 +31,11 @@ class StudentServiceTest {
     @Test
     @DisplayName("findStudent retourne les étudiants correspondant au nom et prénom")
     void findStudent_shouldReturnMatchingStudents() {
-        // Given
         StudentDTO student1 = new StudentDTO(0, "Dupont", "Jean", List.of(), Map.of());
         StudentDTO student2 = new StudentDTO(0, "Durand", "Marie", List.of(), Map.of());
         studentDAO.create(student1);
         studentDAO.create(student2);
-
-        // When
         List<StudentDTO> result = service.findStudent("Dupont", "Jean");
-
-        // Then
         assertThat(result).hasSize(1);
         assertThat(result.get(0).name()).isEqualTo("Dupont");
     }
@@ -48,28 +43,18 @@ class StudentServiceTest {
     @Test
     @DisplayName("findStudent retourne liste vide si aucun match")
     void findStudent_shouldReturnEmptyListWhenNoMatch() {
-        // Given
         StudentDTO student = new StudentDTO(0, "Dupont", "Jean", List.of(), Map.of());
         studentDAO.create(student);
-
-        // When
         List<StudentDTO> result = service.findStudent("Martin", "Pierre");
-
-        // Then
         assertThat(result).isEmpty();
     }
 
     @Test
     @DisplayName("getStudentById retourne l'étudiant si existe")
     void getStudentById_shouldReturnStudentWhenExists() {
-        // Given
         StudentDTO student = new StudentDTO(0, "Dupont", "Jean", List.of(), Map.of());
         int id = studentDAO.create(student);
-
-        // When
         Optional<StudentDTO> result = service.getStudentById(id);
-
-        // Then
         assertThat(result).isPresent();
         assertThat(result.get().name()).isEqualTo("Dupont");
     }
@@ -77,10 +62,7 @@ class StudentServiceTest {
     @Test
     @DisplayName("getStudentById retourne empty si n'existe pas")
     void getStudentById_shouldReturnEmptyWhenNotExists() {
-        // When
         Optional<StudentDTO> result = service.getStudentById(999);
-
-        // Then
         assertThat(result).isEmpty();
     }
 }
