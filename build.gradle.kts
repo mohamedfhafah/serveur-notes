@@ -34,6 +34,9 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     antlr("org.antlr:antlr4:4.13.2")
     testImplementation("org.assertj:assertj-core:3.27.2")
+    testImplementation("org.mockito:mockito-core:5.14.2")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.14.2")
+    testImplementation("io.javalin:javalin-testtools:6.7.0")
 }
 
 tasks.generateGrammarSource {
