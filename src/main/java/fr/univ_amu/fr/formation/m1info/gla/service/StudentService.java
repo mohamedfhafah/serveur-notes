@@ -13,7 +13,7 @@ import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import java.util.List;
 import java.util.Optional;
 
-public class StudentService implements IStudentService {
+public class StudentService {
     private InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO;
     private List<Course> courses;
     private List<Teacher> teachers;

@@ -9,8 +9,7 @@ import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import java.util.List;
 import java.util.Optional;
 
-// ... existing code ...
-public class CourseService implements ICourseService {
+public class CourseService {
     private final InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
     private final List<Teacher> teachers;
     private final CourseConvertor convertor;
