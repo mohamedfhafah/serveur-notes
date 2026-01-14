@@ -1,7 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla.service;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
-import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
@@ -17,15 +16,13 @@ class CourseServiceTest {
 
     private CourseService service;
     private InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
-    private InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO;
     private List<Teacher> teachers;
 
     @BeforeEach
     void setUp() {
         courseDAO = new InMemoryDAO<>(new IntegerFactory(-1));
-        studentDAO = new InMemoryDAO<>(new IntegerFactory(-1));
         teachers = new ArrayList<>();
-        service = new CourseService(courseDAO, studentDAO, teachers);
+        service = new CourseService(courseDAO, teachers);
     }
 
     @Test
