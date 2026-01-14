@@ -1,7 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla.controller;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
-import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
 import io.javalin.Javalin;
 import io.javalin.http.NotFoundResponse;
@@ -36,30 +35,9 @@ public class CourseController {
             Integer id = Integer.parseInt(ctx.queryParam("id"));
             CourseDTO course = service.getCourseById(id)
                     .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + id));
-
-            List<StudentDTO> students = service.getStudentsByCourse(id);
             Map<String, Object> params = new HashMap<>();
             params.put("course", course);
-            params.put("listStudents", students);
             ctx.render("fillmarks.jte", params);
-        });
-
-        this.app.post("/marks/submit", ctx -> {
-
-            int courseId = Integer.parseInt(ctx.formParam("courseId"));
-            String examName = ctx.formParam("examName");
-
-            ctx.formParamMap().forEach((key, values) -> {
-                if (key.startsWith("student_")) {
-                    String val = values.get(0);
-                    if (val != null && !val.isEmpty()) {
-                        int studentId = Integer.parseInt(key.split("_")[1]);
-                        double mark = Double.parseDouble(val);
-                        service.addMarkToStudent(studentId, courseId, examName, mark);
-                    }
-                }
-            });
-            ctx.redirect("/course/show?id=" + courseId);
         });
     }
 }
