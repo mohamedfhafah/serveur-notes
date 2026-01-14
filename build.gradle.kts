@@ -29,6 +29,7 @@ jacoco {
 
 dependencies {
     implementation("io.javalin:javalin:6.7.0")
+    implementation("org.hsqldb:hsqldb:2.7.2")
     implementation("org.slf4j:slf4j-simple:2.0.16")
     implementation("io.javalin:javalin-rendering:6.7.0")
     implementation("gg.jte:jte:3.2.1")
