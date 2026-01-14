@@ -2,6 +2,7 @@ plugins {
     id("java")
     id("antlr")
     id("application")
+    jacoco
 }
 
 group = "fr.univ_amu.fr.formation.m1info.gla"
@@ -19,6 +20,11 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(21)
     }
+}
+
+jacoco {
+    toolVersion = "0.8.13"
+    reportsDirectory = layout.buildDirectory.dir("customJacocoReportDir")
 }
 
 dependencies {
@@ -45,4 +51,15 @@ tasks.generateGrammarSource {
 
 tasks.test {
     useJUnitPlatform()
+    finalizedBy(tasks.jacocoTestReport)
+}
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    reports {
+        xml.required = false
+        csv.required = false
+        html.outputLocation = layout.buildDirectory.dir("jacocoHtml")
+    }
+
 }
