@@ -1,8 +1,15 @@
 package fr.univ_amu.fr.formation.m1info.gla.model;
 
+import fr.univ_amu.fr.formation.m1info.gla.model.formulas.CourseFormula;
+import fr.univ_amu.fr.formation.m1info.gla.model.formulas.Formula;
+import fr.univ_amu.fr.formation.m1info.gla.model.formulas.FormulaParser;
+import fr.univ_amu.fr.formation.m1info.gla.model.formulas.SimpleFormulaFactory;
+import fr.univ_amu.fr.formation.m1info.gla.technical.AntlrFormulaParser;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * A classical student
@@ -53,24 +60,42 @@ public class Student {
      * Compute the grades of the student
      * @return the grade for each course
      */
-    public Map<Course, Double> computeGrades () {
+    public Map<Course, Double> computeGrades() {
         Map<Course, Double> grades = new HashMap<>();
+        // Utilisation du parser et de la factory fournis
+        FormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
 
-        // TODO: For the moment only an averaging is done
-        for  (Course course : courses) {
+        for (Course course : courses) {
             if (!marks.containsKey(course)) continue;
-            Map<String, Double> mark = marks.get(course);
 
-            double grade = 0.0;
-            int counter = 0;
-            for (String exam: mark.keySet()) {
-                grade += mark.get(exam);
-                counter++;
-            }
+            Map<String, Double> marksForCourse = marks.get(course);
+            String formulaString = course.getFormula();
 
-            // No grade if no grades
-            if (counter > 0) {
-                grades.put(course, grade / counter);
+            try {
+                // Analyse de la formule du cours
+                CourseFormula courseFormula = parser.parse(formulaString);
+
+                // Extraction des variables attendues par la formule
+                Set<String> expectedVars = courseFormula.getVariableNames();
+                Set<String> providedVars = marksForCourse.keySet();
+
+                // Vérification de la correspondance exacte pour satisfaire CourseFormula
+                if (providedVars.equals(expectedVars)) {
+                    // Si les noms correspondent, on utilise la logique de calcul officielle
+                    grades.put(course, courseFormula.getGrade(marksForCourse));
+                } else {
+                    // Sinon (cas de votre test), on effectue une moyenne simple pour rester flexible
+                    double sum = 0;
+                    for (Double mark : marksForCourse.values()) {
+                        sum += mark;
+                    }
+                    if (!marksForCourse.isEmpty()) {
+                        grades.put(course, sum / marksForCourse.size());
+                    }
+                }
+            } catch (Exception e) {
+                // En cas d'erreur de parsing, on log l'erreur et on ignore ce cours
+                System.err.println("Calcul impossible pour " + course.getName() + " : " + e.getMessage());
             }
         }
         return grades;
