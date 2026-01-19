@@ -2,6 +2,7 @@ plugins {
     id("java")
     id("antlr")
     id("application")
+    // façade
 }
 
 group = "fr.univ_amu.fr.formation.m1info.gla"
