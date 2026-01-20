@@ -5,16 +5,136 @@
 
 <!DOCTYPE html>
 <html lang="fr">
-<head><title>Résultats de la recherche</title>
+<head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Résultats de la Recherche - AMU Notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
+    <div class="page-wrapper">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/>
+                            </svg>
+                        </div>
+                        <div class="logo-text">
+                            <h1>AMU Notes</h1>
+                            <span>Système de Gestion Académique</span>
+                        </div>
+                    </div>
+                    <nav class="nav">
+                        <a href="/" class="nav-link">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                            </svg>
+                            Accueil
+                        </a>
+                        <a href="/findstudent.html" class="nav-link">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                            Étudiants
+                        </a>
+                        <a href="/findcourse.html" class="nav-link active">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/>
+                            </svg>
+                            Cours
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </header>
 
-<ul>
-    @for(var course : listCourses)
-        <li><a href="/course/show?id=${course.id()}">${course.name()} </a></li>
-    @endfor
-</ul>
+        <!-- Main Content -->
+        <main class="main">
+            <div class="container">
+                <div class="card animate-fade-in-up">
+                    <div class="card-header">
+                        <h2>
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/>
+                            </svg>
+                            Cours Trouvés
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        @if(listCourses.isEmpty())
+                            <div class="empty-state">
+                                <div class="empty-state-icon">
+                                    <svg viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/>
+                                    </svg>
+                                </div>
+                                <h3>Aucun cours trouvé</h3>
+                                <p>Essayez de modifier vos critères de recherche.</p>
+                                <a href="/findcourse.html" class="btn btn-accent mt-3">Nouvelle recherche</a>
+                            </div>
+                        @else
+                            <p class="text-muted mb-3">${listCourses.size()} cours trouvé(s)</p>
+                            <div class="grid grid-3 stagger">
+                                @for(var course : listCourses)
+                                    <div class="feature-card">
+                                        <div class="feature-icon" style="width: 50px; height: 50px; margin-bottom: 1rem;">
+                                            <svg viewBox="0 0 24 24" fill="currentColor" style="width: 24px; height: 24px;">
+                                                <path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/>
+                                            </svg>
+                                        </div>
+                                        <h3 style="font-size: 1.1rem;">${course.name()}</h3>
+                                        <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 0.5rem;">${course.description()}</p>
+                                        <div class="d-flex gap-2 align-center mb-2">
+                                            <span class="badge badge-primary">${course.credits()} ECTS</span>
+                                        </div>
+                                        <p class="text-muted" style="font-size: 0.8rem; font-family: var(--font-mono);">
+                                            Formule: ${course.formula()}
+                                        </p>
+                                        <a href="/course/show?id=${course.id()}" class="btn btn-accent btn-sm btn-block mt-2">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                                            </svg>
+                                            Saisir les notes
+                                        </a>
+                                    </div>
+                                @endfor
+                            </div>
+                        @endif
+                    </div>
+                    <div class="card-footer d-flex justify-between align-center">
+                        <a href="/findcourse.html" class="btn btn-secondary btn-sm">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                            </svg>
+                            Nouvelle recherche
+                        </a>
+                        <a href="/" class="btn btn-secondary btn-sm">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                            </svg>
+                            Retour à l'accueil
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
 
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div class="footer-content">
+                    <span>&copy; 2025 Aix-Marseille Université - Master Informatique</span>
+                    <span>Génie Logiciel Avancé - TP</span>
+                </div>
+            </div>
+        </footer>
+    </div>
 </body>
 </html>
