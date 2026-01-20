@@ -1,7 +1,10 @@
+import java.util.Properties
+
 plugins {
     id("java")
     id("antlr")
     id("application")
+    id("org.flywaydb.flyway") version "11.20.2"
     jacoco
 }
 
@@ -44,7 +47,11 @@ dependencies {
     testImplementation("org.mockito:mockito-core:5.14.2")
     testImplementation("org.mockito:mockito-junit-jupiter:5.14.2")
     testImplementation("io.javalin:javalin-testtools:6.7.0")
+
+    implementation("org.flywaydb:flyway-core:11.20.2")
+    implementation("org.flywaydb:flyway-database-hsqldb:11.20.2")
 }
+
 
 tasks.generateGrammarSource {
     arguments = arguments + listOf("-visitor")
@@ -62,4 +69,19 @@ tasks.jacocoTestReport {
         csv.required = false
         html.outputLocation = layout.buildDirectory.dir("jacocoHtml")
     }
+
+}
+
+val dbProps = Properties().apply {
+    val propFile = file("src/main/resources/configuration.properties")
+    if (propFile.exists()) {
+        propFile.inputStream().use { load(it) }
+    }
+}
+
+flyway {
+    url = dbProps.getProperty("db_url")
+    user = dbProps.getProperty("db_username")
+    password = dbProps.getProperty("db_password") ?: ""
+    locations = arrayOf("classpath:db/migration")
 }
