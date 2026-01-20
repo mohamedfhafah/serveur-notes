@@ -41,7 +41,7 @@ public class DataPopulator {
                         1, Map.of("ET", 8.0, "TP", 12.0)));
         StudentDTO s2 = new StudentDTO(0, "Unel", "Sylvie", List.of(0, 2),
                 Map.of(0, Map.of("ET", 14.0, "CC", 18.0),
-                        2, Map.of("ET", 2.0, "TP", 8.0)));
+                        2, Map.of("ET", 2.0, "CC", 8.0)));
         studentDAO.create(s1);
         studentDAO.create(s2);
     }

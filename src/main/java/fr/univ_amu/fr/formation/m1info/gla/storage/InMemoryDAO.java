@@ -26,7 +26,7 @@ public class InMemoryDAO<K, F extends IdentifierFactory<K>, T extends Identifiab
 
     @Override
     public Optional<T> get(K key) {
-        return elements.stream().filter(s -> s.id() == key).findFirst();
+        return elements.stream().filter(s -> s.id().equals(key)).findFirst();
     }
 
     @Override
@@ -44,13 +44,13 @@ public class InMemoryDAO<K, F extends IdentifierFactory<K>, T extends Identifiab
 
     @Override
     public void update(T element) {
-        elements.removeIf(s -> s.id() == element.id());
+        elements.removeIf(s -> s.id().equals(element.id()));
         elements.add(element);
     }
 
     @Override
     public void delete(T element) {
-        elements.removeIf(s -> s.id() == element.id());
+        elements.removeIf(s -> s.id().equals(element.id()));
     }
 
 }
