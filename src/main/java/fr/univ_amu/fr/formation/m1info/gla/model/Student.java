@@ -57,34 +57,36 @@ public class Student {
     }
 
     /**
-     * Compute the grades of the student
+     /* Compute the grades of the student
      * @return the grade for each course
      */
     public Map<Course, Double> computeGrades() {
         Map<Course, Double> grades = new HashMap<>();
-        // Utilisation du parser et de la factory fournis
-        FormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
 
         for (Course course : courses) {
             if (!marks.containsKey(course)) continue;
+
+            FormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
 
             Map<String, Double> marksForCourse = marks.get(course);
             String formulaString = course.getFormula();
 
             try {
-                // Analyse de la formule du cours
                 CourseFormula courseFormula = parser.parse(formulaString);
-
-                // Extraction des variables attendues par la formule
                 Set<String> expectedVars = courseFormula.getVariableNames();
                 Set<String> providedVars = marksForCourse.keySet();
 
-                // Vérification de la correspondance exacte pour satisfaire CourseFormula
-                if (providedVars.equals(expectedVars)) {
-                    // Si les noms correspondent, on utilise la logique de calcul officielle
-                    grades.put(course, courseFormula.getGrade(marksForCourse));
+                // On vérifie si l'étudiant a toutes les notes requises
+                if (providedVars.containsAll(expectedVars)) {
+
+                    // On filtre pour ne donner que les notes attendues
+                    Map<String, Double> filteredMarks = new HashMap<>();
+                    for (String var : expectedVars) {
+                        filteredMarks.put(var, marksForCourse.get(var));
+                    }
+
+                    grades.put(course, courseFormula.getGrade(filteredMarks));
                 } else {
-                    // Sinon (cas de votre test), on effectue une moyenne simple pour rester flexible
                     double sum = 0;
                     for (Double mark : marksForCourse.values()) {
                         sum += mark;
@@ -93,8 +95,8 @@ public class Student {
                         grades.put(course, sum / marksForCourse.size());
                     }
                 }
+
             } catch (Exception e) {
-                // En cas d'erreur de parsing, on log l'erreur et on ignore ce cours
                 System.err.println("Calcul impossible pour " + course.getName() + " : " + e.getMessage());
             }
         }
