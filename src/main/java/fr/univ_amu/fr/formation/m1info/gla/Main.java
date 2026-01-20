@@ -1,8 +1,7 @@
 package fr.univ_amu.fr.formation.m1info.gla;
 
-import fr.univ_amu.fr.formation.m1info.gla.config.JavalinConfig;
-import fr.univ_amu.fr.formation.m1info.gla.controller.CourseController;
-import fr.univ_amu.fr.formation.m1info.gla.controller.StudentController;
+import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
+import fr.univ_amu.fr.formation.m1info.gla.controller.ConcreteAppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.*;
 import fr.univ_amu.fr.formation.m1info.gla.model.Course;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
@@ -10,19 +9,25 @@ import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
 import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
-import io.javalin.Javalin;
+import fr.univ_amu.fr.formation.m1info.gla.view.ConcreteWebView;
+import fr.univ_amu.fr.formation.m1info.gla.view.WebView;
+import fr.univ_amu.fr.formation.m1info.gla.view.handlers.CourseRouteHandler;
+import fr.univ_amu.fr.formation.m1info.gla.view.handlers.HomeRouteHandler;
+import fr.univ_amu.fr.formation.m1info.gla.view.handlers.StudentRouteHandler;
 
 import java.util.List;
 
 public class Main {
 
     public static void main(String[] args) {
+        // 1. Storage & Data Setup
         var teacherDAO = new InMemoryDAO<Integer, IntegerFactory, TeacherDTO>(new IntegerFactory(-1));
         var courseDAO = new InMemoryDAO<Integer, IntegerFactory, CourseDTO>(new IntegerFactory(-1));
         var studentDAO = new InMemoryDAO<Integer, IntegerFactory, StudentDTO>(new IntegerFactory(-1));
 
         new DataPopulator(teacherDAO, courseDAO, studentDAO).populate();
 
+        // 2. Converters & Models
         TeacherConvertor teacherConvertor = new TeacherConvertor();
         List<Teacher> teachers = teacherDAO.getAll().stream()
                 .map(teacherConvertor::fromDTO).toList();
@@ -31,15 +36,23 @@ public class Main {
         List<Course> courses = courseDAO.getAll().stream()
                 .map(courseConvertor::fromDTO).toList();
 
+        // 3. Services
         CourseService courseService = new CourseService(courseDAO, studentDAO, teachers);
         StudentService studentService = new StudentService(studentDAO, courses, teachers);
 
-        Javalin app = new JavalinConfig().getApp();
-        new CourseController(app, courseService);
-        new StudentController(app, studentService);
+        // 4. Controller (Business Logic)
+        AppController appController = new ConcreteAppController(studentService, courseService);
 
-        app.start();
+        // 5. View (Web Server)
+        WebView webView = new ConcreteWebView();
+        webView.setController(appController);
 
+        // 6. Register Routes
+        webView.registerRouteHandler(new HomeRouteHandler());
+        webView.registerRouteHandler(new StudentRouteHandler());
+        webView.registerRouteHandler(new CourseRouteHandler());
+
+        // 7. Start Server
+        webView.start(8080);
     }
-
 }
