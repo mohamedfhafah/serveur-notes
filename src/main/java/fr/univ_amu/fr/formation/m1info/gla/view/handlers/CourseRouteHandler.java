@@ -4,6 +4,7 @@ import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.view.RouteHandler;
 import io.javalin.Javalin;
+import io.javalin.http.BadRequestResponse;
 import io.javalin.http.NotFoundResponse;
 
 import java.util.HashMap;
@@ -34,7 +35,14 @@ public class CourseRouteHandler implements RouteHandler {
             if (idParam == null) {
                 throw new NotFoundResponse("Course ID is missing");
             }
-            int id = Integer.parseInt(idParam);
+
+            int id;
+            try {
+                id = Integer.parseInt(idParam);
+            } catch (NumberFormatException e) {
+                throw new BadRequestResponse("ID must be a number");
+            }
+
             CourseDTO course = controller.getCourseById(id)
                     .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + id));
 
