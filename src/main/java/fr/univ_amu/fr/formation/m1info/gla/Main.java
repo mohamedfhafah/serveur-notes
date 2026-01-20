@@ -1,5 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla;
 
+import fr.univ_amu.fr.formation.m1info.gla.config.ConfigurationManager;
 import fr.univ_amu.fr.formation.m1info.gla.config.JavalinConfig;
 import fr.univ_amu.fr.formation.m1info.gla.controller.CourseController;
 import fr.univ_amu.fr.formation.m1info.gla.controller.StudentController;
@@ -11,12 +12,14 @@ import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import io.javalin.Javalin;
+import org.flywaydb.core.Flyway;
 
 import java.util.List;
 
 public class Main {
 
     public static void main(String[] args) {
+        setupDatabase();
         var teacherDAO = new InMemoryDAO<Integer, IntegerFactory, TeacherDTO>(new IntegerFactory(-1));
         var courseDAO = new InMemoryDAO<Integer, IntegerFactory, CourseDTO>(new IntegerFactory(-1));
         var studentDAO = new InMemoryDAO<Integer, IntegerFactory, StudentDTO>(new IntegerFactory(-1));
@@ -40,6 +43,16 @@ public class Main {
 
         app.start();
 
+    }
+
+    private static void setupDatabase() {
+        Flyway flyway = Flyway.configure()
+                .dataSource(
+                        ConfigurationManager.getProperty("db_url"),
+                        ConfigurationManager.getProperty("db_username"),
+                        ConfigurationManager.getProperty("db_password")
+                ).load();
+        flyway.migrate();
     }
 
 }
