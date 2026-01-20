@@ -3,7 +3,6 @@ package fr.univ_amu.fr.formation.m1info.gla.technical;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.CourseFormula;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.SimpleFormulaFactory;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.ToStringFormulaVisitor;
-import fr.univ_amu.fr.formation.m1info.gla.technical.FormulaParserException;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -35,35 +34,35 @@ public class AntlrFormulaParserTest {
     }
 
     @Test
-    public void testThrownExceptions_WithEmptyValuesForGrades(){
+    public void testThrownExceptions_WithEmptyValuesForGrades() {
         AntlrFormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
         CourseFormula courseFormula = parser.parse("0,5 * A + 0,5 * B");
-        assertThatThrownBy(()-> courseFormula.getGrade(null))
+        assertThatThrownBy(() -> courseFormula.getGrade(null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("No grades provided for the course.");
-        Map<String,Double> values1 = Map.of();
-        assertThatThrownBy(()-> courseFormula.getGrade(values1))
+        Map<String, Double> values1 = Map.of();
+        assertThatThrownBy(() -> courseFormula.getGrade(values1))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("No grades provided for the course.");
     }
 
     @Test
-    public void testThrownExceptions_WithNonMatchingValuesForGrades(){
+    public void testThrownExceptions_WithNonMatchingValuesForGrades() {
         AntlrFormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
         CourseFormula courseFormula = parser.parse("0,5 * A + 0,5 * B");
         var values2 = Map.of("A", 12.0, "B", 14.0, "C", 16.0);
-        assertThatThrownBy(()-> courseFormula.getGrade(values2))
+        assertThatThrownBy(() -> courseFormula.getGrade(values2))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Grades provided do not match the course variables.");
 
         var values3 = Map.of("A", 12.0);
-        assertThatThrownBy(()-> courseFormula.getGrade(values3))
+        assertThatThrownBy(() -> courseFormula.getGrade(values3))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Grades provided do not match the course variables.");
     }
 
     @Test
-    public void testFormulaVisitorToString(){
+    public void testFormulaVisitorToString() {
         AntlrFormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
         CourseFormula courseFormula = parser.parse("max(ET; 0,5 * ET + 0,5 * CC)");
         String formatedFormulaString = new ToStringFormulaVisitor().getString(courseFormula);
@@ -71,20 +70,19 @@ public class AntlrFormulaParserTest {
     }
 
     @Test
-    public void parseInvalidFormula(){
+    public void parseInvalidFormula() {
         AntlrFormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
-        assertThatThrownBy(()-> parser.parse("0,5 ** A + 0,5 * B"));
+        assertThatThrownBy(() -> parser.parse("0,5 ** A + 0,5 * B"));
     }
 
     @Test
-    public void parseInvalidFormula2(){
+    public void parseInvalidFormula2() {
         AntlrFormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
-        assertThatThrownBy(()-> parser.parse("aa"))
+        assertThatThrownBy(() -> parser.parse("aa"))
                 .isInstanceOf(FormulaParserException.class)
                 .hasMessageStartingWith("Error while parsing formula")
                 .hasMessageContaining("position 0")
                 .hasMessageContaining("mismatched input 'a'");
     }
-
 
 }
