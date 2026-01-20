@@ -1,0 +1,46 @@
+package fr.univ_amu.fr.formation.m1info.gla.view.handlers;
+
+import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
+import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.view.RouteHandler;
+import io.javalin.Javalin;
+import io.javalin.http.NotFoundResponse;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Handles routes related to Courses.
+ * Migrated from CourseController.
+ */
+public class CourseRouteHandler implements RouteHandler {
+
+    @Override
+    public void registerRoutes(Javalin app, AppController controller) {
+
+        // Search courses
+        app.post("/course/find", ctx -> {
+            String name = ctx.formParam("name");
+            List<CourseDTO> listCourse = controller.findCoursesByName(name);
+            Map<String, Object> params = new HashMap<>();
+            params.put("listCourses", listCourse);
+            ctx.render("listcourses.jte", params);
+        });
+
+        // Show course details (fill marks page)
+        app.get("/course/show", ctx -> {
+            String idParam = ctx.queryParam("id");
+            if (idParam == null) {
+                throw new NotFoundResponse("Course ID is missing");
+            }
+            int id = Integer.parseInt(idParam);
+            CourseDTO course = controller.getCourseById(id)
+                    .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + id));
+
+            Map<String, Object> params = new HashMap<>();
+            params.put("course", course);
+            ctx.render("fillmarks.jte", params);
+        });
+    }
+}
