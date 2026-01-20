@@ -41,4 +41,4 @@ bin/
 .DS_Store
 /src/main/antlr/gen/*
 /src/main/antlr/*.tokens
-/src/main/gen
+/src/main/genraport.md

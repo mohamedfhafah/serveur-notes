@@ -24,6 +24,7 @@ public class ConcreteWebView implements WebView {
     private Javalin app;
     private AppController controller;
     private final List<RouteHandler> routeHandlers = new ArrayList<>();
+    private final java.util.Set<RouteHandler> registeredHandlers = new java.util.HashSet<>();
 
     public ConcreteWebView() {
         try {
@@ -57,8 +58,9 @@ public class ConcreteWebView implements WebView {
     @Override
     public void registerRouteHandler(RouteHandler routeHandler) {
         this.routeHandlers.add(routeHandler);
-        if (this.controller != null && this.app != null) {
+        if (this.controller != null && this.app != null && !registeredHandlers.contains(routeHandler)) {
             routeHandler.registerRoutes(this.app, this.controller);
+            registeredHandlers.add(routeHandler);
         }
     }
 
@@ -67,7 +69,10 @@ public class ConcreteWebView implements WebView {
         this.controller = controller;
         if (this.app != null) {
             for (RouteHandler handler : routeHandlers) {
-                handler.registerRoutes(this.app, this.controller);
+                if (!registeredHandlers.contains(handler)) {
+                    handler.registerRoutes(this.app, this.controller);
+                    registeredHandlers.add(handler);
+                }
             }
         }
     }
