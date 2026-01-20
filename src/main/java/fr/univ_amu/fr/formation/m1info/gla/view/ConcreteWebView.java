@@ -26,9 +26,7 @@ public class ConcreteWebView implements WebView {
     private final List<RouteHandler> routeHandlers = new ArrayList<>();
 
     public ConcreteWebView() {
-        // Configuration JTE et Javalin
         try {
-            // Utilisation du même mécanisme de résolution de template que JavalinConfig
             URI templateDir = Objects.requireNonNull(Main.class.getResource("/templates/")).toURI();
             CodeResolver codeResolver = new DirectoryCodeResolver(Path.of(templateDir));
             TemplateEngine templateEngine = TemplateEngine.create(codeResolver, ContentType.Html);
@@ -67,8 +65,6 @@ public class ConcreteWebView implements WebView {
     @Override
     public void setController(AppController controller) {
         this.controller = controller;
-        // Si des handlers sont déjà enregistrés, on peut initialiser leurs routes
-        // maintenant si l'app est prête
         if (this.app != null) {
             for (RouteHandler handler : routeHandlers) {
                 handler.registerRoutes(this.app, this.controller);
