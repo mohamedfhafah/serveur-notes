@@ -44,16 +44,12 @@ class StudentTest {
         Course projetCourse = new Course(4, "PROJ", "Projet", 3, "max(A;B)", teacher);
         student.getCourses().add(projetCourse);
 
-        // GL  (12+10)/2 = 11.0
         student.addMark(student.getCourses().getFirst(), "CC1", 12.0);
         student.addMark(student.getCourses().getFirst(), "CC2", 10.0);
 
-        // MATH   -> 0.5*10 + 0.5*16 = 5 + 8 = 13.0
         student.addMark(mathCourse, "CC", 10.0);
         student.addMark(mathCourse, "ET", 16.0);
 
-
-        // PROJ ->  max(14, 18) = 18.0
         student.addMark(projetCourse, "A", 14.0);
         student.addMark(projetCourse, "B", 18.0);
 
@@ -61,13 +57,10 @@ class StudentTest {
 
         assertEquals(3, grades.size());
 
-        // GL : Moyenne simple
         assertEquals(11.0, grades.get(student.getCourses().getFirst()), 0.001);
 
-        // MATH : Calcul formule   0.5*CC+0.5*ET
         assertEquals(13.0, grades.get(mathCourse), 0.001);
 
-        // PROJ : Calcul formule (max)
         assertEquals(18.0, grades.get(projetCourse), 0.001);
     }
 

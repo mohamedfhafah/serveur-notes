@@ -1,7 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla.model;
 
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.CourseFormula;
-import fr.univ_amu.fr.formation.m1info.gla.model.formulas.Formula;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.FormulaParser;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.SimpleFormulaFactory;
 import fr.univ_amu.fr.formation.m1info.gla.technical.AntlrFormulaParser;
@@ -10,12 +9,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * A classical student
  */
 public class Student {
-
+    private static final Logger LOGGER = Logger.getLogger(Student.class.getName());
     /**
      * The identifier of the student (-1 if not in database)
      */
@@ -57,7 +58,7 @@ public class Student {
     }
 
     /**
-     /* Compute the grades of the student
+     * Compute the grades of the student
      * @return the grade for each course
      */
     public Map<Course, Double> computeGrades() {
@@ -70,34 +71,41 @@ public class Student {
 
             Map<String, Double> marksForCourse = marks.get(course);
             String formulaString = course.getFormula();
+            boolean computedViaFormula = false;
 
-            try {
-                CourseFormula courseFormula = parser.parse(formulaString);
-                Set<String> expectedVars = courseFormula.getVariableNames();
-                Set<String> providedVars = marksForCourse.keySet();
+            if (formulaString != null && !formulaString.trim().isEmpty()) {
+                try {
+                    CourseFormula courseFormula = parser.parse(formulaString);
+                    Set<String> expectedVars = courseFormula.getVariableNames();
+                    Set<String> providedVars = marksForCourse.keySet();
 
-                // On vérifie si l'étudiant a toutes les notes requises
-                if (providedVars.containsAll(expectedVars)) {
+                    if (providedVars.containsAll(expectedVars)) {
 
-                    // On filtre pour ne donner que les notes attendues
-                    Map<String, Double> filteredMarks = new HashMap<>();
-                    for (String var : expectedVars) {
-                        filteredMarks.put(var, marksForCourse.get(var));
+                        Map<String, Double> filteredMarks = new HashMap<>();
+                        for (String var : expectedVars) {
+                            filteredMarks.put(var, marksForCourse.get(var));
+                        }
+
+                        grades.put(course, courseFormula.getGrade(filteredMarks));
+                        computedViaFormula = true;
                     }
 
-                    grades.put(course, courseFormula.getGrade(filteredMarks));
-                } else {
+                } catch (Exception e) {
+                    LOGGER.log(Level.WARNING, "Échec calcul formule.",
+                            new Object[]{course.getName(), e.getMessage()});
+                }
+            } else {
+                LOGGER.log(Level.INFO, "Absence de formule pour . Utilisation de la moyenne.", course.getName());
+            }
+
+            if (!computedViaFormula) {
+                if (!marksForCourse.isEmpty()) {
                     double sum = 0;
                     for (Double mark : marksForCourse.values()) {
                         sum += mark;
                     }
-                    if (!marksForCourse.isEmpty()) {
-                        grades.put(course, sum / marksForCourse.size());
-                    }
+                    grades.put(course, sum / marksForCourse.size());
                 }
-
-            } catch (Exception e) {
-                System.err.println("Calcul impossible pour " + course.getName() + " : " + e.getMessage());
             }
         }
         return grades;
