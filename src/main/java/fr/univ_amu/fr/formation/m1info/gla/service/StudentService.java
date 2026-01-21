@@ -74,4 +74,20 @@ public class StudentService {
         student.addMark(course, examName, mark);
         studentDAO.update(convertor.toDTO(student));
     }
+
+    /**
+     * Add a mark to a student for a specific course (by ID) and exam
+     * 
+     * @param studentId the student ID
+     * @param courseId  the course ID
+     * @param examName  the name of the exam (e.g., "ET", "CC", "TP")
+     * @param mark      the grade value
+     */
+    public void addMarkToStudent(int studentId, int courseId, String examName, double mark) {
+        Course course = courses.stream()
+                .filter(c -> c.getId() == courseId)
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Cours non trouvé avec id: " + courseId));
+        addMarkToStudent(studentId, course, examName, mark);
+    }
 }
