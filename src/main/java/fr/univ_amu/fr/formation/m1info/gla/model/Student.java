@@ -55,7 +55,6 @@ public class Student {
      */
     public Map<Course, Double> computeGrades () {
         Map<Course, Double> grades = new HashMap<>();
-
         // TODO: For the moment only an averaging is done
         for  (Course course : courses) {
             if (!marks.containsKey(course)) continue;

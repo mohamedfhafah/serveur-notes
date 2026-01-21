@@ -36,7 +36,6 @@ public class CourseController {
             Integer id = Integer.parseInt(ctx.queryParam("id"));
             CourseDTO course = service.getCourseById(id)
                     .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + id));
-
             List<StudentDTO> students = service.getStudentsByCourse(id);
             Map<String, Object> params = new HashMap<>();
             params.put("course", course);
