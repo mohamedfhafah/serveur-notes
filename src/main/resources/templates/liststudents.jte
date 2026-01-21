@@ -1,4 +1,4 @@
-@import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO
+@import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO
 @import java.util.List
 
 @param List<StudentDTO> listStudents

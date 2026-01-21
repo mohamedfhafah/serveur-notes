@@ -1,6 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla.controller;
 
-import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;

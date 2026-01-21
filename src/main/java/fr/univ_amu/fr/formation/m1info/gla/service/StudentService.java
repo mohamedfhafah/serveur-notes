@@ -1,9 +1,9 @@
 package fr.univ_amu.fr.formation.m1info.gla.service;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.GradeConvertor;
-import fr.univ_amu.fr.formation.m1info.gla.data.GradeDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.GradeDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.StudentConvertor;
-import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.model.Course;
 import fr.univ_amu.fr.formation.m1info.gla.model.Student;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;

@@ -1,7 +1,7 @@
 package fr.univ_amu.fr.formation.m1info.gla.storage.xml;
 
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-import fr.univ_amu.fr.formation.m1info.gla.data.formulas.CourseFormulaDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseFormulaDTO;
 
 public class FormulaCourseDTOXMLConvertor {
     String toXML(CourseFormulaDTO courseFormulaDTO){

@@ -1,6 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla.storage;
 
-import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
