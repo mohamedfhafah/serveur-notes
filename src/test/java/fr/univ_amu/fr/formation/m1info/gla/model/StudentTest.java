@@ -32,6 +32,41 @@ class StudentTest {
         assertEquals(11.0, grades.get(student.getCourses().getFirst()), 0.0);
     }
 
+
+    @Test
+    void testComputeGradesGeneralEtComplet() {
+        Student student = buildStudent();
+        Teacher teacher = new Teacher(1, "A", "B");
+
+        Course mathCourse = new Course(3, "MATH", "Maths", 6, "0.5*CC+0.5*ET", teacher);
+        student.getCourses().add(mathCourse);
+
+        Course projetCourse = new Course(4, "PROJ", "Projet", 3, "max(A;B)", teacher);
+        student.getCourses().add(projetCourse);
+
+        student.addMark(student.getCourses().getFirst(), "CC1", 12.0);
+        student.addMark(student.getCourses().getFirst(), "CC2", 10.0);
+
+        student.addMark(mathCourse, "CC", 10.0);
+        student.addMark(mathCourse, "ET", 16.0);
+
+        student.addMark(projetCourse, "A", 14.0);
+        student.addMark(projetCourse, "B", 18.0);
+
+        Map<Course, Double> grades = student.computeGrades();
+
+        assertEquals(3, grades.size());
+
+        assertEquals(11.0, grades.get(student.getCourses().getFirst()), 0.001);
+
+        assertEquals(13.0, grades.get(mathCourse), 0.001);
+
+        assertEquals(18.0, grades.get(projetCourse), 0.001);
+    }
+
+
+
+
     @Test
     void getMarks() {
         Student student = buildStudent();
