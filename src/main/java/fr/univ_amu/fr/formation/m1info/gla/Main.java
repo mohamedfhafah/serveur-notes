@@ -31,11 +31,11 @@ public class Main {
         List<Course> courses = courseDAO.getAll().stream()
                 .map(courseConvertor::fromDTO).toList();
 
-        CourseService courseService = new CourseService(courseDAO, studentDAO, teachers);
+        CourseService courseService = new CourseService(courseDAO, teachers);
         StudentService studentService = new StudentService(studentDAO, courses, teachers);
 
         Javalin app = new JavalinConfig().getApp();
-        new CourseController(app, courseService);
+        new CourseController(app, courseService, studentService, teachers);
         new StudentController(app, studentService);
 
         app.start();

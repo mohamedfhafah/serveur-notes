@@ -1,8 +1,12 @@
 package fr.univ_amu.fr.formation.m1info.gla.controller;
 
+import fr.univ_amu.fr.formation.m1info.gla.data.CourseConvertor;
 import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO;
+import fr.univ_amu.fr.formation.m1info.gla.model.Course;
+import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
+import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
 import io.javalin.Javalin;
 import io.javalin.http.NotFoundResponse;
 
@@ -12,14 +16,21 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * CourseController must contain all routes for managing Course
+ * CourseController handles all routes for managing Courses.
+ * Uses CourseService for course operations and StudentService for student
+ * operations.
  */
 public class CourseController {
     private final Javalin app;
     private final CourseService courseService;
+    private final StudentService studentService;
+    private final List<Teacher> teachers;
 
-    public CourseController(Javalin app, CourseService courseService) {
+    public CourseController(Javalin app, CourseService courseService, StudentService studentService,
+            List<Teacher> teachers) {
         this.courseService = courseService;
+        this.studentService = studentService;
+        this.teachers = teachers;
         this.app = app;
         routes();
     }
@@ -39,8 +50,8 @@ public class CourseController {
             CourseDTO course = courseService.getCourseById(id)
                     .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + id));
 
-            // Get students enrolled in this course
-            List<StudentDTO> students = courseService.getStudentsByCourse(id);
+            // Get students enrolled in this course (from StudentService)
+            List<StudentDTO> students = studentService.getStudentsByCourse(id);
 
             // Get grade names from the course formula (ET, CC, TP, etc.)
             Set<String> gradeNames = courseService.getGradeNamesFromFormula(course);
@@ -55,12 +66,16 @@ public class CourseController {
         // Save marks for students
         this.app.post("/course/savemarks", ctx -> {
             Integer courseId = Integer.parseInt(ctx.formParam("courseId"));
-            CourseDTO course = courseService.getCourseById(courseId)
+            CourseDTO courseDTO = courseService.getCourseById(courseId)
                     .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + courseId));
 
-            // Get students enrolled in this course
-            List<StudentDTO> students = courseService.getStudentsByCourse(courseId);
-            Set<String> gradeNames = courseService.getGradeNamesFromFormula(course);
+            // Convert CourseDTO to Course for the addMarkToStudent method
+            CourseConvertor courseConvertor = new CourseConvertor(teachers);
+            Course course = courseConvertor.fromDTO(courseDTO);
+
+            // Get students enrolled in this course (from StudentService)
+            List<StudentDTO> students = studentService.getStudentsByCourse(courseId);
+            Set<String> gradeNames = courseService.getGradeNamesFromFormula(courseDTO);
 
             // Process form data and save marks for each student
             for (StudentDTO student : students) {
@@ -70,7 +85,7 @@ public class CourseController {
                     if (value != null && !value.isEmpty()) {
                         try {
                             double mark = Double.parseDouble(value);
-                            courseService.addMarkToStudent(student.id(), courseId, gradeName, mark);
+                            studentService.addMarkToStudent(student.id(), course, gradeName, mark);
                         } catch (NumberFormatException e) {
                             // Skip invalid values
                         }

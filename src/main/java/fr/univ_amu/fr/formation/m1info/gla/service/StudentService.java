@@ -14,9 +14,9 @@ import java.util.List;
 import java.util.Optional;
 
 public class StudentService {
-    private InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO;
-    private List<Course> courses;
-    private List<Teacher> teachers;
+    private final InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO;
+    private final List<Course> courses;
+    private final List<Teacher> teachers;
     private final StudentConvertor convertor;
 
     public StudentService(InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO,
@@ -46,4 +46,32 @@ public class StudentService {
         return studentDAO.get(id);
     }
 
+    /**
+     * Get all students enrolled in a specific course
+     * 
+     * @param courseId the course ID
+     * @return list of students enrolled in that course
+     */
+    public List<StudentDTO> getStudentsByCourse(int courseId) {
+        return studentDAO.getAll().stream()
+                .filter(s -> s.courses().contains(courseId))
+                .toList();
+    }
+
+    /**
+     * Add a mark to a student for a specific course and exam
+     * 
+     * @param studentId the student ID
+     * @param course    the course object
+     * @param examName  the name of the exam (e.g., "ET", "CC", "TP")
+     * @param mark      the grade value
+     */
+    public void addMarkToStudent(int studentId, Course course, String examName, double mark) {
+        StudentDTO studentDto = studentDAO.get(studentId)
+                .orElseThrow(() -> new RuntimeException("Étudiant non trouvé"));
+
+        Student student = convertor.fromDTO(studentDto);
+        student.addMark(course, examName, mark);
+        studentDAO.update(convertor.toDTO(student));
+    }
 }
