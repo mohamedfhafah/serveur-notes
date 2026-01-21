@@ -1,5 +1,6 @@
-package fr.univ_amu.fr.formation.m1info.gla.data.formulas;
+package fr.univ_amu.fr.formation.m1info.gla.data.dto;
 
+import fr.univ_amu.fr.formation.m1info.gla.data.formulas.FormulaNode;
 import org.apache.commons.collections4.CollectionUtils;
 
 import java.util.List;

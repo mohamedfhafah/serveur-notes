@@ -1,7 +1,11 @@
 package fr.univ_amu.fr.formation.m1info.gla.data;
 
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.DAO;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 
@@ -18,7 +22,7 @@ public class DataPopulator {
         this.studentDAO = studentDAO;
     }
 
-    public void populate() {
+    public void populate() throws SQLException {
         TeacherDTO t1 = new TeacherDTO(0, "Lacroix", "Albert");
         TeacherDTO t2 = new TeacherDTO(1, "Harry", "Berthe");
         TeacherDTO t3 = new TeacherDTO(2, "Oye", "Hildegarde");

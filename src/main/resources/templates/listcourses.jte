@@ -1,4 +1,4 @@
-@import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO
+@import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO
 @import java.util.List
 
 @param List<CourseDTO> listCourses

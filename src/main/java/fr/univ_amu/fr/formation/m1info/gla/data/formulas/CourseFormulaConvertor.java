@@ -1,6 +1,7 @@
 package fr.univ_amu.fr.formation.m1info.gla.data.formulas;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.Convertor;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseFormulaDTO;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.CourseFormula;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.FormulaFactory;
 import java.util.HashSet;
