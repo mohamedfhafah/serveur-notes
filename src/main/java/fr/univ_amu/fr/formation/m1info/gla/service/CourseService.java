@@ -17,16 +17,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-public class CourseService implements ICourseService {
+public class CourseService {
     private final InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
+    private final InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO;
     private final List<Teacher> teachers;
     private final CourseConvertor convertor;
-    private final InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO;
     private final AntlrFormulaParser formulaParser;
 
     public CourseService(InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO,
-                         InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO,
-                         List<Teacher> teachers) {
+            InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO,
+            List<Teacher> teachers) {
         this.courseDAO = courseDAO;
         this.studentDAO = studentDAO;
         this.teachers = teachers;
@@ -56,6 +56,7 @@ public class CourseService implements ICourseService {
 
     /**
      * Get the variable names (grade names) from the course formula
+     * 
      * @param courseDTO the course
      * @return set of variable names (e.g., "ET", "CC", "TP")
      */

@@ -2,7 +2,7 @@ plugins {
     id("java")
     id("antlr")
     id("application")
-    // façade
+    jacoco
 }
 
 group = "fr.univ_amu.fr.formation.m1info.gla"
@@ -22,6 +22,11 @@ java {
     }
 }
 
+jacoco {
+    toolVersion = "0.8.13"
+    reportsDirectory = layout.buildDirectory.dir("customJacocoReportDir")
+}
+
 dependencies {
     implementation("io.javalin:javalin:6.7.0")
     implementation("org.slf4j:slf4j-simple:2.0.16")
@@ -35,6 +40,9 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     antlr("org.antlr:antlr4:4.13.2")
     testImplementation("org.assertj:assertj-core:3.27.2")
+    testImplementation("org.mockito:mockito-core:5.14.2")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.14.2")
+    testImplementation("io.javalin:javalin-testtools:6.7.0")
 }
 
 tasks.generateGrammarSource {
@@ -43,4 +51,14 @@ tasks.generateGrammarSource {
 
 tasks.test {
     useJUnitPlatform()
+    finalizedBy(tasks.jacocoTestReport)
+}
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    reports {
+        xml.required = false
+        csv.required = false
+        html.outputLocation = layout.buildDirectory.dir("jacocoHtml")
+    }
 }
