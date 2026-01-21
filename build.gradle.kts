@@ -47,6 +47,7 @@ dependencies {
     testImplementation("org.mockito:mockito-core:5.14.2")
     testImplementation("org.mockito:mockito-junit-jupiter:5.14.2")
     testImplementation("io.javalin:javalin-testtools:6.7.0")
+    testImplementation("com.h2database:h2:2.3.232")
 
     implementation("org.flywaydb:flyway-core:11.20.2")
     implementation("org.flywaydb:flyway-database-hsqldb:11.20.2")
