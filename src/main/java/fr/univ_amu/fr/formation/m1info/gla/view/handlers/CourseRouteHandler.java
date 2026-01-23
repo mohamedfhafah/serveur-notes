@@ -15,7 +15,7 @@ import java.util.Set;
 
 /**
  * Handles routes related to Courses.
- * Migrated from CourseController.
+ * Migrated from legacy CourseController (removed).
  */
 public class CourseRouteHandler implements RouteHandler {
 

@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * Handles routes related to Students.
- * Migrated from StudentController.
+ * Migrated from legacy StudentController (removed).
  */
 public class StudentRouteHandler implements RouteHandler {
 
