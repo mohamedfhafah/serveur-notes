@@ -59,7 +59,18 @@ public class CourseRouteHandler implements RouteHandler {
 
         // Save marks for students
         app.post("/course/savemarks", ctx -> {
-            Integer courseId = Integer.parseInt(ctx.formParam("courseId"));
+            String courseIdParam = ctx.formParam("courseId");
+            if (courseIdParam == null) {
+                throw new BadRequestResponse("Course ID is missing");
+            }
+
+            int courseId;
+            try {
+                courseId = Integer.parseInt(courseIdParam);
+            } catch (NumberFormatException e) {
+                throw new BadRequestResponse("Course ID must be a number");
+            }
+
             CourseDTO course = controller.getCourseById(courseId)
                     .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + courseId));
             List<StudentDTO> students = controller.getStudentsByCourse(courseId);
@@ -70,12 +81,18 @@ public class CourseRouteHandler implements RouteHandler {
                     String paramName = "grade_" + student.id() + "_" + gradeName;
                     String value = ctx.formParam(paramName);
                     if (value != null && !value.isEmpty()) {
+                        double mark;
                         try {
-                            double mark = Double.parseDouble(value);
-                            controller.addMarkToStudent(student.id(), courseId, gradeName, mark);
+                            mark = Double.parseDouble(value);
                         } catch (NumberFormatException e) {
-                            // Ignore invalid values
+                            throw new BadRequestResponse("Mark must be a number");
                         }
+
+                        if (mark < 0 || mark > 20) {
+                            throw new BadRequestResponse("Mark must be between 0 and 20");
+                        }
+
+                        controller.addMarkToStudent(student.id(), courseId, gradeName, mark);
                     }
                 }
             }
