@@ -4,6 +4,9 @@ import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.GradeDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.TeacherDTO;
+import fr.univ_amu.fr.formation.m1info.gla.facade.CourseFacade;
+import fr.univ_amu.fr.formation.m1info.gla.facade.StudentFacade;
+import fr.univ_amu.fr.formation.m1info.gla.facade.TeacherFacade;
 import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
 import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
 
@@ -19,10 +22,24 @@ public class ConcreteAppController implements AppController {
 
     private final StudentService studentService;
     private final CourseService courseService;
+    private final StudentFacade studentFacade;
+    private final CourseFacade courseFacade;
+    private final TeacherFacade teacherFacade;
 
     public ConcreteAppController(StudentService studentService, CourseService courseService) {
         this.studentService = studentService;
         this.courseService = courseService;
+        this.studentFacade = null;
+        this.courseFacade = null;
+        this.teacherFacade = null;
+    }
+
+    public ConcreteAppController(StudentFacade studentFacade, CourseFacade courseFacade, TeacherFacade teacherFacade) {
+        this.studentService = null;
+        this.courseService = null;
+        this.studentFacade = studentFacade;
+        this.courseFacade = courseFacade;
+        this.teacherFacade = teacherFacade;
     }
 
     // ========== STUDENTS ==========
