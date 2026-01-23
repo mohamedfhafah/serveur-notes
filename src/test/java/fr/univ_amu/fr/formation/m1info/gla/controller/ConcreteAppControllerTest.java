@@ -14,6 +14,9 @@ import java.util.Collections;
 
 import static org.mockito.Mockito.*;
 
+/**
+ * Unit tests for {@link ConcreteAppController} delegation behavior.
+ */
 @ExtendWith(MockitoExtension.class)
 class ConcreteAppControllerTest {
 
@@ -29,6 +32,9 @@ class ConcreteAppControllerTest {
     @InjectMocks
     private ConcreteAppController appController;
 
+    /**
+     * Ensures student listing is delegated to the student facade.
+     */
     @Test
     @DisplayName("getAllStudents calls findStudent with empty strings")
     void getAllStudents() {
@@ -37,6 +43,9 @@ class ConcreteAppControllerTest {
         verify(studentFacade).getAllStudents();
     }
 
+    /**
+     * Ensures student search parameters are forwarded to the student facade.
+     */
     @Test
     @DisplayName("findStudents delegates to service")
     void findStudents() {
@@ -44,6 +53,9 @@ class ConcreteAppControllerTest {
         verify(studentFacade).findStudents("Doe", "John");
     }
 
+    /**
+     * Ensures course listing is delegated to the course facade.
+     */
     @Test
     @DisplayName("getAllCourses delegates to findAllCourses")
     void getAllCourses() {
@@ -52,6 +64,9 @@ class ConcreteAppControllerTest {
         verify(courseFacade).getAllCourses();
     }
 
+    /**
+     * Ensures mark submission is delegated to the course facade.
+     */
     @Test
     @DisplayName("addMarkToStudent delegates to StudentService")
     void addMarkToStudent() {

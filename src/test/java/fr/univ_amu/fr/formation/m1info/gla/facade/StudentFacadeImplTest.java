@@ -12,8 +12,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
+/**
+ * Unit tests for {@link StudentFacadeImpl}.
+ */
 class StudentFacadeImplTest {
 
+    /**
+     * Ensures getAllStudents delegates to StudentService with empty filters.
+     */
     @Test
     void getAllStudents_delegatesToService() {
         StudentService service = mock(StudentService.class);
@@ -26,6 +32,9 @@ class StudentFacadeImplTest {
         verify(service).findStudent("", "");
     }
 
+    /**
+     * Ensures null search filters are normalized to empty strings.
+     */
     @Test
     void findStudents_handlesNulls() {
         StudentService service = mock(StudentService.class);
@@ -38,6 +47,9 @@ class StudentFacadeImplTest {
         verify(service).findStudent("", "");
     }
 
+    /**
+     * Ensures grade computation is delegated to StudentService.
+     */
     @Test
     void getStudentGrades_delegatesToService() {
         StudentService service = mock(StudentService.class);
@@ -51,6 +63,9 @@ class StudentFacadeImplTest {
         verify(service).getStudentGradeDTO(student);
     }
 
+    /**
+     * Ensures unsupported operations throw a clear exception.
+     */
     @Test
     void addStudent_throwsUnsupportedOperation() {
         StudentService service = mock(StudentService.class);

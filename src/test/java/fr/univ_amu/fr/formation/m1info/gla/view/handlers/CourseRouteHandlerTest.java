@@ -18,11 +18,17 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+/**
+ * Route-level tests for {@link CourseRouteHandler}.
+ */
 class CourseRouteHandlerTest {
 
     private final AppController controller = Mockito.mock(AppController.class);
     private final CourseRouteHandler handler = new CourseRouteHandler();
 
+    /**
+     * Ensures route registration wires the expected endpoints.
+     */
     @Test
     void registerRoutes_shouldRegisterRoutes() {
         Javalin app = mock(Javalin.class);
@@ -33,6 +39,9 @@ class CourseRouteHandlerTest {
         verify(app).post(eq("/course/savemarks"), any());
     }
 
+    /**
+     * Ensures course show route loads students and grade names for the view model.
+     */
     @Test
     void getCourseShow_shouldLoadStudentsAndGradeNames() {
         CourseDTO course = new CourseDTO(1, "Java", "Intro", 6, "ET", 0);
