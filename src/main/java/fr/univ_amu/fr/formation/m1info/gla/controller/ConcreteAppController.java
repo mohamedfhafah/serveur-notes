@@ -18,8 +18,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Concrete implementation of AppController.
- * Delegates business logic to facades.
+ * Concrete application controller that delegates to facade classes.
+ * Acts as a thin adapter between the web layer and business services.
  */
 public class ConcreteAppController implements AppController {
 
@@ -29,6 +29,12 @@ public class ConcreteAppController implements AppController {
     private final CourseFacade courseFacade;
     private final TeacherFacade teacherFacade;
 
+    /**
+     * Creates the controller with services and builds default facades.
+     *
+     * @param studentService student service
+     * @param courseService course service
+     */
     public ConcreteAppController(StudentService studentService, CourseService courseService) {
         this.studentService = studentService;
         this.courseService = courseService;
@@ -37,6 +43,13 @@ public class ConcreteAppController implements AppController {
         this.teacherFacade = new TeacherFacadeImpl();
     }
 
+    /**
+     * Creates the controller with explicit facades (preferred for tests/injection).
+     *
+     * @param studentFacade student facade
+     * @param courseFacade course facade
+     * @param teacherFacade teacher facade
+     */
     public ConcreteAppController(StudentFacade studentFacade, CourseFacade courseFacade, TeacherFacade teacherFacade) {
         this.studentService = null;
         this.courseService = null;

@@ -6,6 +6,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Placeholder teacher facade with no backing storage.
+ */
 public class TeacherFacadeImpl implements TeacherFacade {
     @Override
     public List<TeacherDTO> getAllTeachers() {
@@ -17,11 +20,21 @@ public class TeacherFacadeImpl implements TeacherFacade {
         return Optional.empty();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws UnsupportedOperationException always, not implemented yet
+     */
     @Override
     public TeacherDTO addTeacher(TeacherDTO teacher) {
         throw new UnsupportedOperationException("addTeacher not implemented yet");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws UnsupportedOperationException always, not implemented yet
+     */
     @Override
     public void deleteTeacher(int id) {
         throw new UnsupportedOperationException("deleteTeacher not implemented yet");

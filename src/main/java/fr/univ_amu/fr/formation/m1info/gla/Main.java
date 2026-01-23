@@ -23,8 +23,16 @@ import fr.univ_amu.fr.formation.m1info.gla.view.handlers.StudentRouteHandler;
 
 import java.util.List;
 
+/**
+ * Application entry point. Wires storage, services, facades, and web routes.
+ */
 public class Main {
 
+    /**
+     * Boots the application and starts the Javalin server.
+     *
+     * @param args command-line arguments (unused)
+     */
     public static void main(String[] args) {
         // 1. Storage & Data Setup
         var teacherDAO = new InMemoryDAO<Integer, IntegerFactory, TeacherDTO>(new IntegerFactory(-1));

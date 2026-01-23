@@ -14,11 +14,20 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Handles routes related to Courses.
- * Migrated from legacy CourseController (removed).
+ * Registers course-related HTTP routes and delegates to {@link AppController}.
+ * Endpoints:
+ * - POST /course/find (form param: name) -> listcourses.jte
+ * - GET /course/show?id=... -> fillmarks.jte
+ * - POST /course/savemarks -> persists submitted marks
  */
 public class CourseRouteHandler implements RouteHandler {
 
+    /**
+     * Registers course routes on the provided Javalin instance.
+     *
+     * @param app Javalin app
+     * @param controller application controller
+     */
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
 

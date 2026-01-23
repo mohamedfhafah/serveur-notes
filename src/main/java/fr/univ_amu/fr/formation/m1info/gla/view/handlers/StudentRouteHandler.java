@@ -13,11 +13,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Handles routes related to Students.
- * Migrated from legacy StudentController (removed).
+ * Registers student-related HTTP routes and delegates to {@link AppController}.
+ * Endpoints:
+ * - POST /student/find (form params: name, surname) -> liststudents.jte
+ * - GET /student/show?id=... -> grades.jte
  */
 public class StudentRouteHandler implements RouteHandler {
 
+    /**
+     * Registers student routes on the provided Javalin instance.
+     *
+     * @param app Javalin app
+     * @param controller application controller
+     */
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
 
