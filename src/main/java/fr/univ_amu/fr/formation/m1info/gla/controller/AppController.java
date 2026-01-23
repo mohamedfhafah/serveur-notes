@@ -7,6 +7,7 @@ import fr.univ_amu.fr.formation.m1info.gla.data.TeacherDTO;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Interface defining the application controller contract.
@@ -37,6 +38,8 @@ public interface AppController {
     CourseDTO addCourse(CourseDTO course);
 
     void deleteCourse(int id);
+
+    Set<String> getGradeNamesFromFormula(CourseDTO course);
 
     List<StudentDTO> getStudentsByCourse(int courseId);
 

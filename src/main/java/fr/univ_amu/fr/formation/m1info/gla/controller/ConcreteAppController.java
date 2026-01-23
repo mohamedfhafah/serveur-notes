@@ -15,6 +15,7 @@ import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Concrete implementation of AppController.
@@ -101,6 +102,11 @@ public class ConcreteAppController implements AppController {
     @Override
     public void deleteCourse(int id) {
         courseFacade.deleteCourse(id);
+    }
+
+    @Override
+    public Set<String> getGradeNamesFromFormula(CourseDTO course) {
+        return courseFacade.getGradeNamesFromFormula(course);
     }
 
     @Override

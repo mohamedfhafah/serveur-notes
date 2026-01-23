@@ -2,6 +2,7 @@ package fr.univ_amu.fr.formation.m1info.gla.view.handlers;
 
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.view.RouteHandler;
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
@@ -10,6 +11,7 @@ import io.javalin.http.NotFoundResponse;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Handles routes related to Courses.
@@ -45,9 +47,13 @@ public class CourseRouteHandler implements RouteHandler {
 
             CourseDTO course = controller.getCourseById(id)
                     .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + id));
+            List<StudentDTO> students = controller.getStudentsByCourse(id);
+            Set<String> gradeNames = controller.getGradeNamesFromFormula(course);
 
             Map<String, Object> params = new HashMap<>();
             params.put("course", course);
+            params.put("students", students);
+            params.put("gradeNames", gradeNames);
             ctx.render("fillmarks.jte", params);
         });
     }
