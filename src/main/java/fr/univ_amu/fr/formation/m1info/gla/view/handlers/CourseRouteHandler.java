@@ -56,5 +56,31 @@ public class CourseRouteHandler implements RouteHandler {
             params.put("gradeNames", gradeNames);
             ctx.render("fillmarks.jte", params);
         });
+
+        // Save marks for students
+        app.post("/course/savemarks", ctx -> {
+            Integer courseId = Integer.parseInt(ctx.formParam("courseId"));
+            CourseDTO course = controller.getCourseById(courseId)
+                    .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + courseId));
+            List<StudentDTO> students = controller.getStudentsByCourse(courseId);
+            Set<String> gradeNames = controller.getGradeNamesFromFormula(course);
+
+            for (StudentDTO student : students) {
+                for (String gradeName : gradeNames) {
+                    String paramName = "grade_" + student.id() + "_" + gradeName;
+                    String value = ctx.formParam(paramName);
+                    if (value != null && !value.isEmpty()) {
+                        try {
+                            double mark = Double.parseDouble(value);
+                            controller.addMarkToStudent(student.id(), courseId, gradeName, mark);
+                        } catch (NumberFormatException e) {
+                            // Ignore invalid values
+                        }
+                    }
+                }
+            }
+
+            ctx.redirect("/course/show?id=" + courseId);
+        });
     }
 }
