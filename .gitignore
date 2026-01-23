@@ -47,6 +47,4 @@ qodana.yaml
 /src/main/genraport.md
 
 ### Local docs ###
-doc.md
-plan.md
-diagram.md
+docs-md/
