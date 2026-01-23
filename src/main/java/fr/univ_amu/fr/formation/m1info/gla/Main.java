@@ -3,6 +3,12 @@ package fr.univ_amu.fr.formation.m1info.gla;
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.controller.ConcreteAppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.*;
+import fr.univ_amu.fr.formation.m1info.gla.facade.CourseFacade;
+import fr.univ_amu.fr.formation.m1info.gla.facade.CourseFacadeImpl;
+import fr.univ_amu.fr.formation.m1info.gla.facade.StudentFacade;
+import fr.univ_amu.fr.formation.m1info.gla.facade.StudentFacadeImpl;
+import fr.univ_amu.fr.formation.m1info.gla.facade.TeacherFacade;
+import fr.univ_amu.fr.formation.m1info.gla.facade.TeacherFacadeImpl;
 import fr.univ_amu.fr.formation.m1info.gla.model.Course;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
@@ -40,8 +46,11 @@ public class Main {
         CourseService courseService = new CourseService(courseDAO, teachers);
         StudentService studentService = new StudentService(studentDAO, courses, teachers);
 
-        // 4. Controller (Business Logic)
-        AppController appController = new ConcreteAppController(studentService, courseService);
+        // 4. Facades & Controller
+        StudentFacade studentFacade = new StudentFacadeImpl(studentService);
+        CourseFacade courseFacade = new CourseFacadeImpl(courseService, studentService);
+        TeacherFacade teacherFacade = new TeacherFacadeImpl();
+        AppController appController = new ConcreteAppController(studentFacade, courseFacade, teacherFacade);
 
         // 5. View (Web Server)
         WebView webView = new ConcreteWebView();
