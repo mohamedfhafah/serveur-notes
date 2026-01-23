@@ -10,6 +10,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Legacy controller kept for reference.
+ * Prefer using route handlers in fr.univ_amu.fr.formation.m1info.gla.view.handlers.
+ */
+@Deprecated
 public class StudentController {
     private final Javalin app;
     private final StudentService service;

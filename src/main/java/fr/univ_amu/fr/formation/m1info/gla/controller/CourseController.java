@@ -19,7 +19,11 @@ import java.util.Set;
  * CourseController handles all routes for managing Courses.
  * Uses CourseService for course operations and StudentService for student
  * operations.
+ *
+ * Legacy controller kept for reference.
+ * Prefer using route handlers in fr.univ_amu.fr.formation.m1info.gla.view.handlers.
  */
+@Deprecated
 public class CourseController {
     private final Javalin app;
     private final CourseService courseService;
