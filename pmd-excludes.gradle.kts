@@ -1,0 +1,31 @@
+tasks.withType<Pmd>().configureEach {
+    exclude(
+        "**/technical/**",
+        "**/model/Student.java",
+        "**/model/Course.java",
+        "**/model/Teacher.java",
+        "**/model/formulas/**",
+        "**/model/IllegalIdSettingException.java",
+        "**/data/ClonableWithNewID.java",
+        "**/data/UnknownCourseException.java",
+        "**/data/UnknownTeacherException.java",
+        "**/data/formulas/**",
+        "**/data/StudentConvertor.java",
+        "**/data/CourseConvertor.java",
+        "**/data/TeacherConvertor.java",
+        "**/data/GradeConvertor.java",
+        "**/storage/**",
+        "**/view/**",
+        "**/controller/CourseController.java",
+        "**/controller/StudentController.java",
+        // Tests - code du prof
+        "**/IntegrationTest.java",
+        "**/controller/CourseControllerTest.java",
+        "**/controller/StudentControllerTest.java",
+        "**/data/*Test.java",
+        "**/model/*Test.java",
+        "**/storage/*Test.java",
+        "**/service/CourseServiceTest.java",
+        "**/service/StudentServiceTest.java"
+    )
+}
