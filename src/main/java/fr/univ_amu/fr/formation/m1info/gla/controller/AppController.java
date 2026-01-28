@@ -7,47 +7,161 @@ import fr.univ_amu.fr.formation.m1info.gla.data.TeacherDTO;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
- * Interface defining the application controller contract.
- * Decouples the view layer from the business logic layer.
+ * Application controller contract exposed to the web layer.
+ * Keeps Javalin handlers decoupled from business services.
  */
 public interface AppController {
 
     // ========== STUDENTS ==========
+    /**
+     * Returns all students.
+     *
+     * @return list of students, possibly empty
+     */
     List<StudentDTO> getAllStudents();
 
+    /**
+     * Finds students by name and surname.
+     *
+     * @param name optional name filter; null is treated as empty
+     * @param surname optional surname filter; null is treated as empty
+     * @return matching students, possibly empty
+     */
     List<StudentDTO> findStudents(String name, String surname);
 
+    /**
+     * Looks up a student by id.
+     *
+     * @param id student id
+     * @return student if present
+     */
     Optional<StudentDTO> getStudentById(int id);
 
+    /**
+     * Adds a student.
+     *
+     * @param student student to add
+     * @return persisted student
+     * @throws UnsupportedOperationException if the operation is not supported
+     */
     StudentDTO addStudent(StudentDTO student);
 
+    /**
+     * Deletes a student by id.
+     *
+     * @param id student id
+     * @throws UnsupportedOperationException if the operation is not supported
+     */
     void deleteStudent(int id);
 
+    /**
+     * Computes the grade bulletin for the student.
+     *
+     * @param student student to compute grades for
+     * @return grade bulletin for the student
+     */
     GradeDTO getStudentGrades(StudentDTO student);
 
     // ========== COURSES ==========
+    /**
+     * Returns all courses.
+     *
+     * @return list of courses, possibly empty
+     */
     List<CourseDTO> getAllCourses();
 
+    /**
+     * Finds courses by name.
+     *
+     * @param name optional course name filter; null is treated as empty
+     * @return matching courses, possibly empty
+     */
     List<CourseDTO> findCoursesByName(String name);
 
+    /**
+     * Looks up a course by id.
+     *
+     * @param id course id
+     * @return course if present
+     */
     Optional<CourseDTO> getCourseById(int id);
 
+    /**
+     * Adds a course.
+     *
+     * @param course course to add
+     * @return persisted course
+     * @throws UnsupportedOperationException if the operation is not supported
+     */
     CourseDTO addCourse(CourseDTO course);
 
+    /**
+     * Deletes a course by id.
+     *
+     * @param id course id
+     * @throws UnsupportedOperationException if the operation is not supported
+     */
     void deleteCourse(int id);
 
+    /**
+     * Extracts grade variable names from the course formula.
+     *
+     * @param course course to inspect
+     * @return set of grade names, possibly empty if parsing fails
+     */
+    Set<String> getGradeNamesFromFormula(CourseDTO course);
+
+    /**
+     * Returns students enrolled in a course.
+     *
+     * @param courseId course id
+     * @return list of students, possibly empty
+     */
     List<StudentDTO> getStudentsByCourse(int courseId);
 
+    /**
+     * Adds or updates a mark for a student in a course.
+     *
+     * @param studentId student id
+     * @param courseId course id
+     * @param examName assessment name (e.g., ET, CC)
+     * @param mark mark value
+     */
     void addMarkToStudent(int studentId, int courseId, String examName, double mark);
 
     // ========== TEACHERS ==========
+    /**
+     * Returns all teachers.
+     *
+     * @return list of teachers, possibly empty
+     */
     List<TeacherDTO> getAllTeachers();
 
+    /**
+     * Looks up a teacher by id.
+     *
+     * @param id teacher id
+     * @return teacher if present
+     */
     Optional<TeacherDTO> getTeacherById(int id);
 
+    /**
+     * Adds a teacher.
+     *
+     * @param teacher teacher to add
+     * @return persisted teacher
+     * @throws UnsupportedOperationException if the operation is not supported
+     */
     TeacherDTO addTeacher(TeacherDTO teacher);
 
+    /**
+     * Deletes a teacher by id.
+     *
+     * @param id teacher id
+     * @throws UnsupportedOperationException if the operation is not supported
+     */
     void deleteTeacher(int id);
 }

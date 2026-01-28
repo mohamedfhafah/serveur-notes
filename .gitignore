@@ -37,8 +37,14 @@ bin/
 ### VS Code ###
 .vscode/
 
+### Qodana ###
+qodana.yaml
+
 ### Mac OS ###
 .DS_Store
 /src/main/antlr/gen/*
 /src/main/antlr/*.tokens
 /src/main/genraport.md
+
+### Local docs ###
+docs-md/

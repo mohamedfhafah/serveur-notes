@@ -4,115 +4,153 @@ import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.GradeDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.TeacherDTO;
+import fr.univ_amu.fr.formation.m1info.gla.facade.CourseFacade;
+import fr.univ_amu.fr.formation.m1info.gla.facade.CourseFacadeImpl;
+import fr.univ_amu.fr.formation.m1info.gla.facade.StudentFacade;
+import fr.univ_amu.fr.formation.m1info.gla.facade.StudentFacadeImpl;
+import fr.univ_amu.fr.formation.m1info.gla.facade.TeacherFacade;
+import fr.univ_amu.fr.formation.m1info.gla.facade.TeacherFacadeImpl;
 import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
 import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
- * Concrete implementation of AppController.
- * Delegates business logic to Services.
+ * Concrete application controller that delegates to facade classes.
+ * Acts as a thin adapter between the web layer and business services.
  */
 public class ConcreteAppController implements AppController {
 
     private final StudentService studentService;
     private final CourseService courseService;
+    private final StudentFacade studentFacade;
+    private final CourseFacade courseFacade;
+    private final TeacherFacade teacherFacade;
 
+    /**
+     * Creates the controller with services and builds default facades.
+     *
+     * @param studentService student service
+     * @param courseService course service
+     */
     public ConcreteAppController(StudentService studentService, CourseService courseService) {
         this.studentService = studentService;
         this.courseService = courseService;
+        this.studentFacade = new StudentFacadeImpl(studentService);
+        this.courseFacade = new CourseFacadeImpl(courseService, studentService);
+        this.teacherFacade = new TeacherFacadeImpl();
+    }
+
+    /**
+     * Creates the controller with explicit facades (preferred for tests/injection).
+     *
+     * @param studentFacade student facade
+     * @param courseFacade course facade
+     * @param teacherFacade teacher facade
+     */
+    public ConcreteAppController(StudentFacade studentFacade, CourseFacade courseFacade, TeacherFacade teacherFacade) {
+        this.studentService = null;
+        this.courseService = null;
+        this.studentFacade = studentFacade;
+        this.courseFacade = courseFacade;
+        this.teacherFacade = teacherFacade;
     }
 
     // ========== STUDENTS ==========
 
     @Override
     public List<StudentDTO> getAllStudents() {
-        return studentService.findStudent("", "");
+        return studentFacade.getAllStudents();
     }
 
     @Override
     public List<StudentDTO> findStudents(String name, String surname) {
-        return studentService.findStudent(name != null ? name : "", surname != null ? surname : "");
+        return studentFacade.findStudents(name, surname);
     }
 
     @Override
     public Optional<StudentDTO> getStudentById(int id) {
-        return studentService.getStudentById(id);
+        return studentFacade.getStudentById(id);
     }
 
     @Override
     public StudentDTO addStudent(StudentDTO student) {
-        throw new UnsupportedOperationException("addStudent not implemented yet");
+        return studentFacade.addStudent(student);
     }
 
     @Override
     public void deleteStudent(int id) {
-        throw new UnsupportedOperationException("deleteStudent not implemented yet");
+        studentFacade.deleteStudent(id);
     }
 
     @Override
     public GradeDTO getStudentGrades(StudentDTO student) {
-        return studentService.getStudentGradeDTO(student);
+        return studentFacade.getStudentGrades(student);
     }
 
     // ========== COURSES ==========
 
     @Override
     public List<CourseDTO> getAllCourses() {
-        return courseService.findAllCourses();
+        return courseFacade.getAllCourses();
     }
 
     @Override
     public List<CourseDTO> findCoursesByName(String name) {
-        return courseService.findCourseByName(name != null ? name : "");
+        return courseFacade.findCoursesByName(name);
     }
 
     @Override
     public Optional<CourseDTO> getCourseById(int id) {
-        return courseService.getCourseById(id);
+        return courseFacade.getCourseById(id);
     }
 
     @Override
     public CourseDTO addCourse(CourseDTO course) {
-        throw new UnsupportedOperationException("addCourse not implemented yet");
+        return courseFacade.addCourse(course);
     }
 
     @Override
     public void deleteCourse(int id) {
-        throw new UnsupportedOperationException("deleteCourse not implemented yet");
+        courseFacade.deleteCourse(id);
+    }
+
+    @Override
+    public Set<String> getGradeNamesFromFormula(CourseDTO course) {
+        return courseFacade.getGradeNamesFromFormula(course);
     }
 
     @Override
     public List<StudentDTO> getStudentsByCourse(int courseId) {
-        return studentService.getStudentsByCourse(courseId);
+        return courseFacade.getStudentsByCourse(courseId);
     }
 
     @Override
     public void addMarkToStudent(int studentId, int courseId, String examName, double mark) {
-        studentService.addMarkToStudent(studentId, courseId, examName, mark);
+        courseFacade.addMarkToStudent(studentId, courseId, examName, mark);
     }
 
     // ========== TEACHERS ==========
 
     @Override
     public List<TeacherDTO> getAllTeachers() {
-        return Collections.emptyList();
+        return teacherFacade.getAllTeachers();
     }
 
     @Override
     public Optional<TeacherDTO> getTeacherById(int id) {
-        return Optional.empty();
+        return teacherFacade.getTeacherById(id);
     }
 
     @Override
     public TeacherDTO addTeacher(TeacherDTO teacher) {
-        throw new UnsupportedOperationException("addTeacher not implemented yet");
+        return teacherFacade.addTeacher(teacher);
     }
 
     @Override
     public void deleteTeacher(int id) {
-        throw new UnsupportedOperationException("deleteTeacher not implemented yet");
+        teacherFacade.deleteTeacher(id);
     }
 }
