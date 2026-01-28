@@ -2,6 +2,7 @@ package fr.univ_amu.fr.formation.m1info.gla.service;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.CourseConvertor;
 import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.CourseFormula;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.SimpleFormulaFactory;
@@ -41,12 +42,6 @@ public class CourseService {
                 .toList();
     }
 
-    /**
-     * Get the variable names (grade names) from the course formula
-     * 
-     * @param courseDTO the course
-     * @return set of variable names (e.g., "ET", "CC", "TP")
-     */
     public Set<String> getGradeNamesFromFormula(CourseDTO courseDTO) {
         try {
             CourseFormula formula = formulaParser.parse(courseDTO.formula());
@@ -55,4 +50,5 @@ public class CourseService {
             return Set.of();
         }
     }
+
 }

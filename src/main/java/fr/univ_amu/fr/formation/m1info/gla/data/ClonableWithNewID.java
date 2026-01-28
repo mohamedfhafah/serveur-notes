@@ -1,5 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla.data;
 
+@FunctionalInterface
 public interface ClonableWithNewID<K, T> {
     /**
      * Clone with a new identifier
