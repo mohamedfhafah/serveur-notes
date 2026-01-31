@@ -1,6 +1,5 @@
 package fr.univ_amu.fr.formation.m1info.gla.storage;
 
-import fr.univ_amu.fr.formation.m1info.gla.config.ConnectionManager;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class JdbcStudentDAOTest {
 
     private JdbcStudentDAO studentDAO;
+    private DataSourceProvider dataSourceProvider;
+    private static final String DB_URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
+
 
     @BeforeEach
     void setUp() {
@@ -35,14 +37,16 @@ class JdbcStudentDAOTest {
                 .load();
         flyway.clean();
         flyway.migrate();
+        dataSourceProvider = new TestDataSourceProvider(DB_URL, "sa", "");
 
-        studentDAO = new JdbcStudentDAO();
+
+        studentDAO = new JdbcStudentDAO(dataSourceProvider);
     }
 
     @Test
     void shouldCreateAndRetrieveStudent() throws SQLException {
 
-        try (Connection conn = ConnectionManager.getConnection();
+        try (Connection conn = dataSourceProvider.getConnection();
              Statement st = conn.createStatement()) {
             st.execute("INSERT INTO Teacher (name, surname) VALUES ('Jean', 'Dupont')");
             st.execute("INSERT INTO Course (name, description, credits, formula, teacher_id) " +
@@ -71,6 +75,12 @@ class JdbcStudentDAOTest {
 
     @Test
     void shouldDeleteStudentAndCascadeMarks() throws SQLException {
+        try (Connection conn = dataSourceProvider.getConnection();
+             Statement st = conn.createStatement()) {
+            st.execute("INSERT INTO Teacher (name, surname) VALUES ('Prof', 'Test')");
+            st.execute("INSERT INTO Course (name, description, credits, formula, teacher_id) " +
+                    "VALUES ('Math', 'Cours de Math', 6, 'AVG', 1)");
+        }
         Map<Integer, Map<String, Double>> marks = new HashMap<>();
         marks.put(1, Map.of("TP", 12.0));
         StudentDTO student = new StudentDTO(-1, "John", "Doe", List.of(1), marks);

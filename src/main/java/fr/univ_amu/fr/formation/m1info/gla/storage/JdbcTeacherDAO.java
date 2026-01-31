@@ -1,6 +1,5 @@
 package fr.univ_amu.fr.formation.m1info.gla.storage;
 
-import fr.univ_amu.fr.formation.m1info.gla.config.ConnectionManager;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import java.sql.*;
 import java.util.ArrayList;
@@ -9,10 +8,17 @@ import java.util.Optional;
 
 public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
 
+    private final DataSourceProvider dataSourceProvider;
+
+    public JdbcTeacherDAO(DataSourceProvider dataSourceProvider) {
+        this.dataSourceProvider = dataSourceProvider;
+    }
+
+
     @Override
     public Optional<TeacherDTO> get(Integer key) {
         String sql = "SELECT id, name, surname FROM Teacher WHERE id = ?";
-        try (Connection conn = ConnectionManager.getConnection();
+        try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, key);
             try (ResultSet rs = ps.executeQuery()) {
@@ -30,7 +36,7 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
     public List<TeacherDTO> getAll() {
         List<TeacherDTO> teachers = new ArrayList<>();
         String sql = "SELECT id, name, surname FROM Teacher";
-        try (Connection conn = ConnectionManager.getConnection();
+        try (Connection conn = dataSourceProvider.getConnection();
              Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
@@ -45,7 +51,7 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
     @Override
     public Integer create(TeacherDTO element) throws SQLException {
         String sql = "INSERT INTO Teacher (name, surname) VALUES (?, ?)";
-        try (Connection conn = ConnectionManager.getConnection();
+        try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, element.name());
             ps.setString(2, element.surname());
@@ -63,7 +69,7 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
     @Override
     public void update(TeacherDTO element) {
         String sql = "UPDATE Teacher SET name = ?, surname = ? WHERE id = ?";
-        try (Connection conn = ConnectionManager.getConnection();
+        try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, element.name());
             ps.setString(2, element.surname());
@@ -80,7 +86,7 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
     @Override
     public void delete(TeacherDTO element) {
         String sql = "DELETE FROM Teacher WHERE id = ? AND name = ? AND surname = ?";
-        try (Connection conn = ConnectionManager.getConnection();
+        try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, element.id());
             ps.setString(2, element.name());

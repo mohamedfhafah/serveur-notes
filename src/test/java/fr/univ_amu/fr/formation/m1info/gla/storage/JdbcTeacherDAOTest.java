@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class JdbcTeacherDAOTest {
     private JdbcTeacherDAO teacherDAO;
+    private DataSourceProvider dataSourceProvider;
     private static final String DB_URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
     private static Flyway flyway;
 
@@ -32,7 +33,9 @@ class JdbcTeacherDAOTest {
     void setUp() {
         flyway.clean();
         flyway.migrate();
-        teacherDAO = new JdbcTeacherDAO();
+        dataSourceProvider = new TestDataSourceProvider(DB_URL, "sa", "");
+
+        teacherDAO = new JdbcTeacherDAO(dataSourceProvider);
     }
 
     @Test

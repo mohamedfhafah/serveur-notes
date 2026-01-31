@@ -1,16 +1,21 @@
 package fr.univ_amu.fr.formation.m1info.gla.storage;
 
-import fr.univ_amu.fr.formation.m1info.gla.config.ConnectionManager;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 
 import java.sql.*;
 import java.util.*;
 
 public class JdbcStudentDAO implements DAO<Integer, StudentDTO>{
+    private final DataSourceProvider dataSourceProvider;
+
+    public JdbcStudentDAO(DataSourceProvider dataSourceProvider) {
+        this.dataSourceProvider = dataSourceProvider;
+    }
+
 
     @Override
     public Optional<StudentDTO> get(Integer key) {
-        try(Connection connection = ConnectionManager.getConnection()) {
+        try(Connection connection = dataSourceProvider.getConnection()) {
             String sqlStudent = "SELECT * FROM student WHERE id = ?";
             String name = "";
             String surname = "";
@@ -59,7 +64,7 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO>{
         Map<Integer, StudentDTO> studentsBase = new HashMap<>();
         Map<Integer, List<Integer>> coursesMap = new HashMap<>();
         Map<Integer, Map<Integer, Map<String, Double>>> marksMap = new HashMap<>();
-        try (Connection connection = ConnectionManager.getConnection()) {
+        try (Connection connection = dataSourceProvider.getConnection()) {
             String sqlStudents = "SELECT id, name, surname FROM student";
             try (PreparedStatement st = connection.prepareStatement(sqlStudents);
                  ResultSet rs = st.executeQuery()) {
@@ -105,7 +110,7 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO>{
         String insertOnTableMarks = "INSERT INTO Marks (student_id, course_id, evaluation_type, mark_value) VALUES (?, ?, ?, ?)";
         String insertOnTableStudent = "INSERT INTO student (name, surname) VALUES (?, ?)";
 
-        try(Connection connection = ConnectionManager.getConnection();
+        try(Connection connection = dataSourceProvider.getConnection();
             PreparedStatement preparedStatement = connection.prepareStatement(insertOnTableStudent, Statement.RETURN_GENERATED_KEYS)){
             preparedStatement.setString(1, element.name());
             preparedStatement.setString(2, element.surname());
@@ -140,7 +145,7 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO>{
         String deleteMarks = "DELETE FROM Marks WHERE student_id = ?";
         String insertMarks = "INSERT INTO Marks (student_id, course_id, evaluation_type, mark_value) VALUES (?, ?, ?, ?)";
 
-        try (Connection connection = ConnectionManager.getConnection()) {
+        try (Connection connection = dataSourceProvider.getConnection()) {
             connection.setAutoCommit(false);
             try (PreparedStatement psUpdate = connection.prepareStatement(updateStudent);
                  PreparedStatement psDelete = connection.prepareStatement(deleteMarks);
@@ -178,7 +183,7 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO>{
     @Override
     public void delete(StudentDTO element) {
         String sql = "DELETE FROM student WHERE id = ? AND name = ? AND surname = ?";
-        try (Connection conn = ConnectionManager.getConnection();
+        try (Connection conn = this.dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, element.id());
             ps.setString(2, element.name());
