@@ -1,5 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla.data;
 
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.model.Course;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 

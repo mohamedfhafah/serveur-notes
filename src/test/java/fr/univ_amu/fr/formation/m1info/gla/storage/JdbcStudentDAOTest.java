@@ -1,0 +1,99 @@
+package fr.univ_amu.fr.formation.m1info.gla.storage;
+
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class JdbcStudentDAOTest {
+
+    private JdbcStudentDAO studentDAO;
+    private DataSourceProvider dataSourceProvider;
+    private static final String DB_URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
+
+
+    @BeforeEach
+    void setUp() {
+        try {
+            Class.forName("org.h2.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException("Driver H2 non trouvé dans le classpath", e);
+        }
+
+        String url = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
+        Flyway flyway = Flyway.configure()
+                .dataSource(url, "sa", "")
+                .cleanDisabled(false)
+                .load();
+        flyway.clean();
+        flyway.migrate();
+        dataSourceProvider = new TestDataSourceProvider(DB_URL, "sa", "");
+
+
+        studentDAO = new JdbcStudentDAO(dataSourceProvider);
+    }
+
+    @Test
+    void shouldCreateAndRetrieveStudent() throws SQLException {
+
+        try (Connection conn = dataSourceProvider.getConnection();
+             Statement st = conn.createStatement()) {
+            st.execute("INSERT INTO Teacher (name, surname) VALUES ('Jean', 'Dupont')");
+            st.execute("INSERT INTO Course (name, description, credits, formula, teacher_id) " +
+                    "VALUES ('Java', 'Cours de M1', 6, 'AVG', 1)");
+        }
+        Map<Integer, Map<String, Double>> marks = new HashMap<>();
+        marks.put(1, Map.of("Partiel", 15.5));
+        StudentDTO newStudent = new StudentDTO(-1, "Alice", "Wonderland", List.of(1), marks);
+        Integer id = studentDAO.create(newStudent);
+        assertTrue(id > 0);
+        Optional<StudentDTO> retrieved = studentDAO.get(id);
+        assertTrue(retrieved.isPresent());
+        assertEquals("Alice", retrieved.get().name());
+        assertEquals(15.5, retrieved.get().marks().get(1).get("Partiel"));
+    }
+
+    @Test
+    void shouldUpdateStudentName() throws SQLException {
+        StudentDTO student = new StudentDTO(-1, "Bob", "Marley", List.of(), new HashMap<>());
+        Integer id = studentDAO.create(student);
+        StudentDTO toUpdate = new StudentDTO(id, "Robert", "Marley", List.of(), new HashMap<>());
+        studentDAO.update(toUpdate);
+        Optional<StudentDTO> updated = studentDAO.get(id);
+        assertEquals("Robert", updated.get().name());
+    }
+
+    @Test
+    void shouldDeleteStudentAndCascadeMarks() throws SQLException {
+        try (Connection conn = dataSourceProvider.getConnection();
+             Statement st = conn.createStatement()) {
+            st.execute("INSERT INTO Teacher (name, surname) VALUES ('Prof', 'Test')");
+            st.execute("INSERT INTO Course (name, description, credits, formula, teacher_id) " +
+                    "VALUES ('Math', 'Cours de Math', 6, 'AVG', 1)");
+        }
+        Map<Integer, Map<String, Double>> marks = new HashMap<>();
+        marks.put(1, Map.of("TP", 12.0));
+        StudentDTO student = new StudentDTO(-1, "John", "Doe", List.of(1), marks);
+        Integer id = studentDAO.create(student);
+        studentDAO.delete(new StudentDTO(id, "John", "Doe", List.of(), new HashMap<>()));
+        assertFalse(studentDAO.get(id).isPresent());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenDeletingModifiedStudent() throws SQLException {
+        StudentDTO student = new StudentDTO(-1, "Charlie", "Brown", List.of(), new HashMap<>());
+        Integer id = studentDAO.create(student);
+        StudentDTO wrongDto = new StudentDTO(id, "WrongName", "Brown", List.of(), new HashMap<>());
+        assertThrows(RuntimeException.class, () -> studentDAO.delete(wrongDto));
+    }
+}

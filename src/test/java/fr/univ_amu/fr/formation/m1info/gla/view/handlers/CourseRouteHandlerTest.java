@@ -1,7 +1,7 @@
 package fr.univ_amu.fr.formation.m1info.gla.view.handlers;
 
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
-import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
 import org.junit.jupiter.api.Test;

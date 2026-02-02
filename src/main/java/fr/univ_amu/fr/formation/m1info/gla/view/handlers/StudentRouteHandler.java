@@ -1,8 +1,8 @@
 package fr.univ_amu.fr.formation.m1info.gla.view.handlers;
 
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
-import fr.univ_amu.fr.formation.m1info.gla.data.GradeDTO;
-import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.GradeDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.view.RouteHandler;
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;

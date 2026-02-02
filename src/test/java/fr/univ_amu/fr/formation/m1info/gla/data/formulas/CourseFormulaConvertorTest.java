@@ -1,5 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla.data.formulas;
 
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseFormulaDTO;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
