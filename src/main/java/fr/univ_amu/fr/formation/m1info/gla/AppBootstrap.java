@@ -2,11 +2,11 @@ package fr.univ_amu.fr.formation.m1info.gla;
 
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.controller.ConcreteAppController;
-import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.DataPopulator;
-import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.TeacherConvertor;
-import fr.univ_amu.fr.formation.m1info.gla.data.TeacherDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.CourseConvertor;
 import fr.univ_amu.fr.formation.m1info.gla.facade.CourseFacade;
 import fr.univ_amu.fr.formation.m1info.gla.facade.CourseFacadeImpl;
@@ -26,6 +26,7 @@ import fr.univ_amu.fr.formation.m1info.gla.view.handlers.CourseRouteHandler;
 import fr.univ_amu.fr.formation.m1info.gla.view.handlers.HomeRouteHandler;
 import fr.univ_amu.fr.formation.m1info.gla.view.handlers.StudentRouteHandler;
 
+import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -38,7 +39,7 @@ public class AppBootstrap {
      *
      * @param port server port
      */
-    public void start(int port) {
+    public void start(int port) throws SQLException {
         // 1. Storage & Data Setup
         var teacherDAO = new InMemoryDAO<Integer, IntegerFactory, TeacherDTO>(new IntegerFactory(-1));
         var courseDAO = new InMemoryDAO<Integer, IntegerFactory, CourseDTO>(new IntegerFactory(-1));

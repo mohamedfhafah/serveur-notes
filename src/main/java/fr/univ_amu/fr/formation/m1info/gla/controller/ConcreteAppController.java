@@ -1,9 +1,9 @@
 package fr.univ_amu.fr.formation.m1info.gla.controller;
 
-import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
-import fr.univ_amu.fr.formation.m1info.gla.data.GradeDTO;
-import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO;
-import fr.univ_amu.fr.formation.m1info.gla.data.TeacherDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.GradeDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.facade.CourseFacade;
 import fr.univ_amu.fr.formation.m1info.gla.facade.CourseFacadeImpl;
 import fr.univ_amu.fr.formation.m1info.gla.facade.StudentFacade;
