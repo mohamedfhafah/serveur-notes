@@ -51,4 +51,11 @@
         <Class name="~.*Test"/>
         <Bug pattern="UI_INHERITANCE_UNSAFE_GETRESOURCE"/>
     </Match>
+
+    <!-- Student.getCourses() retourne la liste interne intentionnellement -->
+    <Match>
+        <Class name="fr.univ_amu.fr.formation.m1info.gla.model.Student"/>
+        <Method name="getCourses"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
 </FindBugsFilter>

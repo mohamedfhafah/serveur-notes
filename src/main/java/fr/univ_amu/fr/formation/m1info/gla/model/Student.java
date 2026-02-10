@@ -150,7 +150,7 @@ public class Student {
      * @return the list of courses
      */
     public List<Course> getCourses() {
-        return new ArrayList<>(courses);
+        return courses;
     }
 
     /**
