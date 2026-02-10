@@ -1,7 +1,8 @@
 package fr.univ_amu.fr.formation.m1info.gla.view.handlers;
 
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
-import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.view.RouteHandler;
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
@@ -10,13 +11,23 @@ import io.javalin.http.NotFoundResponse;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * Handles routes related to Courses.
- * Migrated from CourseController.
+ * Registers course-related HTTP routes and delegates to {@link AppController}.
+ * Endpoints:
+ * - POST /course/find (form param: name) -> listcourses.jte
+ * - GET /course/show?id=... -> fillmarks.jte
+ * - POST /course/savemarks -> persists submitted marks
  */
 public class CourseRouteHandler implements RouteHandler {
 
+    /**
+     * Registers course routes on the provided Javalin instance.
+     *
+     * @param app Javalin app
+     * @param controller application controller
+     */
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
 
@@ -45,10 +56,57 @@ public class CourseRouteHandler implements RouteHandler {
 
             CourseDTO course = controller.getCourseById(id)
                     .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + id));
+            List<StudentDTO> students = controller.getStudentsByCourse(id);
+            Set<String> gradeNames = controller.getGradeNamesFromFormula(course);
 
             Map<String, Object> params = new HashMap<>();
             params.put("course", course);
+            params.put("students", students);
+            params.put("gradeNames", gradeNames);
             ctx.render("fillmarks.jte", params);
+        });
+
+        // Save marks for students
+        app.post("/course/savemarks", ctx -> {
+            String courseIdParam = ctx.formParam("courseId");
+            if (courseIdParam == null) {
+                throw new BadRequestResponse("Course ID is missing");
+            }
+
+            int courseId;
+            try {
+                courseId = Integer.parseInt(courseIdParam);
+            } catch (NumberFormatException e) {
+                throw new BadRequestResponse("Course ID must be a number");
+            }
+
+            CourseDTO course = controller.getCourseById(courseId)
+                    .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + courseId));
+            List<StudentDTO> students = controller.getStudentsByCourse(courseId);
+            Set<String> gradeNames = controller.getGradeNamesFromFormula(course);
+
+            for (StudentDTO student : students) {
+                for (String gradeName : gradeNames) {
+                    String paramName = "grade_" + student.id() + "_" + gradeName;
+                    String value = ctx.formParam(paramName);
+                    if (value != null && !value.isEmpty()) {
+                        double mark;
+                        try {
+                            mark = Double.parseDouble(value);
+                        } catch (NumberFormatException e) {
+                            throw new BadRequestResponse("Mark must be a number");
+                        }
+
+                        if (mark < 0 || mark > 20) {
+                            throw new BadRequestResponse("Mark must be between 0 and 20");
+                        }
+
+                        controller.addMarkToStudent(student.id(), courseId, gradeName, mark);
+                    }
+                }
+            }
+
+            ctx.redirect("/course/show?id=" + courseId);
         });
     }
 }

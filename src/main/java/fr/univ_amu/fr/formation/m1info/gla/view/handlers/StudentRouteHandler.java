@@ -1,8 +1,8 @@
 package fr.univ_amu.fr.formation.m1info.gla.view.handlers;
 
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
-import fr.univ_amu.fr.formation.m1info.gla.data.GradeDTO;
-import fr.univ_amu.fr.formation.m1info.gla.data.StudentDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.GradeDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.view.RouteHandler;
 import io.javalin.Javalin;
 import io.javalin.http.BadRequestResponse;
@@ -13,11 +13,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Handles routes related to Students.
- * Migrated from StudentController.
+ * Registers student-related HTTP routes and delegates to {@link AppController}.
+ * Endpoints:
+ * - POST /student/find (form params: name, surname) -> liststudents.jte
+ * - GET /student/show?id=... -> grades.jte
  */
 public class StudentRouteHandler implements RouteHandler {
 
+    /**
+     * Registers student routes on the provided Javalin instance.
+     *
+     * @param app Javalin app
+     * @param controller application controller
+     */
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
 

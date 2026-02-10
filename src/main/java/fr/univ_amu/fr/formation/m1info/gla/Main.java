@@ -1,58 +1,18 @@
 package fr.univ_amu.fr.formation.m1info.gla;
 
-import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
-import fr.univ_amu.fr.formation.m1info.gla.controller.ConcreteAppController;
-import fr.univ_amu.fr.formation.m1info.gla.data.*;
-import fr.univ_amu.fr.formation.m1info.gla.model.Course;
-import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
-import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
-import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
-import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
-import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
-import fr.univ_amu.fr.formation.m1info.gla.view.ConcreteWebView;
-import fr.univ_amu.fr.formation.m1info.gla.view.WebView;
-import fr.univ_amu.fr.formation.m1info.gla.view.handlers.CourseRouteHandler;
-import fr.univ_amu.fr.formation.m1info.gla.view.handlers.HomeRouteHandler;
-import fr.univ_amu.fr.formation.m1info.gla.view.handlers.StudentRouteHandler;
+import java.sql.SQLException;
 
-import java.util.List;
-
+/**
+ * Application entry point. Delegates wiring to {@link AppBootstrap}.
+ */
 public class Main {
 
-    public static void main(String[] args) {
-        // 1. Storage & Data Setup
-        var teacherDAO = new InMemoryDAO<Integer, IntegerFactory, TeacherDTO>(new IntegerFactory(-1));
-        var courseDAO = new InMemoryDAO<Integer, IntegerFactory, CourseDTO>(new IntegerFactory(-1));
-        var studentDAO = new InMemoryDAO<Integer, IntegerFactory, StudentDTO>(new IntegerFactory(-1));
-
-        new DataPopulator(teacherDAO, courseDAO, studentDAO).populate();
-
-        // 2. Converters & Models
-        TeacherConvertor teacherConvertor = new TeacherConvertor();
-        List<Teacher> teachers = teacherDAO.getAll().stream()
-                .map(teacherConvertor::fromDTO).toList();
-
-        CourseConvertor courseConvertor = new CourseConvertor(teachers);
-        List<Course> courses = courseDAO.getAll().stream()
-                .map(courseConvertor::fromDTO).toList();
-
-        // 3. Services (Refactored 2-arg CourseService)
-        CourseService courseService = new CourseService(courseDAO, teachers);
-        StudentService studentService = new StudentService(studentDAO, courses, teachers);
-
-        // 4. Controller (Business Logic)
-        AppController appController = new ConcreteAppController(studentService, courseService);
-
-        // 5. View (Web Server)
-        WebView webView = new ConcreteWebView();
-        webView.setController(appController);
-
-        // 6. Register Routes
-        webView.registerRouteHandler(new HomeRouteHandler());
-        webView.registerRouteHandler(new StudentRouteHandler());
-        webView.registerRouteHandler(new CourseRouteHandler());
-
-        // 7. Start Server
-        webView.start(8080);
+    /**
+     * Boots the application and starts the Javalin server.
+     *
+     * @param args command-line arguments (unused)
+     */
+    public static void main(String[] args) throws SQLException {
+        new AppBootstrap().start(8080);
     }
 }

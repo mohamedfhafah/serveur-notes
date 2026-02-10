@@ -1,5 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla.storage;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,7 +29,7 @@ public interface DAO<K, T> {
      * @param element the new element
      * @return the identifier of the new element
      */
-    K create (T element);
+    K create (T element) throws SQLException;
 
     /**
      * Update a given element

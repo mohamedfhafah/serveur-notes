@@ -1,4 +1,4 @@
-package fr.univ_amu.fr.formation.m1info.gla.data;
+package fr.univ_amu.fr.formation.m1info.gla.data.dto;
 
 import java.util.HashMap;
 import java.util.Map;

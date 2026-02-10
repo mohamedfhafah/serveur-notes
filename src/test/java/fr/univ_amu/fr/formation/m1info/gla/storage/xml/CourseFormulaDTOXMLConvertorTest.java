@@ -1,5 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla.storage.xml;
 import fr.univ_amu.fr.formation.m1info.gla.data.formulas.*;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseFormulaDTO;
 import org.apache.commons.io.IOUtils;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;

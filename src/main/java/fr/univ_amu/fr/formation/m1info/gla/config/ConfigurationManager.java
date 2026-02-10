@@ -1,0 +1,25 @@
+package fr.univ_amu.fr.formation.m1info.gla.config;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Properties;
+
+public class ConfigurationManager {
+    private static final String PROPERTIES_FILE = "configuration.properties";
+    private static final Properties properties = new Properties();
+
+    static {
+        try (InputStream input = ConfigurationManager.class.getClassLoader().getResourceAsStream(PROPERTIES_FILE)) {
+            if (input == null) {
+                throw new RuntimeException("Sorry, unable to find " + PROPERTIES_FILE);
+            }
+            properties.load(input);
+        } catch (IOException ex) {
+            throw new RuntimeException("Error loading configuration properties", ex);
+        }
+    }
+
+    public static String getProperty(String key) {
+        return properties.getProperty(key);
+    }
+}

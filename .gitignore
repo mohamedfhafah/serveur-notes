@@ -1,4 +1,9 @@
 .gradle
+mymemdb.log
+mymemdb.properties
+mymemdb.script
+mymemdb.tmp
+src/main/resources/configuration.properties
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
@@ -37,8 +42,14 @@ bin/
 ### VS Code ###
 .vscode/
 
+### Qodana ###
+qodana.yaml
+
 ### Mac OS ###
 .DS_Store
 /src/main/antlr/gen/*
 /src/main/antlr/*.tokens
 /src/main/genraport.md
+
+### Local docs ###
+docs-md/
