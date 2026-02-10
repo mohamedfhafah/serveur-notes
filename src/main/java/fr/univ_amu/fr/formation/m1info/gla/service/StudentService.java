@@ -20,8 +20,8 @@ public class StudentService {
     private final StudentConvertor convertor;
 
     public StudentService(InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO,
-            List<Course> courses,
-            List<Teacher> teachers) {
+                          List<Course> courses,
+                          List<Teacher> teachers) {
         this.studentDAO = studentDAO;
         this.courses = courses;
         this.teachers = teachers;
@@ -48,7 +48,7 @@ public class StudentService {
 
     /**
      * Get all students enrolled in a specific course
-     * 
+     *
      * @param courseId the course ID
      * @return list of students enrolled in that course
      */
@@ -60,7 +60,7 @@ public class StudentService {
 
     /**
      * Add a mark to a student for a specific course and exam
-     * 
+     *
      * @param studentId the student ID
      * @param course    the course object
      * @param examName  the name of the exam (e.g., "ET", "CC", "TP")
@@ -77,7 +77,7 @@ public class StudentService {
 
     /**
      * Add a mark to a student for a specific course (by ID) and exam
-     * 
+     *
      * @param studentId the student ID
      * @param courseId  the course ID
      * @param examName  the name of the exam (e.g., "ET", "CC", "TP")

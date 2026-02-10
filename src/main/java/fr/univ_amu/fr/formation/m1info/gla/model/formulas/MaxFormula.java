@@ -30,6 +30,11 @@ public class MaxFormula extends VariadicOperator {
     }
 
     @Override
+    public int hashCode() {
+        return java.util.Arrays.hashCode(formulas);
+    }
+
+    @Override
     public <R> R accept(FormulaVisitor<R> visitor) {
         return visitor.visitMax(this);
     }

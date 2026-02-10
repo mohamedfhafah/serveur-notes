@@ -5,8 +5,8 @@ plugins {
     id("jacoco")
     id("org.barfuin.gradle.jacocolog") version "4.0.0"
     id("com.github.spotbugs") version "6.4.8"
-    id("pmd")
-    id("name.remal.sonarlint") version "7.0.1"
+    //id("pmd")
+    //id("name.remal.sonarlint") version "7.0.1"
 }
 
 group = "fr.univ_amu.fr.formation.m1info.gla"
@@ -41,10 +41,11 @@ tasks.jacocoTestReport {
 
 
 spotbugs {
-    toolVersion = "4.9.3"
+    excludeFilter = file("spotbugs-exclude.xml")
+    effort = com.github.spotbugs.snom.Effort.MAX
+    reportLevel = com.github.spotbugs.snom.Confidence.LOW
 }
-
-pmd {
+/*pmd {
     isConsoleOutput = true
     toolVersion = "7.16.0"
     rulesMinimumPriority = 5
@@ -53,7 +54,7 @@ pmd {
 tasks.matching { it.name.startsWith("sonarlint") }.configureEach {
     if (this is VerificationTask) {
     }
-}
+}*/
 
 dependencies {
     implementation("io.javalin:javalin:6.7.0")

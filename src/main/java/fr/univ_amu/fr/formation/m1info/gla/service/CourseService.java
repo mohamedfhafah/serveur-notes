@@ -21,7 +21,7 @@ public class CourseService {
     private final AntlrFormulaParser formulaParser;
 
     public CourseService(InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO,
-            List<Teacher> teachers) {
+                         List<Teacher> teachers) {
         this.courseDAO = courseDAO;
         this.teachers = teachers;
         this.convertor = new CourseConvertor(teachers);
