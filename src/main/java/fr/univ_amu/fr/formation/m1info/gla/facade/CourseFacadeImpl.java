@@ -49,7 +49,7 @@ public class CourseFacadeImpl implements CourseFacade {
      */
     @Override
     public CourseDTO addCourse(CourseDTO course) {
-        throw new UnsupportedOperationException("addCourse not implemented yet");
+        return courseService.addCourse(course);
     }
 
     @Override
@@ -64,9 +64,8 @@ public class CourseFacadeImpl implements CourseFacade {
      */
     @Override
     public void deleteCourse(int id) {
-        throw new UnsupportedOperationException("deleteCourse not implemented yet");
+        courseService.deleteCourse(id);
     }
-
     @Override
     public Set<String> getGradeNamesFromFormula(CourseDTO course) {
         return courseService.getGradeNamesFromFormula(course);

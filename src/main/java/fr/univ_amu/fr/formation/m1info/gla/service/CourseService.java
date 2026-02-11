@@ -65,4 +65,26 @@ public class CourseService {
         courseDAO.update(course);
         return course;
     }
+
+    /**
+     * Adds a new course
+     *
+     * @param course the course DTO to add
+     * @return created course DTO with assigned ID
+     */
+    public CourseDTO addCourse(CourseDTO course) {
+        Integer newId = courseDAO.create(course);
+        return courseDAO.get(newId).orElseThrow(() -> new RuntimeException("Failed to create course"));
+    }
+
+    /**
+     * Deletes a course by id
+     *
+     * @param id the course id to delete
+     */
+    public void deleteCourse(int id) {
+        CourseDTO course = courseDAO.get(id)
+            .orElseThrow(() -> new RuntimeException("Course not found: " + id));
+        courseDAO.delete(course);
+    }
 }

@@ -45,7 +45,7 @@ public class StudentFacadeImpl implements StudentFacade {
      */
     @Override
     public StudentDTO addStudent(StudentDTO student) {
-        throw new UnsupportedOperationException("addStudent not implemented yet");
+        return studentService.addStudent(student);
     }
 
     @Override
@@ -60,7 +60,7 @@ public class StudentFacadeImpl implements StudentFacade {
      */
     @Override
     public void deleteStudent(int id) {
-        throw new UnsupportedOperationException("deleteStudent not implemented yet");
+        studentService.deleteStudent(id);
     }
 
     @Override
