@@ -135,7 +135,7 @@
                                                 <input type="checkbox"
                                                        name="courseIds"
                                                        value="${course.id()}"
-                                                       ${isEnrolled ? "checked" : ""}
+                                                       @if(isEnrolled)checked@endif
                                                        style="margin-right: var(--space-md); width: 18px; height: 18px; cursor: pointer;" />
                                                 <div style="flex: 1;">
                                                     <strong>${course.name()}</strong>
