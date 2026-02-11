@@ -43,10 +43,9 @@ public class CourseRouteHandler implements RouteHandler {
         app.get("/course/add", ctx -> {
             List<TeacherDTO> teachers = controller.getAllTeachers();
             Map<String, Object> params = new HashMap<>();
-            params.put("teachers", teachers);
+            params.put("allTeachers", teachers);
             ctx.render("addcourse.jte", params);
         });
-
         // Create course
         app.post("/course/create", ctx -> {
             String name = ctx.formParam("name");

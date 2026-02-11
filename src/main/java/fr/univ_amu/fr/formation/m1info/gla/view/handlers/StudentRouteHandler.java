@@ -1,6 +1,7 @@
 package fr.univ_amu.fr.formation.m1info.gla.view.handlers;
 
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.GradeDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.view.RouteHandler;
@@ -40,7 +41,10 @@ public class StudentRouteHandler implements RouteHandler {
 
         // Show add student form
         app.get("/student/add", ctx -> {
-            ctx.render("addstudent.jte");
+            List<CourseDTO> allCourses = controller.getAllCourses();
+            Map<String, Object> params = new HashMap<>();
+            params.put("allCourses", allCourses);
+            ctx.render("addstudent.jte", params);
         });
 
         // Create student
