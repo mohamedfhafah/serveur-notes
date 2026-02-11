@@ -23,9 +23,9 @@ public class DataPopulator {
     }
 
     public void populate() throws SQLException {
-        TeacherDTO t1 = new TeacherDTO(0, "Lacroix", "Albert");
-        TeacherDTO t2 = new TeacherDTO(1, "Harry", "Berthe");
-        TeacherDTO t3 = new TeacherDTO(2, "Oye", "Hildegarde");
+        TeacherDTO t1 = new TeacherDTO(0, "Lacroix", "Albert", "albert.lacroix@univ-amu.fr", "Informatique");
+        TeacherDTO t2 = new TeacherDTO(1, "Harry", "Berthe", "berthe.harry@univ-amu.fr", "Mathématiques");
+        TeacherDTO t3 = new TeacherDTO(2, "Oye", "Hildegarde", "hildegarde.oye@univ-amu.fr", "Informatique");
         teacherDAO.create(t1);
         teacherDAO.create(t2);
         teacherDAO.create(t3);

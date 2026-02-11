@@ -64,17 +64,17 @@ public class TeacherService {
    * @return persisted teacher with ID
    */
   public TeacherDTO addTeacher(TeacherDTO teacher) {
-    return teacherDAO.add(teacher);
+    Integer newId = teacherDAO.create(teacher);
+    return teacherDAO.get(newId).orElseThrow();
   }
 
   /**
    * Updates an existing teacher.
    *
    * @param teacher teacher to update
-   * @return updated teacher
    */
-  public TeacherDTO updateTeacher(TeacherDTO teacher) {
-    return teacherDAO.update(teacher);
+  public void updateTeacher(TeacherDTO teacher) {
+    teacherDAO.update(teacher);
   }
 
   /**
@@ -83,6 +83,6 @@ public class TeacherService {
    * @param id teacher ID
    */
   public void deleteTeacher(int id) {
-    teacherDAO.delete(id);
+    teacherDAO.get(id).ifPresent(teacherDAO::delete);
   }
 }
