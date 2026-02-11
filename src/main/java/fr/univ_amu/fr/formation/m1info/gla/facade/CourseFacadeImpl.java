@@ -52,6 +52,11 @@ public class CourseFacadeImpl implements CourseFacade {
         throw new UnsupportedOperationException("addCourse not implemented yet");
     }
 
+    @Override
+    public CourseDTO updateCourse(CourseDTO course) {
+        return courseService.updateCourse(course);
+    }
+
     /**
      * {@inheritDoc}
      *

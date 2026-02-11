@@ -48,6 +48,11 @@ public class StudentFacadeImpl implements StudentFacade {
         throw new UnsupportedOperationException("addStudent not implemented yet");
     }
 
+    @Override
+    public StudentDTO updateStudent(StudentDTO student) {
+        return studentService.updateStudent(student);
+    }
+
     /**
      * {@inheritDoc}
      *

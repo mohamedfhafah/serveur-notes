@@ -56,7 +56,22 @@ public interface AppController {
      * @throws UnsupportedOperationException if the operation is not supported
      */
     void deleteStudent(int id);
+    /**
+     * Creates a new student with the provided information.
+     *
+     * @param name student name
+     * @param surname student surname
+     */
+    void createStudent(String name, String surname);
 
+    /**
+     * Updates an existing student.
+     *
+     * @param id student id
+     * @param name student name
+     * @param surname student surname
+     */
+    void updateStudent(int id, String name, String surname);
     /**
      * Computes the grade bulletin for the student.
      *
@@ -96,6 +111,24 @@ public interface AppController {
      * @return persisted course
      * @throws UnsupportedOperationException if the operation is not supported
      */
+    /**
+     * Creates a new course with the provided information.
+     *
+     * @param name course name
+     * @param formula course formula (optional)
+     * @param teacherId teacher id (optional)
+     */
+    void createCourse(String name, String formula, Integer teacherId);
+
+    /**
+     * Updates an existing course.
+     *
+     * @param id course id
+     * @param name course name
+     * @param formula course formula (optional)
+     * @param teacherId teacher id (optional)
+     */
+    void updateCourse(int id, String name, String formula, Integer teacherId);
     CourseDTO addCourse(CourseDTO course);
 
     /**

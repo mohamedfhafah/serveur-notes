@@ -55,4 +55,14 @@ public class CourseService {
             return Set.of();
         }
     }
+    /**
+     * Updates an existing course
+     *
+     * @param course the course DTO to update
+     * @return updated course DTO
+     */
+    public CourseDTO updateCourse(CourseDTO course) {
+        courseDAO.update(course);
+        return course;
+    }
 }

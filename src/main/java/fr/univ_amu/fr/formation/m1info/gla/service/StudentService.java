@@ -30,8 +30,8 @@ public class StudentService {
 
     public List<StudentDTO> findStudent(String name, String surname) {
         return studentDAO.getAll().stream()
-                .filter(studentDTO -> studentDTO.name().contains(name) && studentDTO.surname().contains(surname))
-                .toList();
+            .filter(studentDTO -> studentDTO.name().contains(name) && studentDTO.surname().contains(surname))
+            .toList();
     }
 
     public GradeDTO getStudentGradeDTO(StudentDTO studentDto) {
@@ -54,8 +54,8 @@ public class StudentService {
      */
     public List<StudentDTO> getStudentsByCourse(int courseId) {
         return studentDAO.getAll().stream()
-                .filter(s -> s.courses().contains(courseId))
-                .toList();
+            .filter(s -> s.courses().contains(courseId))
+            .toList();
     }
 
     /**
@@ -68,7 +68,7 @@ public class StudentService {
      */
     public void addMarkToStudent(int studentId, Course course, String examName, double mark) {
         StudentDTO studentDto = studentDAO.get(studentId)
-                .orElseThrow(() -> new RuntimeException("Étudiant non trouvé"));
+            .orElseThrow(() -> new RuntimeException("Étudiant non trouvé"));
 
         Student student = convertor.fromDTO(studentDto);
         student.addMark(course, examName, mark);
@@ -85,9 +85,20 @@ public class StudentService {
      */
     public void addMarkToStudent(int studentId, int courseId, String examName, double mark) {
         Course course = courses.stream()
-                .filter(c -> c.getId() == courseId)
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException("Cours non trouvé avec id: " + courseId));
+            .filter(c -> c.getId() == courseId)
+            .findFirst()
+            .orElseThrow(() -> new RuntimeException("Cours non trouvé avec id: " + courseId));
         addMarkToStudent(studentId, course, examName, mark);
+    }
+
+    /**
+     * Updates an existing student
+     *
+     * @param student the student DTO to update
+     * @return updated student DTO
+     */
+    public StudentDTO updateStudent(StudentDTO student) {
+        studentDAO.update(student);
+        return student;
     }
 }

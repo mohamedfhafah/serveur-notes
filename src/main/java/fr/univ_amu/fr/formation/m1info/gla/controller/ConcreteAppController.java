@@ -84,6 +84,19 @@ public class ConcreteAppController implements AppController {
     public void deleteStudent(int id) {
         studentFacade.deleteStudent(id);
     }
+    @Override
+    public void createStudent(String name, String surname) {
+        StudentDTO newStudent = new StudentDTO(-1, name, surname, new java.util.ArrayList<>(), new java.util.HashMap<>());
+        studentFacade.addStudent(newStudent);
+    }
+
+    @Override
+    public void updateStudent(int id, String name, String surname) {
+        StudentDTO existing = studentFacade.getStudentById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Student not found: " + id));
+        StudentDTO updatedStudent = new StudentDTO(id, name, surname, existing.courses(), existing.marks());
+        studentFacade.updateStudent(updatedStudent);
+    }
 
     @Override
     public GradeDTO getStudentGrades(StudentDTO student) {
@@ -115,6 +128,20 @@ public class ConcreteAppController implements AppController {
     @Override
     public void deleteCourse(int id) {
         courseFacade.deleteCourse(id);
+    }
+    @Override
+    public void createCourse(String name, String formula, Integer teacherId) {
+        CourseDTO newCourse = new CourseDTO(-1, name, "", 0, formula != null ? formula : "", teacherId);
+        courseFacade.addCourse(newCourse);
+    }
+
+    @Override
+    public void updateCourse(int id, String name, String formula, Integer teacherId) {
+        CourseDTO existing = courseFacade.getCourseById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Course not found: " + id));
+        CourseDTO updatedCourse = new CourseDTO(id, name, existing.description(), existing.credits(),
+            formula != null ? formula : existing.formula(), teacherId);
+        courseFacade.updateCourse(updatedCourse);
     }
 
     @Override
