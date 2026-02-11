@@ -41,6 +41,13 @@ public class TeacherRouteHandler implements RouteHandler {
       params.put("listTeachers", listTeacher);
       ctx.render("listteachers.jte", params);
     });
+    // List all teachers (GET version)
+    app.get("/teacher/find", ctx -> {
+      List<TeacherDTO> listTeacher = controller.findTeachers("", "");
+      Map<String, Object> params = new HashMap<>();
+      params.put("listTeachers", listTeacher);
+      ctx.render("listteachers.jte", params);
+    });
 
     // Show add teacher form
     app.get("/teacher/add", ctx -> {
