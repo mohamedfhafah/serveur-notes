@@ -140,6 +140,11 @@ public class ConcreteAppController implements AppController {
     }
 
     @Override
+    public List<TeacherDTO> findTeachers(String name, String surname) {
+        return teacherFacade.findTeachers(name, surname);
+    }
+
+    @Override
     public Optional<TeacherDTO> getTeacherById(int id) {
         return teacherFacade.getTeacherById(id);
     }
@@ -147,6 +152,18 @@ public class ConcreteAppController implements AppController {
     @Override
     public TeacherDTO addTeacher(TeacherDTO teacher) {
         return teacherFacade.addTeacher(teacher);
+    }
+
+    @Override
+    public void createTeacher(String name, String surname, String email, String department) {
+        TeacherDTO newTeacher = new TeacherDTO(-1, name, surname, email, department);
+        teacherFacade.addTeacher(newTeacher);
+    }
+
+    @Override
+    public void updateTeacher(int id, String name, String surname, String email, String department) {
+        TeacherDTO updatedTeacher = new TeacherDTO(id, name, surname, email, department);
+        teacherFacade.updateTeacher(updatedTeacher);
     }
 
     @Override

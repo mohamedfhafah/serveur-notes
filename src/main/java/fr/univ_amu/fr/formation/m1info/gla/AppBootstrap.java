@@ -18,6 +18,7 @@ import fr.univ_amu.fr.formation.m1info.gla.model.Course;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
 import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
+import fr.univ_amu.fr.formation.m1info.gla.service.TeacherService;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import fr.univ_amu.fr.formation.m1info.gla.view.ConcreteWebView;
@@ -60,11 +61,12 @@ public class AppBootstrap {
         // 3. Services (Refactored 2-arg CourseService)
         CourseService courseService = new CourseService(courseDAO, teachers);
         StudentService studentService = new StudentService(studentDAO, courses, teachers);
+        TeacherService teacherService = new TeacherService(teacherDAO);
 
         // 4. Facades & Controller
         StudentFacade studentFacade = new StudentFacadeImpl(studentService);
         CourseFacade courseFacade = new CourseFacadeImpl(courseService, studentService);
-        TeacherFacade teacherFacade = new TeacherFacadeImpl();
+        TeacherFacade teacherFacade = new TeacherFacadeImpl(teacherService);
         AppController appController = new ConcreteAppController(studentFacade, courseFacade, teacherFacade);
 
         // 5. View (Web Server)

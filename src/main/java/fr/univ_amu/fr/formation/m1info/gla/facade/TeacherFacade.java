@@ -17,6 +17,15 @@ public interface TeacherFacade {
     List<TeacherDTO> getAllTeachers();
 
     /**
+     * Finds teachers by name and/or surname.
+     *
+     * @param name teacher name (can be empty)
+     * @param surname teacher surname (can be empty)
+     * @return matching teachers
+     */
+    List<TeacherDTO> findTeachers(String name, String surname);
+
+    /**
      * Looks up a teacher by id.
      *
      * @param id teacher id
@@ -29,15 +38,20 @@ public interface TeacherFacade {
      *
      * @param teacher teacher to add
      * @return persisted teacher
-     * @throws UnsupportedOperationException if the operation is not supported
      */
     TeacherDTO addTeacher(TeacherDTO teacher);
+
+    /**
+     * Updates an existing teacher.
+     *
+     * @param teacher teacher to update
+     */
+    void updateTeacher(TeacherDTO teacher);
 
     /**
      * Deletes a teacher by id.
      *
      * @param id teacher id
-     * @throws UnsupportedOperationException if the operation is not supported
      */
     void deleteTeacher(int id);
 }
