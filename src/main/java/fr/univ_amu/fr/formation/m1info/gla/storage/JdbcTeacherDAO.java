@@ -23,8 +23,8 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
             ps.setInt(1, key);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return Optional.of(new TeacherDTO(rs.getInt("id"), rs.getString("name"), rs.getString("surname")));
-                }
+                    return Optional.of(new TeacherDTO(rs.getInt("id"), rs.getString("name"), rs.getString("surname"),
+                        rs.getString("email"), rs.getString("department")));              }
             }
         } catch (SQLException e) {
             throw new RuntimeException("Error when getting Teacher " + key, e);
@@ -40,8 +40,8 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
              Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
-                teachers.add(new TeacherDTO(rs.getInt("id"), rs.getString("name"), rs.getString("surname")));
-            }
+                teachers.add(new TeacherDTO(rs.getInt("id"), rs.getString("name"), rs.getString("surname"),
+                    rs.getString("email"), rs.getString("department")));           }
         } catch (SQLException e) {
             throw new RuntimeException("Error when getting Teacher", e);
         }

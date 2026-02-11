@@ -12,6 +12,7 @@ import fr.univ_amu.fr.formation.m1info.gla.facade.TeacherFacade;
 import fr.univ_amu.fr.formation.m1info.gla.facade.TeacherFacadeImpl;
 import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
 import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
+import fr.univ_amu.fr.formation.m1info.gla.service.TeacherService;
 
 import java.util.List;
 import java.util.Optional;
@@ -40,8 +41,7 @@ public class ConcreteAppController implements AppController {
         this.courseService = courseService;
         this.studentFacade = new StudentFacadeImpl(studentService);
         this.courseFacade = new CourseFacadeImpl(courseService, studentService);
-        this.teacherFacade = new TeacherFacadeImpl();
-    }
+        this.teacherFacade = new TeacherFacadeImpl(new TeacherService(null));    }
 
     /**
      * Creates the controller with explicit facades (preferred for tests/injection).
