@@ -144,7 +144,7 @@
                                             required>
                                         <option value="">-- Sélectionner un enseignant --</option>
                                         @for(var teacher : allTeachers)
-                                            <option value="${teacher.id()}" selected="${teacher.id().equals(course.teacherId())}">${teacher.name()} ${teacher.surname()}</option>
+                                            <option value="${teacher.id()}" selected="${teacher.id().equals(course.supervisorId())}">${teacher.name()} ${teacher.surname()}</option>
                                         @endfor
                                     </select>
                                 </div>

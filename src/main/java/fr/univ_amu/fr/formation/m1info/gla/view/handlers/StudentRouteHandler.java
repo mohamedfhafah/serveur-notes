@@ -77,8 +77,11 @@ public class StudentRouteHandler implements RouteHandler {
             StudentDTO student = controller.getStudentById(id)
                 .orElseThrow(() -> new NotFoundResponse("Student not found with id: " + id));
 
+            List<CourseDTO> allCourses = controller.getAllCourses();
+
             Map<String, Object> params = new HashMap<>();
             params.put("student", student);
+            params.put("allCourses", allCourses);
             ctx.render("editstudent.jte", params);
         });
 
