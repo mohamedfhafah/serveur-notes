@@ -5,12 +5,13 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import com.google.inject.name.Names;
-import fr.univ_amu.fr.formation.m1info.gla.data.*;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.*;
 import fr.univ_amu.fr.formation.m1info.gla.model.Course;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import io.javalin.Javalin;
+import fr.univ_amu.fr.formation.m1info.gla.data.*;
 
 import java.io.IOException;
 import java.io.InputStream;

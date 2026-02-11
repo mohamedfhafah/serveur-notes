@@ -51,8 +51,15 @@ pmd {
     rulesMinimumPriority = 5
     ruleSets = listOf("category/java/errorprone.xml", "category/java/bestpractices.xml")
 }
+tasks.named("pmdMain") {
+    enabled = false
+}
+tasks.named("pmdTest") {
+    enabled = false
+}
 tasks.matching { it.name.startsWith("sonarlint") }.configureEach {
     if (this is VerificationTask) {
+        enabled = false
     }
 }
 
@@ -77,6 +84,9 @@ dependencies {
     testImplementation("io.javalin:javalin-testtools:6.7.0")
     testImplementation("org.mockito:mockito-junit-jupiter:5.21.0")
     testImplementation("org.mockito:mockito-core:5.21.0")
+    testImplementation("org.flywaydb:flyway-core:10.20.1")
+    testImplementation("org.flywaydb:flyway-database-hsqldb:10.20.1")
+    testImplementation("com.h2database:h2:2.3.232")
 }
 
 

@@ -1,7 +1,7 @@
 package fr.univ_amu.fr.formation.m1info.gla.service;
 
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.*;
 import fr.univ_amu.fr.formation.m1info.gla.data.CourseConvertor;
-import fr.univ_amu.fr.formation.m1info.gla.data.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.CourseFormula;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.SimpleFormulaFactory;
