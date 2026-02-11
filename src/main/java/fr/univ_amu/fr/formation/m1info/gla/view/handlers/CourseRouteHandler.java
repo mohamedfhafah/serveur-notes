@@ -89,7 +89,7 @@ public class CourseRouteHandler implements RouteHandler {
 
             Map<String, Object> params = new HashMap<>();
             params.put("course", course);
-            params.put("teachers", teachers);
+            params.put("allTeachers", teachers);
             ctx.render("editcourse.jte", params);
         });
 
