@@ -16,7 +16,7 @@ class TeacherFacadeImplTest {
      */
     @Test
     void returnsEmptyTeachers() {
-        TeacherFacade facade = new TeacherFacadeImpl();
+        TeacherFacade facade = new TeacherFacadeImpl(null);
 
         assertThat(facade.getAllTeachers()).isEmpty();
         assertThat(facade.getTeacherById(1)).isEmpty();
@@ -27,8 +27,8 @@ class TeacherFacadeImplTest {
      */
     @Test
     void addTeacher_throwsUnsupportedOperation() {
-        TeacherFacade facade = new TeacherFacadeImpl();
-        TeacherDTO teacher = new TeacherDTO(1, "Durand", "Marie");
+        TeacherFacade facade = new TeacherFacadeImpl(null);
+        TeacherDTO teacher = new TeacherDTO(1, "Durand", "Marie", "", "");
 
         assertThatThrownBy(() -> facade.addTeacher(teacher))
                 .isInstanceOf(UnsupportedOperationException.class);
