@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
+import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.TeacherController;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
 import okhttp3.Response;

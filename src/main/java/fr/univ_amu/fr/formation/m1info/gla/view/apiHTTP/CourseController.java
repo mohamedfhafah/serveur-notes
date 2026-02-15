@@ -1,4 +1,4 @@
-package fr.univ_amu.fr.formation.m1info.gla.apiHTTP;
+package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
