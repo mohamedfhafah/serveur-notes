@@ -1,47 +1,42 @@
 package fr.univ_amu.fr.formation.m1info.gla.model;
 
+import java.util.Objects;
+
 /**
- * A classical university course
+ * Course class
  */
 public class Course {
-
-    /**
-     * The identifier of the course
-     */
     private int id;
-
-    /**
-     * The name of the course
-     */
     private final String name;
-
-    /**
-     * The description of the course
-     */
     private final String description;
-
-    /**
-     * The number of credits provided by the course
-     */
     private final int credits;
-
-    /**
-     * The formula for computing the grade from the grades
-     */
     private final String formula;
-
-    /**
-     * The supervisor of the course
-     */
     private final Teacher supervisor;
 
     /**
      * Constructor
-     * @param id the identifier
+     * @param id the identifier of the course (-1 if not in database)
      * @param name the name of the course
      * @param description the description of the course
-     * @param credits the credits associated to the course
-     * @param formula the formula for computing the grade
+     * @param credits the number of credits (ECTS)
+     * @param formula the formula to compute the grade
+     */
+    public Course(int id, String name, String description, int credits, String formula) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.credits = credits;
+        this.formula = formula;
+        this.supervisor = null;
+    }
+
+    /**
+     * Constructor with supervisor
+     * @param id the identifier of the course (-1 if not in database)
+     * @param name the name of the course
+     * @param description the description of the course
+     * @param credits the number of credits (ECTS)
+     * @param formula the formula to compute the grade
      * @param supervisor the course supervisor
      */
     public Course(int id, String name, String description, int credits, String formula, Teacher supervisor) {
@@ -112,5 +107,18 @@ public class Course {
      */
     public Teacher getSupervisor() {
         return supervisor;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Course course = (Course) o;
+        return id == course.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 }

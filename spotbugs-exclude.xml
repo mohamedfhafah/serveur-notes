@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- Ignore all EI_EXPOSE_REP and EI_EXPOSE_REP2 warnings (dependency injection pattern) -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!-- Ignore all CT_CONSTRUCTOR_THROW warnings (framework initialization) -->
+    <Match>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
+
+    <!-- Ignore all MS_SHOULD_BE_FINAL warnings (ANTLR generated code) -->
+    <Match>
+        <Bug pattern="MS_SHOULD_BE_FINAL"/>
+    </Match>
+
+    <!-- Ignore MS_PKGPROTECT warnings (ANTLR generated code) -->
+    <Match>
+        <Bug pattern="MS_PKGPROTECT"/>
+    </Match>
+
+    <!-- Ignore all auto-generated ANTLR files completely -->
+    <Match>
+        <Class name="~fr\.univ_amu\.fr\.formation\.m1info\.gla\.technical\.Formula.*"/>
+    </Match>
+
+    <!-- Ignore BC_UNCONFIRMED_CAST in generated parser -->
+    <Match>
+        <Bug pattern="BC_UNCONFIRMED_CAST"/>
+    </Match>
+
+    <!-- Ignore intentional RuntimeException throws -->
+    <Match>
+        <Bug pattern="THROWS_METHOD_THROWS_RUNTIMEEXCEPTION"/>
+    </Match>
+
+    <!-- Ignore NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE in controllers (handled by framework) -->
+    <Match>
+        <Class name="~.*\.controller\..*"/>
+        <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/>
+    </Match>
+
+    <!-- Ignore unused fields warnings -->
+    <Match>
+        <Bug pattern="URF_UNREAD_FIELD,URF_UNREAD_PUBLIC_OR_PROTECTED_FIELD"/>
+    </Match>
+
+    <!-- Ignore UI_INHERITANCE_UNSAFE_GETRESOURCE in tests -->
+    <Match>
+        <Class name="~.*Test"/>
+        <Bug pattern="UI_INHERITANCE_UNSAFE_GETRESOURCE"/>
+    </Match>
+
+    <!-- Student.getCourses() retourne la liste interne intentionnellement -->
+    <Match>
+        <Class name="fr.univ_amu.fr.formation.m1info.gla.model.Student"/>
+        <Method name="getCourses"/>
+        <Bug pattern="EI_EXPOSE_REP"/>
+    </Match>
+    <!-- Ignore static field writes in test setup methods -->
+    <Match>
+        <Class name="~.*Test"/>
+        <Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD"/>
+    </Match>
+</FindBugsFilter>

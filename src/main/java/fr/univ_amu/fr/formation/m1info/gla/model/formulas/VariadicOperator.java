@@ -10,7 +10,7 @@ public abstract class VariadicOperator implements Formula{
     }
 
     public Formula[] getFormulas() {
-        return formulas;
+        return Arrays.copyOf(formulas, formulas.length);
     }
 
     @Override
