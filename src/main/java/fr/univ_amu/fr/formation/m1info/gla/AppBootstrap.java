@@ -1,6 +1,7 @@
 package fr.univ_amu.fr.formation.m1info.gla;
 
-import fr.univ_amu.fr.formation.m1info.gla.apiHTTP.*;
+import fr.univ_amu.fr.formation.m1info.gla.view.WebView;
+import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.*;
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.controller.ConcreteAppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
@@ -22,7 +23,9 @@ import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import fr.univ_amu.fr.formation.m1info.gla.view.ConcreteWebView;
-import fr.univ_amu.fr.formation.m1info.gla.view.WebView;
+import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.CourseController;
+import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.StudentController;
+import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.TeacherController;
 import fr.univ_amu.fr.formation.m1info.gla.view.handlers.CourseRouteHandler;
 import fr.univ_amu.fr.formation.m1info.gla.view.handlers.HomeRouteHandler;
 import fr.univ_amu.fr.formation.m1info.gla.view.handlers.StudentRouteHandler;
@@ -68,28 +71,16 @@ public class AppBootstrap {
         AppController appController = new ConcreteAppController(studentFacade, courseFacade, teacherFacade);
 
         // 5. View (Web Server)
-        ConcreteWebView webView = new ConcreteWebView();
+        WebView webView = new ConcreteWebView();
         webView.setController(appController);
 
-        // 6. API REST
-        var teacherApiController = new TeacherController(teacherDAO);
-        var studentApiController = new StudentController(studentDAO, courseDAO);
-        var courseApiController  = new CourseController(courseDAO, teacherDAO);
-
-        // 7. récupérer Javalin depuis la WebView
-        var app = webView.getJavalinApp();
-
-        // 8. enregistrer routes API
-        teacherApiController.registerRoutes(app);
-        studentApiController.registerRoutes(app);
-        courseApiController.registerRoutes(app);
-
-        // 9. Register Routes
+        // 6. Register Routes
         webView.registerRouteHandler(new HomeRouteHandler());
         webView.registerRouteHandler(new StudentRouteHandler());
         webView.registerRouteHandler(new CourseRouteHandler());
 
-        // 10. Start Server
+        // 7. Start Server
         webView.start(port);
     }
+
 }
