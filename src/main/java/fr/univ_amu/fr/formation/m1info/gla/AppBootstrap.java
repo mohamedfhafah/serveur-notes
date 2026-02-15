@@ -1,6 +1,5 @@
 package fr.univ_amu.fr.formation.m1info.gla;
 
-import fr.univ_amu.fr.formation.m1info.gla.apiHTTP.*;
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.controller.ConcreteAppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
@@ -68,28 +67,15 @@ public class AppBootstrap {
         AppController appController = new ConcreteAppController(studentFacade, courseFacade, teacherFacade);
 
         // 5. View (Web Server)
-        ConcreteWebView webView = new ConcreteWebView();
+        WebView webView = new ConcreteWebView();
         webView.setController(appController);
 
-        // 6. API REST
-        var teacherApiController = new TeacherController(teacherDAO);
-        var studentApiController = new StudentController(studentDAO, courseDAO);
-        var courseApiController  = new CourseController(courseDAO, teacherDAO);
-
-        // 7. récupérer Javalin depuis la WebView
-        var app = webView.getJavalinApp();
-
-        // 8. enregistrer routes API
-        teacherApiController.registerRoutes(app);
-        studentApiController.registerRoutes(app);
-        courseApiController.registerRoutes(app);
-
-        // 9. Register Routes
+        // 6. Register Routes
         webView.registerRouteHandler(new HomeRouteHandler());
         webView.registerRouteHandler(new StudentRouteHandler());
         webView.registerRouteHandler(new CourseRouteHandler());
 
-        // 10. Start Server
+        // 7. Start Server
         webView.start(port);
     }
 }
