@@ -1,7 +1,5 @@
 package fr.univ_amu.fr.formation.m1info.gla;
 
-import fr.univ_amu.fr.formation.m1info.gla.view.WebView;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.*;
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.controller.ConcreteAppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
@@ -23,9 +21,7 @@ import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import fr.univ_amu.fr.formation.m1info.gla.view.ConcreteWebView;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.CourseController;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.StudentController;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.TeacherController;
+import fr.univ_amu.fr.formation.m1info.gla.view.WebView;
 import fr.univ_amu.fr.formation.m1info.gla.view.handlers.CourseRouteHandler;
 import fr.univ_amu.fr.formation.m1info.gla.view.handlers.HomeRouteHandler;
 import fr.univ_amu.fr.formation.m1info.gla.view.handlers.StudentRouteHandler;
@@ -82,5 +78,4 @@ public class AppBootstrap {
         // 7. Start Server
         webView.start(port);
     }
-
 }
