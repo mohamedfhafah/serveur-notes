@@ -75,7 +75,7 @@ public class AppBootstrap {
         webView.registerRouteHandler(new StudentRouteHandler());
         webView.registerRouteHandler(new CourseRouteHandler());
 
-        // 7. Start Server
+        // 7 Start Server
         webView.start(port);
     }
 }
