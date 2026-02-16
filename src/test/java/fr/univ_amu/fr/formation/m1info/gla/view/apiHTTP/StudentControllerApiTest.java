@@ -1,4 +1,4 @@
-package fr.univ_amu.fr.formation.m1info.gla.apiHTTP;
+package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
