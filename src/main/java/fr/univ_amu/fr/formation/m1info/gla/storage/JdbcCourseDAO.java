@@ -86,10 +86,10 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
             ps.setInt(6, element.id());
             ps.setString(7, element.name());
             if (ps.executeUpdate() == 0) {
-                throw new RuntimeException("Mise à jour échouée : cours introuvable ou déjà modifié.");
+                throw new RuntimeException("Update failed : didn't find course.");
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Erreur lors de l'update du cours " + element.id(), e);
+            throw new RuntimeException("Error when updating courses " + element.id(), e);
         }
     }
 

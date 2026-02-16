@@ -15,7 +15,6 @@ import java.util.Set;
  */
 public interface AppController {
 
-    // ========== STUDENTS ==========
     /**
      * Returns all students.
      *

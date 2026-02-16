@@ -1,11 +1,8 @@
 package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
 
+import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
-import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
-import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
-import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
-import fr.univ_amu.fr.formation.m1info.gla.storage.JdbcCourseDAO;
-import fr.univ_amu.fr.formation.m1info.gla.storage.JdbcTeacherDAO;
+import fr.univ_amu.fr.formation.m1info.gla.view.RouteHandler;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
@@ -16,20 +13,15 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
-public class CourseController {
+public class CourseController implements RouteHandler {
+    private final AppController appController;
 
-    private final InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
-    private final InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO;
-
-    public CourseController(
-            InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO,
-            InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO) {
-        this.courseDAO = courseDAO;
-        this.teacherDAO = teacherDAO;
+    public CourseController(AppController appController) {
+        this.appController = appController;
     }
 
-
-    public void registerRoutes(Javalin app) {
+    @Override
+    public void registerRoutes(Javalin app, AppController controller) {
         app.get("/api/courses/{id}", this::handleGetId);
         app.get("/api/courses", this::handleGetAll);
         app.delete("/api/courses/{id}", this::handleDelete);
@@ -41,7 +33,7 @@ public class CourseController {
         Integer id = parseId(ctx);
         if (id == null) return;
 
-        Optional<CourseDTO> course = courseDAO.get(id);
+        Optional<CourseDTO> course = appController.getCourseById(id);
         if (course.isEmpty()) {
             ctx.status(HttpStatus.NOT_FOUND);
             return;
@@ -51,7 +43,7 @@ public class CourseController {
     }
 
     private void handleGetAll(@NotNull Context ctx) {
-        List<CourseDTO> courses = courseDAO.getAll();
+        List<CourseDTO> courses = appController.getAllCourses();
         ctx.status(HttpStatus.OK).json(courses);
     }
 
@@ -59,13 +51,12 @@ public class CourseController {
         Integer id = parseId(ctx);
         if (id == null) return;
 
-        Optional<CourseDTO> course = courseDAO.get(id);
+        Optional<CourseDTO> course = appController.getCourseById(id);
         if (course.isEmpty()) {
             ctx.status(HttpStatus.NOT_FOUND);
             return;
         }
-
-        courseDAO.delete(course.get());
+        appController.deleteCourse(course.get().id());
         ctx.status(HttpStatus.NO_CONTENT);
     }
 
@@ -75,25 +66,23 @@ public class CourseController {
 
         if (course == null) return;
 
-        int id = courseDAO.create(new CourseDTO(null, course.name(), course.description(), course.credits(), course.formula(), course.supervisorId()));
-        CourseDTO created = new CourseDTO(id, course.name(), course.description(), course.credits(), course.formula(), course.supervisorId());
+        CourseDTO courseDTO = appController.addCourse(new CourseDTO(null, course.name(), course.description(), course.credits(), course.formula(), course.supervisorId()));
+        CourseDTO created = new CourseDTO(courseDTO.id(), course.name(), course.description(), course.credits(), course.formula(), course.supervisorId());
         ctx.status(HttpStatus.CREATED).json(created);
     }
 
     private void handleUpdate(@NotNull Context ctx) {
         Integer id = parseId(ctx);
-
         if (id == null) return;
-        if (courseDAO.get(id).isEmpty()) {
+        if (appController.getCourseById(id).isEmpty()) {
             ctx.status(HttpStatus.NOT_FOUND);
             return;
         }
-
         CourseDTO course = getCourseDTO(ctx);
         if (course == null) return;
 
         CourseDTO updated = new CourseDTO(id, course.name(), course.description(), course.credits(), course.formula(), course.supervisorId());
-        courseDAO.update(updated);
+        appController.updateCourse(updated.id(), updated.name(), updated.formula(), updated.supervisorId());
 
         ctx.status(HttpStatus.OK).json(updated);
     }
@@ -110,7 +99,7 @@ public class CourseController {
 
     private boolean isExistTeacher(CourseDTO course) {
         if (course.supervisorId() == null) return false;
-        return teacherDAO.get(course.supervisorId()).isEmpty();
+        return appController.getTeacherById(course.supervisorId()).isEmpty();
     }
 
     private boolean isValidFormula(CourseDTO course) {
@@ -127,16 +116,15 @@ public class CourseController {
             ctx.status(HttpStatus.BAD_REQUEST);
             return null;
         }
-
         if (isExistTeacher(course)) {
             ctx.status(HttpStatus.UNPROCESSABLE_CONTENT);
             return null;
         }
-
         if (isValidFormula(course)) {
             ctx.status(HttpStatus.UNPROCESSABLE_CONTENT);
             return null;
         }
         return course;
     }
+
 }
