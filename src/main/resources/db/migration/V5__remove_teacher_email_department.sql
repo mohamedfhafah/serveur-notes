@@ -1,0 +1,2 @@
+ALTER TABLE Teacher DROP COLUMN email;
+ALTER TABLE Teacher DROP COLUMN department;
