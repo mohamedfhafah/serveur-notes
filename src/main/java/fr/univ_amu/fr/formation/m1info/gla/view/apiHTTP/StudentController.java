@@ -127,8 +127,6 @@ public class StudentController {
     }
 
     private boolean isExistCourses(StudentDTO student) {
-        if (student.courses() == null) return false;
-
         return !student.courses()
                 .stream()
                 .allMatch(id -> courseDAO.get(id).isPresent());

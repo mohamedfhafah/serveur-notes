@@ -91,15 +91,13 @@ class StudentControllerApiTest {
     @Test
     void createStudent_shouldReturn201WhenPayloadIsValid() {
         int existingCourseId = courseDAO.getAll().get(0).id();
-        String json = """
-                {
-                  "id": null,
-                  "name": "Bob",
-                  "surname": "Martin",
-                  "courses": [%d],
-                  "marks": {"%d": {"ET": 12.5}}
-                }
-                """.formatted(existingCourseId, existingCourseId);
+        String json = ("{%n"
+                + "  \"id\": null,%n"
+                + "  \"name\": \"Bob\",%n"
+                + "  \"surname\": \"Martin\",%n"
+                + "  \"courses\": [%d],%n"
+                + "  \"marks\": {\"%d\": {\"ET\": 12.5}}%n"
+                + "}%n").formatted(existingCourseId, existingCourseId);
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.post("/api/students", json,
@@ -153,15 +151,13 @@ class StudentControllerApiTest {
         int studentId = studentDAO.getAll().get(0).id();
         int existingCourseId = courseDAO.getAll().get(0).id();
 
-        String json = """
-                {
-                  "id": 222,
-                  "name": "AliceUpdated",
-                  "surname": "DupontUpdated",
-                  "courses": [%d],
-                  "marks": {"%d": {"ET": 16.0}}
-                }
-                """.formatted(existingCourseId, existingCourseId);
+        String json = ("{%n"
+                + "  \"id\": 222,%n"
+                + "  \"name\": \"AliceUpdated\",%n"
+                + "  \"surname\": \"DupontUpdated\",%n"
+                + "  \"courses\": [%d],%n"
+                + "  \"marks\": {\"%d\": {\"ET\": 16.0}}%n"
+                + "}%n").formatted(existingCourseId, existingCourseId);
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.put("/api/students/" + studentId, json,
@@ -184,15 +180,13 @@ class StudentControllerApiTest {
     @Test
     void updateStudent_shouldReturn404WhenStudentDoesNotExist() {
         int existingCourseId = courseDAO.getAll().get(0).id();
-        String json = """
-                {
-                  "id": null,
-                  "name": "Unknown",
-                  "surname": "Student",
-                  "courses": [%d],
-                  "marks": {}
-                }
-                """.formatted(existingCourseId);
+        String json = ("{%n"
+                + "  \"id\": null,%n"
+                + "  \"name\": \"Unknown\",%n"
+                + "  \"surname\": \"Student\",%n"
+                + "  \"courses\": [%d],%n"
+                + "  \"marks\": {}%n"
+                + "}%n").formatted(existingCourseId);
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.put("/api/students/999", json,
@@ -226,15 +220,13 @@ class StudentControllerApiTest {
     @Test
     void updateStudent_shouldReturn400WhenIdIsInvalid() {
         int existingCourseId = courseDAO.getAll().get(0).id();
-        String json = """
-                {
-                  "id": null,
-                  "name": "Alice",
-                  "surname": "Dupont",
-                  "courses": [%d],
-                  "marks": {}
-                }
-                """.formatted(existingCourseId);
+        String json = ("{%n"
+                + "  \"id\": null,%n"
+                + "  \"name\": \"Alice\",%n"
+                + "  \"surname\": \"Dupont\",%n"
+                + "  \"courses\": [%d],%n"
+                + "  \"marks\": {}%n"
+                + "}%n").formatted(existingCourseId);
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.put("/api/students/not-a-number", json,
