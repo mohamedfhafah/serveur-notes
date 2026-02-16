@@ -8,6 +8,6 @@ public record TeacherDTO(Integer id, String name, String surname, String email, 
     @Override
     public TeacherDTO clone(Integer newID) {
         return new TeacherDTO(newID, this.name, this.surname, this.email, this.department);
-    }
+    
 }
 }
