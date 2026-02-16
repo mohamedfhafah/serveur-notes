@@ -54,7 +54,7 @@ class JdbcCourseDAOTest {
 
     @Test
     void testCreate_POC_WithTeacher() throws SQLException {
-        TeacherDTO teacher = new TeacherDTO(null, "Dupont", "Jean", "", "");
+        TeacherDTO teacher = new TeacherDTO(null, "Dupont", "Jean");
         Integer teacherId = teacherDAO.create(teacher);
         CourseDTO course = new CourseDTO(null, "POC", "Programmation Orientée Composant", 8, "Projet+Soutenance", teacherId);
         Integer courseId = courseDAO.create(course);
@@ -64,7 +64,7 @@ class JdbcCourseDAOTest {
 
     @Test
     void testGet_GLA() throws SQLException {
-        TeacherDTO teacher = new TeacherDTO(null, "Martin", "Sophie", "", "");
+        TeacherDTO teacher = new TeacherDTO(null, "Martin", "Sophie");
         Integer teacherId = teacherDAO.create(teacher);
         CourseDTO course = new CourseDTO(null, "Génie logiciel avancé", "Méthodologies et pratiques avancées", 8, "Projet+TP+Examen", teacherId);
         Integer courseId = courseDAO.create(course);
@@ -86,8 +86,8 @@ class JdbcCourseDAOTest {
     @Test
     void testGetAll_M1Courses() throws SQLException {
         int initialCount = courseDAO.getAll().size();
-        TeacherDTO teacher1 = new TeacherDTO(null, "Durand", "Pierre", "", "");
-        TeacherDTO teacher2 = new TeacherDTO(null, "Bernard", "Marie", "", "");
+        TeacherDTO teacher1 = new TeacherDTO(null, "Durand", "Pierre");
+        TeacherDTO teacher2 = new TeacherDTO(null, "Bernard", "Marie");
         Integer teacherId1 = teacherDAO.create(teacher1);
         Integer teacherId2 = teacherDAO.create(teacher2);
         courseDAO.create(new CourseDTO(null, "Algorithme", "Algorithmique avancée", 6, "CC+Examen", teacherId1));
@@ -102,11 +102,11 @@ class JdbcCourseDAOTest {
 
     @Test
     void testUpdate_AnalyseDonnees() throws SQLException {
-        TeacherDTO teacher1 = new TeacherDTO(null, "Moreau", "Alice", "", "");
+        TeacherDTO teacher1 = new TeacherDTO(null, "Moreau", "Alice");
         Integer teacherId1 = teacherDAO.create(teacher1);
         CourseDTO course = new CourseDTO(null, "Analyse de données", "Introduction au Big Data", 6, "TP", teacherId1);
         Integer courseId = courseDAO.create(course);
-        TeacherDTO teacher2 = new TeacherDTO(null, "Laurent", "Thomas", "", "");
+        TeacherDTO teacher2 = new TeacherDTO(null, "Laurent", "Thomas");
         Integer teacherId2 = teacherDAO.create(teacher2);
         CourseDTO updatedCourse = new CourseDTO(courseId, "Analyse de données", "Big Data et Machine Learning avancé", 7, "TP+Projet", teacherId2);
         courseDAO.update(updatedCourse);
@@ -123,7 +123,7 @@ class JdbcCourseDAOTest {
     void testUpdate_Probabilite_AddTeacher() throws SQLException {
         CourseDTO course = new CourseDTO(null, "Probabilité", "Théorie des probabilités", 5, "CC+Examen", null);
         Integer courseId = courseDAO.create(course);
-        TeacherDTO teacher = new TeacherDTO(null, "Petit", "Julie", "", "");
+        TeacherDTO teacher = new TeacherDTO(null, "Petit", "Julie");
         Integer teacherId = teacherDAO.create(teacher);
         CourseDTO updatedCourse = new CourseDTO(courseId, "Probabilité", "Théorie des probabilités", 5, "CC+Examen", teacherId);
         courseDAO.update(updatedCourse);
@@ -144,7 +144,7 @@ class JdbcCourseDAOTest {
 
     @Test
     void testDelete_GLA() throws SQLException {
-        TeacherDTO teacher = new TeacherDTO(null, "Girard", "Émilie", "", "");
+        TeacherDTO teacher = new TeacherDTO(null, "Girard", "Émilie");
         Integer teacherId = teacherDAO.create(teacher);
         CourseDTO course = new CourseDTO(null, "Génie logiciel avancé", "Méthodologies agiles", 8, "Projet", teacherId);
         Integer courseId = courseDAO.create(course);

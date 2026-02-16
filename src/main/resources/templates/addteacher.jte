@@ -104,37 +104,6 @@
                                 </div>
                             </div>
 
-                            <!-- Contact et département -->
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="email" class="form-label">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: middle; margin-right: 4px;">
-                                            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
-                                        </svg>
-                                        Email
-                                    </label>
-                                    <input type="email"
-                                           id="email"
-                                           name="email"
-                                           class="form-input"
-                                           placeholder="sophie.martin@univ-amu.fr" />
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="department" class="form-label">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: middle; margin-right: 4px;">
-                                            <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
-                                        </svg>
-                                        Département
-                                    </label>
-                                    <input type="text"
-                                           id="department"
-                                           name="department"
-                                           class="form-input"
-                                           placeholder="Informatique" />
-                                </div>
-                            </div>
-
                             <div class="alert alert-info mt-3">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>

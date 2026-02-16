@@ -58,14 +58,12 @@ public class TeacherRouteHandler implements RouteHandler {
     app.post("/teacher/create", ctx -> {
       String name = ctx.formParam("name");
       String surname = ctx.formParam("surname");
-      String email = ctx.formParam("email");
-      String department = ctx.formParam("department");
 
       if (name == null || surname == null || name.isEmpty() || surname.isEmpty()) {
         throw new BadRequestResponse("Name and surname are required");
       }
 
-      controller.createTeacher(name, surname, email, department);
+      controller.createTeacher(name, surname);
       ctx.redirect("/teacher/find");
     });
 
@@ -107,14 +105,12 @@ public class TeacherRouteHandler implements RouteHandler {
 
       String name = ctx.formParam("name");
       String surname = ctx.formParam("surname");
-      String email = ctx.formParam("email");
-      String department = ctx.formParam("department");
 
       if (name == null || surname == null || name.isEmpty() || surname.isEmpty()) {
         throw new BadRequestResponse("Name and surname are required");
       }
 
-      controller.updateTeacher(id, name, surname, email, department);
+      controller.updateTeacher(id, name, surname);
       ctx.redirect("/teacher/find");
     });
 
