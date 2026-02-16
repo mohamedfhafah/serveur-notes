@@ -1,27 +1,27 @@
 package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
 
+import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
-import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
-import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
-import fr.univ_amu.fr.formation.m1info.gla.storage.JdbcTeacherDAO;
+import fr.univ_amu.fr.formation.m1info.gla.view.RouteHandler;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
-public class TeacherController {
+public class TeacherController implements RouteHandler {
 
-    private final InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO;
+    private final AppController appController;
 
-    public TeacherController(InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO) {
-        this.teacherDAO = teacherDAO;
+    public TeacherController(AppController appController) {
+        this.appController = appController;
     }
 
-    public void registerRoutes(Javalin app) {
+    @Override
+    public void registerRoutes(Javalin app, AppController controller) {
         app.get("/api/teachers/{id}", this::handleGetId);
         app.get("/api/teachers", this::handleGetAll);
         app.delete("/api/teachers/{id}", this::handleDelete);
@@ -29,7 +29,59 @@ public class TeacherController {
         app.put("/api/teachers/{id}", this::handleUpdate);
     }
 
-    private Integer parseId(Context ctx){
+    private void handleGetId(@NotNull Context ctx) {
+        Integer id = parseId(ctx);
+        if (id == null) return;
+        Optional<TeacherDTO> teacher = appController.getTeacherById(id);
+        if (teacher.isEmpty()) {
+            ctx.status(HttpStatus.NOT_FOUND);
+            return;
+        }
+        ctx.status(HttpStatus.OK).json(teacher.get());
+    }
+
+    private void handleGetAll(@NotNull Context ctx) {
+        List<TeacherDTO> teachers = appController.getAllTeachers();
+        ctx.status(HttpStatus.OK).json(teachers);
+    }
+
+    private void handleDelete(@NotNull Context ctx) {
+        Integer id = parseId(ctx);
+        if (id == null) return;
+        if (appController.getTeacherById(id).isEmpty()) {
+            ctx.status(HttpStatus.NOT_FOUND);
+            return;
+        }
+
+        appController.deleteTeacher(id);
+        ctx.status(HttpStatus.NO_CONTENT);
+    }
+
+    private void handleCreate(@NotNull Context ctx) {
+        TeacherDTO inputTeacher = getTeacherDTO(ctx);
+        if (inputTeacher == null) return;
+        TeacherDTO newTeacher = new TeacherDTO(null, inputTeacher.name(), inputTeacher.surname());
+        TeacherDTO createdTeacher = appController.addTeacher(newTeacher);
+
+        ctx.status(HttpStatus.CREATED).json(createdTeacher);
+    }
+
+    private void handleUpdate(@NotNull Context ctx) {
+        Integer id = parseId(ctx);
+        if (id == null) return;
+        if (appController.getTeacherById(id).isEmpty()) {
+            ctx.status(HttpStatus.NOT_FOUND);
+            return;
+        }
+
+        TeacherDTO inputTeacher = getTeacherDTO(ctx);
+        if (inputTeacher == null) return;
+        appController.updateTeacher(id, inputTeacher.name(), inputTeacher.surname());
+        TeacherDTO updatedTeacher = new TeacherDTO(id, inputTeacher.name(), inputTeacher.surname());
+        ctx.status(HttpStatus.OK).json(updatedTeacher);
+    }
+
+    private Integer parseId(Context ctx) {
         try {
             return Integer.parseInt(ctx.pathParam("id"));
         } catch (NumberFormatException e) {
@@ -38,84 +90,13 @@ public class TeacherController {
         }
     }
 
-    private void handleGetId(@NotNull Context ctx) {
-        Integer id = parseId(ctx);
-        if(id == null) return;
-
-        Optional<TeacherDTO> teacher = teacherDAO.get(id);
-        if (teacher.isEmpty()) {
-            ctx.status(HttpStatus.NOT_FOUND);
-            return;
-        }
-
-        ctx.status(HttpStatus.OK);
-        ctx.json(teacher.get());
-    }
-
-    private void handleGetAll(@NotNull Context ctx) {
-        List<TeacherDTO> teachers = teacherDAO.getAll();
-        ctx.status(HttpStatus.OK);
-        ctx.json(teachers);
-    }
-
-    private void handleDelete(@NotNull Context ctx) {
-        Integer id = parseId(ctx);
-        if(id == null) return;
-
-        Optional<TeacherDTO> teacher = teacherDAO.get(id);
-        if (teacher.isEmpty()) {
-            ctx.status(HttpStatus.NOT_FOUND);
-            return;
-        }
-
-        teacherDAO.delete(teacher.get());
-        ctx.status(HttpStatus.NO_CONTENT);
-    }
-
-    private void handleCreate(@NotNull Context ctx) {
-        TeacherDTO teacher;
-
+    @Nullable
+    private TeacherDTO getTeacherDTO(@NotNull Context ctx) {
         try {
-            teacher = ctx.bodyAsClass(TeacherDTO.class);
+            return ctx.bodyAsClass(TeacherDTO.class);
         } catch (Exception e) {
             ctx.status(HttpStatus.BAD_REQUEST);
-            return;
+            return null;
         }
-
-        int id = teacherDAO.create(
-                new TeacherDTO(null, teacher.name(), teacher.surname())
-        );
-
-        TeacherDTO created =
-                new TeacherDTO(id, teacher.name(), teacher.surname());
-
-        ctx.status(HttpStatus.CREATED);
-        ctx.json(created);
-    }
-
-    private void handleUpdate(@NotNull Context ctx) {
-        Integer id = parseId(ctx);
-        if(id == null) return;
-
-        if (teacherDAO.get(id).isEmpty()) {
-            ctx.status(HttpStatus.NOT_FOUND);
-            return;
-        }
-
-        TeacherDTO teacher;
-        try {
-            teacher = ctx.bodyAsClass(TeacherDTO.class);
-        } catch (Exception e) {
-            ctx.status(HttpStatus.BAD_REQUEST);
-            return;
-        }
-
-        TeacherDTO updated =
-                new TeacherDTO(id, teacher.name(), teacher.surname());
-
-        teacherDAO.update(updated);
-
-        ctx.status(HttpStatus.OK);
-        ctx.json(updated);
     }
 }

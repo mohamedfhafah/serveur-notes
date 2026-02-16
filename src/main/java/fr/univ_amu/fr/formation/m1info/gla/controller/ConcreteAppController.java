@@ -61,8 +61,6 @@ public class ConcreteAppController implements AppController {
         this.teacherFacade = teacherFacade;
     }
 
-    // ========== STUDENTS ==========
-
     @Override
     public List<StudentDTO> getAllStudents() {
         return studentFacade.getAllStudents();
@@ -107,7 +105,6 @@ public class ConcreteAppController implements AppController {
         return studentFacade.getStudentGrades(student);
     }
 
-    // ========== COURSES ==========
 
     @Override
     public List<CourseDTO> getAllCourses() {
@@ -163,8 +160,6 @@ public class ConcreteAppController implements AppController {
     public void addMarkToStudent(int studentId, int courseId, String examName, double mark) {
         courseFacade.addMarkToStudent(studentId, courseId, examName, mark);
     }
-
-    // ========== TEACHERS ==========
 
     @Override
     public List<TeacherDTO> getAllTeachers() {
