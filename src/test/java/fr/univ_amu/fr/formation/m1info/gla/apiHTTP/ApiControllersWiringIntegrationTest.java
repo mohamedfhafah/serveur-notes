@@ -51,7 +51,7 @@ class ApiControllersWiringIntegrationTest {
         JavalinTest.test(app, (server, client) -> {
             try (Response homeResponse = client.get("/")) {
                 assertThat(homeResponse.code()).isEqualTo(200);
-                assertThat(homeResponse.body().string()).contains("Serveur de Notes");
+                assertThat(homeResponse.body().string()).contains("AMU Notes\" / \"Bienvenue sur AMU Notes\"");
             }
 
             try (Response teachersResponse = client.get("/api/teachers")) {
