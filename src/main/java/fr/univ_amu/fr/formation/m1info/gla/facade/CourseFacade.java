@@ -44,6 +44,13 @@ public interface CourseFacade {
     CourseDTO addCourse(CourseDTO course);
 
     /**
+     * Updates a course.
+     *
+     * @param course course to update
+     * @return updated course
+     */
+    CourseDTO updateCourse(CourseDTO course);
+    /**
      * Deletes a course by id.
      *
      * @param id course id

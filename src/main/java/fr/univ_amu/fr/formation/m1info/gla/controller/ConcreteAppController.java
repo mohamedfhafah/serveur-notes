@@ -12,6 +12,9 @@ import fr.univ_amu.fr.formation.m1info.gla.facade.TeacherFacade;
 import fr.univ_amu.fr.formation.m1info.gla.facade.TeacherFacadeImpl;
 import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
 import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
+import fr.univ_amu.fr.formation.m1info.gla.service.TeacherService;
+import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
+import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 
 import java.util.List;
 import java.util.Optional;
@@ -33,21 +36,21 @@ public class ConcreteAppController implements AppController {
      * Creates the controller with services and builds default facades.
      *
      * @param studentService student service
-     * @param courseService course service
+     * @param courseService  course service
      */
     public ConcreteAppController(StudentService studentService, CourseService courseService) {
         this.studentService = studentService;
         this.courseService = courseService;
         this.studentFacade = new StudentFacadeImpl(studentService);
         this.courseFacade = new CourseFacadeImpl(courseService, studentService);
-        this.teacherFacade = new TeacherFacadeImpl();
+        this.teacherFacade = new TeacherFacadeImpl(new TeacherService(new InMemoryDAO<>(new IntegerFactory(-1))));
     }
 
     /**
      * Creates the controller with explicit facades (preferred for tests/injection).
      *
      * @param studentFacade student facade
-     * @param courseFacade course facade
+     * @param courseFacade  course facade
      * @param teacherFacade teacher facade
      */
     public ConcreteAppController(StudentFacade studentFacade, CourseFacade courseFacade, TeacherFacade teacherFacade) {
@@ -86,6 +89,20 @@ public class ConcreteAppController implements AppController {
     }
 
     @Override
+    public void createStudent(String name, String surname) {
+        StudentDTO newStudent = new StudentDTO(-1, name, surname, new java.util.ArrayList<>(), new java.util.HashMap<>());
+        studentFacade.addStudent(newStudent);
+    }
+
+    @Override
+    public void updateStudent(int id, String name, String surname) {
+        StudentDTO existing = studentFacade.getStudentById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Student not found: " + id));
+        StudentDTO updatedStudent = new StudentDTO(id, name, surname, existing.courses(), existing.marks());
+        studentFacade.updateStudent(updatedStudent);
+    }
+
+    @Override
     public GradeDTO getStudentGrades(StudentDTO student) {
         return studentFacade.getStudentGrades(student);
     }
@@ -118,6 +135,21 @@ public class ConcreteAppController implements AppController {
     }
 
     @Override
+    public void createCourse(String name, String formula, Integer teacherId) {
+        CourseDTO newCourse = new CourseDTO(-1, name, "", 0, formula != null ? formula : "", teacherId);
+        courseFacade.addCourse(newCourse);
+    }
+
+    @Override
+    public void updateCourse(int id, String name, String formula, Integer teacherId) {
+        CourseDTO existing = courseFacade.getCourseById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Course not found: " + id));
+        CourseDTO updatedCourse = new CourseDTO(id, name, existing.description(), existing.credits(),
+            formula != null ? formula : existing.formula(), teacherId);
+        courseFacade.updateCourse(updatedCourse);
+    }
+
+    @Override
     public Set<String> getGradeNamesFromFormula(CourseDTO course) {
         return courseFacade.getGradeNamesFromFormula(course);
     }
@@ -140,6 +172,11 @@ public class ConcreteAppController implements AppController {
     }
 
     @Override
+    public List<TeacherDTO> findTeachers(String name, String surname) {
+        return teacherFacade.findTeachers(name, surname);
+    }
+
+    @Override
     public Optional<TeacherDTO> getTeacherById(int id) {
         return teacherFacade.getTeacherById(id);
     }
@@ -147,6 +184,18 @@ public class ConcreteAppController implements AppController {
     @Override
     public TeacherDTO addTeacher(TeacherDTO teacher) {
         return teacherFacade.addTeacher(teacher);
+    }
+
+    @Override
+    public void createTeacher(String name, String surname, String email, String department) {
+        TeacherDTO newTeacher = new TeacherDTO(-1, name, surname, email, department);
+        teacherFacade.addTeacher(newTeacher);
+    }
+
+    @Override
+    public void updateTeacher(int id, String name, String surname, String email, String department) {
+        TeacherDTO updatedTeacher = new TeacherDTO(id, name, surname, email, department);
+        teacherFacade.updateTeacher(updatedTeacher);
     }
 
     @Override

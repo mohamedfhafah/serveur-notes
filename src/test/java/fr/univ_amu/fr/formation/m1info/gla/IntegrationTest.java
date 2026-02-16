@@ -13,19 +13,16 @@ class IntegrationTest {
 
     @Test
     void shouldStartAndServeHomeRoute() {
-        // Mock Controller
         AppController mockController = Mockito.mock(AppController.class);
 
-        // Setup View
         ConcreteWebView webView = new ConcreteWebView();
         webView.setController(mockController);
         webView.registerRouteHandler(new HomeRouteHandler());
 
-        // Test with JavalinTest
         JavalinTest.test(webView.getJavalinApp(), (server, client) -> {
             var response = client.get("/");
             assertThat(response.code()).isEqualTo(200);
-            assertThat(response.body().string()).contains("Serveur de Notes");
+            assertThat(response.body().string()).contains("AMU Notes");
         });
     }
 }

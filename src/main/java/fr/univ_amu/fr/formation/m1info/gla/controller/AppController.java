@@ -56,7 +56,22 @@ public interface AppController {
      * @throws UnsupportedOperationException if the operation is not supported
      */
     void deleteStudent(int id);
+    /**
+     * Creates a new student with the provided information.
+     *
+     * @param name student name
+     * @param surname student surname
+     */
+    void createStudent(String name, String surname);
 
+    /**
+     * Updates an existing student.
+     *
+     * @param id student id
+     * @param name student name
+     * @param surname student surname
+     */
+    void updateStudent(int id, String name, String surname);
     /**
      * Computes the grade bulletin for the student.
      *
@@ -96,6 +111,24 @@ public interface AppController {
      * @return persisted course
      * @throws UnsupportedOperationException if the operation is not supported
      */
+    /**
+     * Creates a new course with the provided information.
+     *
+     * @param name course name
+     * @param formula course formula (optional)
+     * @param teacherId teacher id (optional)
+     */
+    void createCourse(String name, String formula, Integer teacherId);
+
+    /**
+     * Updates an existing course.
+     *
+     * @param id course id
+     * @param name course name
+     * @param formula course formula (optional)
+     * @param teacherId teacher id (optional)
+     */
+    void updateCourse(int id, String name, String formula, Integer teacherId);
     CourseDTO addCourse(CourseDTO course);
 
     /**
@@ -131,7 +164,6 @@ public interface AppController {
      * @param mark mark value
      */
     void addMarkToStudent(int studentId, int courseId, String examName, double mark);
-
     // ========== TEACHERS ==========
     /**
      * Returns all teachers.
@@ -139,6 +171,15 @@ public interface AppController {
      * @return list of teachers, possibly empty
      */
     List<TeacherDTO> getAllTeachers();
+
+    /**
+     * Finds teachers by name and/or surname.
+     *
+     * @param name teacher name (can be empty)
+     * @param surname teacher surname (can be empty)
+     * @return matching teachers
+     */
+    List<TeacherDTO> findTeachers(String name, String surname);
 
     /**
      * Looks up a teacher by id.
@@ -158,6 +199,27 @@ public interface AppController {
     TeacherDTO addTeacher(TeacherDTO teacher);
 
     /**
+     * Creates a new teacher with the provided information.
+     *
+     * @param name teacher name
+     * @param surname teacher surname
+     * @param email teacher email (optional)
+     * @param department teacher department (optional)
+     */
+    void createTeacher(String name, String surname, String email, String department);
+
+    /**
+     * Updates an existing teacher.
+     *
+     * @param id teacher id
+     * @param name teacher name
+     * @param surname teacher surname
+     * @param email teacher email (optional)
+     * @param department teacher department (optional)
+     */
+    void updateTeacher(int id, String name, String surname, String email, String department);
+
+    /**
      * Deletes a teacher by id.
      *
      * @param id teacher id
@@ -165,3 +227,4 @@ public interface AppController {
      */
     void deleteTeacher(int id);
 }
+

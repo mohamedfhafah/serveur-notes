@@ -5,12 +5,12 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import com.google.inject.name.Named;
 import fr.univ_amu.fr.formation.m1info.gla.data.*;
-import fr.univ_amu.fr.formation.m1info.gla.data.dto.*;  // ← AJOUTE CETTE LIGNE
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.*;
 import fr.univ_amu.fr.formation.m1info.gla.model.Course;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
-// ← SUPPRIME la ligne 11 (doublon)
+
 import java.util.List;
 import java.util.Map;
 
@@ -32,8 +32,8 @@ public class TestModule extends AbstractModule {
         InMemoryDAO<Integer, IntegerFactory, TeacherDTO> dao =
             new InMemoryDAO<>(new IntegerFactory(-1));
 
-        dao.create(new TeacherDTO(0, "Dupont", "Jean"));
-        dao.create(new TeacherDTO(0, "Martin", "Marie"));
+        dao.create(new TeacherDTO(0, "Dupont", "Jean", "dupont.jean@univ.fr", "Informatique"));
+        dao.create(new TeacherDTO(0, "Martin", "Marie", "martin.marie@univ.fr", "Mathematiques"));
 
         return dao;
     }

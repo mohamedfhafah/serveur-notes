@@ -40,7 +40,7 @@ class JdbcTeacherDAOTest {
 
     @Test
     void testCreate() throws SQLException {
-        TeacherDTO teacher = new TeacherDTO(null, "Dupont", "Jean");
+        TeacherDTO teacher = new TeacherDTO(null, "Dupont", "Jean", "", "");
         Integer id = teacherDAO.create(teacher);
         assertNotNull(id);
         assertTrue(id > 0);
@@ -48,7 +48,7 @@ class JdbcTeacherDAOTest {
 
     @Test
     void testGet_WhenTeacherExists() throws SQLException {
-        TeacherDTO teacher = new TeacherDTO(null, "Martin", "Pierre");
+        TeacherDTO teacher = new TeacherDTO(null, "Martin", "Pierre", "", "");
         Integer id = teacherDAO.create(teacher);
         Optional<TeacherDTO> result = teacherDAO.get(id);
         assertTrue(result.isPresent());
@@ -66,17 +66,17 @@ class JdbcTeacherDAOTest {
     @Test
     void testGetAll() throws SQLException {
         int initialCount = teacherDAO.getAll().size();
-        teacherDAO.create(new TeacherDTO(null, "Dupont", "Jean"));
-        teacherDAO.create(new TeacherDTO(null, "Martin", "Marie"));
-        teacherDAO.create(new TeacherDTO(null, "Durand", "Paul"));
+        teacherDAO.create(new TeacherDTO(null, "Dupont", "Jean", "", ""));
+        teacherDAO.create(new TeacherDTO(null, "Martin", "Marie", "", ""));
+        teacherDAO.create(new TeacherDTO(null, "Durand", "Paul", "", ""));
         List<TeacherDTO> teachers = teacherDAO.getAll();
         assertEquals(initialCount + 3, teachers.size());
     }
 
     @Test
     void testGetAll_Content() throws SQLException {
-        TeacherDTO teacher1 = new TeacherDTO(null, "Dupont", "Jean");
-        TeacherDTO teacher2 = new TeacherDTO(null, "Martin", "Marie");
+        TeacherDTO teacher1 = new TeacherDTO(null, "Dupont", "Jean", "", "");
+        TeacherDTO teacher2 = new TeacherDTO(null, "Martin", "Marie", "", "");
         Integer id1 = teacherDAO.create(teacher1);
         Integer id2 = teacherDAO.create(teacher2);
         List<TeacherDTO> teachers = teacherDAO.getAll();
@@ -86,9 +86,9 @@ class JdbcTeacherDAOTest {
 
     @Test
     void testUpdate_WhenTeacherExists() throws SQLException {
-        TeacherDTO teacher = new TeacherDTO(null, "Dupont", "Jean");
+        TeacherDTO teacher = new TeacherDTO(null, "Dupont", "Jean", "", "");
         Integer id = teacherDAO.create(teacher);
-        TeacherDTO updatedTeacher = new TeacherDTO(id, "Durand", "Jacques");
+        TeacherDTO updatedTeacher = new TeacherDTO(id, "Durand", "Jacques", "", "");
         teacherDAO.update(updatedTeacher);
         Optional<TeacherDTO> result = teacherDAO.get(id);
         assertTrue(result.isPresent());
@@ -99,7 +99,7 @@ class JdbcTeacherDAOTest {
     @Test
     @DisplayName("Test update - enseignant inexistant")
     void testUpdate_WhenTeacherDoesNotExist() {
-        TeacherDTO teacher = new TeacherDTO(99999, "Dupont", "Jean");
+        TeacherDTO teacher = new TeacherDTO(99999, "Dupont", "Jean", "", "");
         RuntimeException exception = assertThrows(RuntimeException.class, () -> {
             teacherDAO.update(teacher);
         });
@@ -108,9 +108,9 @@ class JdbcTeacherDAOTest {
 
     @Test
     void testDelete_WhenTeacherExists() throws SQLException {
-        TeacherDTO teacher = new TeacherDTO(null, "Dupont", "Jean");
+        TeacherDTO teacher = new TeacherDTO(null, "Dupont", "Jean", "", "");
         Integer id = teacherDAO.create(teacher);
-        TeacherDTO teacherToDelete = new TeacherDTO(id, "Dupont", "Jean");
+        TeacherDTO teacherToDelete = new TeacherDTO(id, "Dupont", "Jean", "", "");
         teacherDAO.delete(teacherToDelete);
         Optional<TeacherDTO> result = teacherDAO.get(id);
         assertFalse(result.isPresent());
@@ -118,7 +118,7 @@ class JdbcTeacherDAOTest {
 
     @Test
     void testDelete_WhenTeacherDoesNotExist() {
-        TeacherDTO teacher = new TeacherDTO(99999, "Dupont", "Jean");
+        TeacherDTO teacher = new TeacherDTO(99999, "Dupont", "Jean", "", "");
         RuntimeException exception = assertThrows(RuntimeException.class, () -> {
             teacherDAO.delete(teacher);
         });
@@ -127,9 +127,9 @@ class JdbcTeacherDAOTest {
 
     @Test
     void testDelete_WhenDataDoesNotMatch() throws SQLException {
-        TeacherDTO teacher = new TeacherDTO(null, "Dupont", "Jean");
+        TeacherDTO teacher = new TeacherDTO(null, "Dupont", "Jean", "", "");
         Integer id = teacherDAO.create(teacher);
-        TeacherDTO wrongTeacher = new TeacherDTO(id, "Martin", "Pierre");
+        TeacherDTO wrongTeacher = new TeacherDTO(id, "Martin", "Pierre", "", "");
         RuntimeException exception = assertThrows(RuntimeException.class, () -> {
             teacherDAO.delete(wrongTeacher);
         });
@@ -138,7 +138,7 @@ class JdbcTeacherDAOTest {
 
     @Test
     void testCreate_WithNullValues() {
-        TeacherDTO teacher = new TeacherDTO(null, null, null);
+        TeacherDTO teacher = new TeacherDTO(null, null, null, null, null);
         assertDoesNotThrow(() -> {
             teacherDAO.create(teacher);
         });

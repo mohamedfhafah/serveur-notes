@@ -42,7 +42,13 @@ public interface StudentFacade {
      * @throws UnsupportedOperationException if the operation is not supported
      */
     StudentDTO addStudent(StudentDTO student);
-
+    /**
+     * Updates a student.
+     *
+     * @param student student to update
+     * @return updated student
+     */
+    StudentDTO updateStudent(StudentDTO student);
     /**
      * Deletes a student by id.
      *
