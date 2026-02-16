@@ -79,7 +79,7 @@ public class AppBootstrap {
         webView.registerRouteHandler(new CourseRouteHandler());
         webView.registerRouteHandler(new TeacherRouteHandler());
 
-        // 7. Start Server
+        // 7 Start Server
         webView.start(port);
     }
 }

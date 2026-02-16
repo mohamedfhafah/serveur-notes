@@ -1,0 +1,332 @@
+package fr.univ_amu.fr.formation.m1info.gla.apiHTTP;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
+import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
+import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
+import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.CourseController;
+import io.javalin.Javalin;
+import io.javalin.testtools.JavalinTest;
+import okhttp3.Response;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class CourseControllerApiTest {
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+    private InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
+    private InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO;
+    private Javalin app;
+
+    @BeforeEach
+    void setUp() {
+        courseDAO = new InMemoryDAO<>(new IntegerFactory(-1));
+        teacherDAO = new InMemoryDAO<>(new IntegerFactory(-1));
+
+        int teacherId = teacherDAO.create(new TeacherDTO(null, "Lacroix", "Albert"));
+        courseDAO.create(new CourseDTO(null, "GLA", "Genie logiciel", 6, "ET", teacherId));
+
+        app = Javalin.create();
+        new CourseController(courseDAO, teacherDAO).registerRoutes(app);
+    }
+
+    @Test
+    void getCourses_shouldReturn200AndCoursesList() {
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.get("/api/courses")) {
+                assertThat(response.code()).isEqualTo(200);
+
+                JsonNode body = OBJECT_MAPPER.readTree(response.body().string());
+                assertThat(body.isArray()).isTrue();
+                assertThat(body).isNotEmpty();
+                assertThat(body.get(0).get("name").asText()).isEqualTo("GLA");
+            }
+        });
+    }
+
+    @Test
+    void getCourseById_shouldReturn200WhenCourseExists() {
+        int courseId = courseDAO.getAll().get(0).id();
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.get("/api/courses/" + courseId)) {
+                assertThat(response.code()).isEqualTo(200);
+
+                JsonNode body = OBJECT_MAPPER.readTree(response.body().string());
+                assertThat(body.get("id").asInt()).isEqualTo(courseId);
+                assertThat(body.get("name").asText()).isEqualTo("GLA");
+            }
+        });
+    }
+
+    @Test
+    void getCourseById_shouldReturn404WhenCourseDoesNotExist() {
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.get("/api/courses/999")) {
+                assertThat(response.code()).isEqualTo(404);
+            }
+        });
+    }
+
+    @Test
+    void getCourseById_shouldReturn400WhenIdIsInvalid() {
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.get("/api/courses/not-a-number")) {
+                assertThat(response.code()).isEqualTo(400);
+            }
+        });
+    }
+
+    @Test
+    void createCourse_shouldReturn201WhenPayloadIsValid() {
+        int existingTeacherId = teacherDAO.getAll().get(0).id();
+        String json = ("{%n"
+                + "  \"id\": null,%n"
+                + "  \"name\": \"POC\",%n"
+                + "  \"description\": \"Programmation Orientee Composants\",%n"
+                + "  \"credits\": 6,%n"
+                + "  \"formula\": \"ET\",%n"
+                + "  \"supervisorId\": %d%n"
+                + "}%n").formatted(existingTeacherId);
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.post("/api/courses", json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(201);
+
+                JsonNode body = OBJECT_MAPPER.readTree(response.body().string());
+                assertThat(body.get("id").asInt()).isGreaterThanOrEqualTo(0);
+                assertThat(body.get("name").asText()).isEqualTo("POC");
+                assertThat(body.get("formula").asText()).isEqualTo("ET");
+                assertThat(body.get("supervisorId").asInt()).isEqualTo(existingTeacherId);
+            }
+        });
+
+        assertThat(courseDAO.getAll()).hasSize(2);
+    }
+
+    @Test
+    void createCourse_shouldReturn422WhenSupervisorDoesNotExist() {
+        String json = """
+                {
+                  "id": null,
+                  "name": "POC",
+                  "description": "Programmation Orientee Composants",
+                  "credits": 6,
+                  "formula": "ET",
+                  "supervisorId": 9999
+                }
+                """;
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.post("/api/courses", json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(422);
+            }
+        });
+    }
+
+    @Test
+    void createCourse_shouldReturn422WhenFormulaIsNull() {
+        int existingTeacherId = teacherDAO.getAll().get(0).id();
+        String json = ("{%n"
+                + "  \"id\": null,%n"
+                + "  \"name\": \"POC\",%n"
+                + "  \"description\": \"Programmation Orientee Composants\",%n"
+                + "  \"credits\": 6,%n"
+                + "  \"formula\": null,%n"
+                + "  \"supervisorId\": %d%n"
+                + "}%n").formatted(existingTeacherId);
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.post("/api/courses", json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(422);
+            }
+        });
+    }
+
+    @Test
+    void createCourse_shouldReturn422WhenFormulaIsBlank() {
+        int existingTeacherId = teacherDAO.getAll().get(0).id();
+        String json = ("{%n"
+                + "  \"id\": null,%n"
+                + "  \"name\": \"POC\",%n"
+                + "  \"description\": \"Programmation Orientee Composants\",%n"
+                + "  \"credits\": 6,%n"
+                + "  \"formula\": \"   \",%n"
+                + "  \"supervisorId\": %d%n"
+                + "}%n").formatted(existingTeacherId);
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.post("/api/courses", json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(422);
+            }
+        });
+    }
+
+    @Test
+    void createCourse_shouldReturn400WhenPayloadIsMalformed() {
+        String malformedJson = "{broken-json";
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.post("/api/courses", malformedJson,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(400);
+            }
+        });
+    }
+
+    @Test
+    void updateCourse_shouldReturn200WhenPayloadIsValid() {
+        int courseId = courseDAO.getAll().get(0).id();
+        int existingTeacherId = teacherDAO.getAll().get(0).id();
+
+        String json = ("{%n"
+                + "  \"id\": 300,%n"
+                + "  \"name\": \"GLA Updated\",%n"
+                + "  \"description\": \"Genie logiciel avance\",%n"
+                + "  \"credits\": 8,%n"
+                + "  \"formula\": \"ET\",%n"
+                + "  \"supervisorId\": %d%n"
+                + "}%n").formatted(existingTeacherId);
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.put("/api/courses/" + courseId, json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(200);
+
+                JsonNode body = OBJECT_MAPPER.readTree(response.body().string());
+                assertThat(body.get("id").asInt()).isEqualTo(courseId);
+                assertThat(body.get("name").asText()).isEqualTo("GLA Updated");
+                assertThat(body.get("credits").asInt()).isEqualTo(8);
+            }
+        });
+
+        assertThat(courseDAO.get(courseId)).isPresent();
+        assertThat(courseDAO.get(courseId).orElseThrow().name()).isEqualTo("GLA Updated");
+    }
+
+    @Test
+    void updateCourse_shouldReturn404WhenCourseDoesNotExist() {
+        int existingTeacherId = teacherDAO.getAll().get(0).id();
+        String json = ("{%n"
+                + "  \"id\": null,%n"
+                + "  \"name\": \"Unknown\",%n"
+                + "  \"description\": \"Unknown\",%n"
+                + "  \"credits\": 6,%n"
+                + "  \"formula\": \"ET\",%n"
+                + "  \"supervisorId\": %d%n"
+                + "}%n").formatted(existingTeacherId);
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.put("/api/courses/999", json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(404);
+            }
+        });
+    }
+
+    @Test
+    void updateCourse_shouldReturn422WhenSupervisorDoesNotExist() {
+        int courseId = courseDAO.getAll().get(0).id();
+        String json = """
+                {
+                  "id": null,
+                  "name": "GLA",
+                  "description": "Genie logiciel",
+                  "credits": 6,
+                  "formula": "ET",
+                  "supervisorId": 9999
+                }
+                """;
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.put("/api/courses/" + courseId, json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(422);
+            }
+        });
+    }
+
+    @Test
+    void updateCourse_shouldReturn422WhenFormulaIsBlank() {
+        int courseId = courseDAO.getAll().get(0).id();
+        int existingTeacherId = teacherDAO.getAll().get(0).id();
+
+        String json = ("{%n"
+                + "  \"id\": null,%n"
+                + "  \"name\": \"GLA\",%n"
+                + "  \"description\": \"Genie logiciel\",%n"
+                + "  \"credits\": 6,%n"
+                + "  \"formula\": \"  \",%n"
+                + "  \"supervisorId\": %d%n"
+                + "}%n").formatted(existingTeacherId);
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.put("/api/courses/" + courseId, json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(422);
+            }
+        });
+    }
+
+    @Test
+    void updateCourse_shouldReturn400WhenIdIsInvalid() {
+        int existingTeacherId = teacherDAO.getAll().get(0).id();
+        String json = ("{%n"
+                + "  \"id\": null,%n"
+                + "  \"name\": \"GLA\",%n"
+                + "  \"description\": \"Genie logiciel\",%n"
+                + "  \"credits\": 6,%n"
+                + "  \"formula\": \"ET\",%n"
+                + "  \"supervisorId\": %d%n"
+                + "}%n").formatted(existingTeacherId);
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.put("/api/courses/not-a-number", json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(400);
+            }
+        });
+    }
+
+    @Test
+    void deleteCourse_shouldReturn204WhenCourseExists() {
+        int courseId = courseDAO.getAll().get(0).id();
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response deleteResponse = client.delete("/api/courses/" + courseId)) {
+                assertThat(deleteResponse.code()).isEqualTo(204);
+            }
+
+            try (Response getResponse = client.get("/api/courses/" + courseId)) {
+                assertThat(getResponse.code()).isEqualTo(404);
+            }
+        });
+    }
+
+    @Test
+    void deleteCourse_shouldReturn404WhenCourseDoesNotExist() {
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.delete("/api/courses/999")) {
+                assertThat(response.code()).isEqualTo(404);
+            }
+        });
+    }
+
+    @Test
+    void deleteCourse_shouldReturn400WhenIdIsInvalid() {
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.delete("/api/courses/not-a-number")) {
+                assertThat(response.code()).isEqualTo(400);
+            }
+        });
+    }
+}
