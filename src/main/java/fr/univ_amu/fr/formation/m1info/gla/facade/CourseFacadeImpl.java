@@ -9,19 +9,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * Default course facade backed by {@link CourseService} and {@link StudentService}.
- */
 public class CourseFacadeImpl implements CourseFacade {
     private final CourseService courseService;
     private final StudentService studentService;
 
-    /**
-     * Creates the facade.
-     *
-     * @param courseService course service
-     * @param studentService student service
-     */
     public CourseFacadeImpl(CourseService courseService, StudentService studentService) {
         this.courseService = courseService;
         this.studentService = studentService;
@@ -49,7 +40,7 @@ public class CourseFacadeImpl implements CourseFacade {
      */
     @Override
     public CourseDTO addCourse(CourseDTO course) {
-        return courseService.addCourse(course);
+        throw new UnsupportedOperationException("addCourse not supported in this facade");
     }
 
     @Override
@@ -64,8 +55,9 @@ public class CourseFacadeImpl implements CourseFacade {
      */
     @Override
     public void deleteCourse(int id) {
-        courseService.deleteCourse(id);
+        throw new UnsupportedOperationException("deleteCourse not supported in this facade");
     }
+
     @Override
     public Set<String> getGradeNamesFromFormula(CourseDTO course) {
         return courseService.getGradeNamesFromFormula(course);

@@ -47,6 +47,41 @@ public class StudentService {
     }
 
     /**
+     * Get all students
+     *
+     * @return list of all students
+     */
+    public List<StudentDTO> getAllStudents() {
+        return studentDAO.getAll();
+    }
+
+    /**
+     * Add a new student
+     *
+     * @param student the student DTO to add
+     * @return the created student DTO with its generated ID
+     */
+    public StudentDTO addStudent(StudentDTO student) {
+        try {
+            int id = studentDAO.create(student);
+            return new StudentDTO(id, student.name(), student.surname(), student.courses(), student.marks());
+        } catch (Exception e) {
+            throw new RuntimeException("Erreur lors de la création de l'étudiant", e);
+        }
+    }
+
+    /**
+     * Delete a student by ID
+     *
+     * @param id the student ID to delete
+     */
+    public void deleteStudent(int id) {
+        StudentDTO student = studentDAO.get(id)
+            .orElseThrow(() -> new RuntimeException("Étudiant non trouvé avec id: " + id));
+        studentDAO.delete(student);
+    }
+
+    /**
      * Get all students enrolled in a specific course
      *
      * @param courseId the course ID
