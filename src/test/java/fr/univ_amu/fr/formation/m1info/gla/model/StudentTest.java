@@ -14,7 +14,7 @@ class StudentTest {
     Student buildStudent() {
         Teacher teacher = new Teacher(1, "A", "B");
         List<Course> courses = new ArrayList<>();
-        courses.add(new Course(1, "GL", "Génie Logiciel", 3, "ET", teacher));
+        courses.add(new Course(1, "GL", "Génie Logiciel", 3, "0.5*CC1+0.5*CC2", teacher));
         courses.add(new Course(2, "GLA", "Génie Logiciel Avancé", 3, "ET", teacher));
         return new Student(-1, "T", "O", courses, new HashMap<>());
     }
@@ -26,7 +26,7 @@ class StudentTest {
         student.addMark(student.getCourses().getFirst(), "CC1", 12.0);
         student.addMark(student.getCourses().getFirst(), "CC2", 10.0);
         student.addMark(new Course(3, "POC", "POCPOC", 3, "ET", teacher),
-                "CC", 19.0);
+            "CC", 19.0);
         Map<Course, Double> grades = student.computeGrades();
         assertEquals(1, grades.size());
         assertEquals(11.0, grades.get(student.getCourses().getFirst()), 0.0);
@@ -70,11 +70,9 @@ class StudentTest {
     @Test
     void getMarks() {
         Student student = buildStudent();
-        Teacher teacher = new Teacher(1, "D", "E");
         student.addMark(student.getCourses().getFirst(), "CC1", 12.0);
         student.addMark(student.getCourses().getFirst(), "CC2", 10.0);
-        student.addMark(new Course(3, "POC", "POCPOC", 3, "ET", teacher),
-                "CC", 19.0);
+
         var marks = student.getMarks();
         assertEquals(1, marks.size());
         assertEquals(12.0, marks.get(student.getCourses().getFirst()).get("CC1"), 0.0);

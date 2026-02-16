@@ -5,6 +5,7 @@ import fr.univ_amu.fr.formation.m1info.gla.model.formulas.FormulaParser;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.SimpleFormulaFactory;
 import fr.univ_amu.fr.formation.m1info.gla.technical.AntlrFormulaParser;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,34 +14,29 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * A classical student
+ * Student class
  */
 public class Student {
-    private static final Logger LOGGER = Logger.getLogger(Student.class.getName());
-    /**
-     * The identifier of the student (-1 if not in database)
-     */
+    private static final Logger log = Logger.getLogger(Student.class.getName());
     private int id;
-
-    /**
-     * The name of the student
-     */
     private final String name;
-
-    /**
-     * The surname of the student
-     */
     private final String surname;
-
-    /**
-     * The list of courses of the student
-     */
     private final List<Course> courses;
+    private final Map<Course, Map<String, Double>> marks;
 
     /**
-     * The grades of the student
+     * Constructor
+     * @param id the identifier of the student (-1 if not in database)
+     * @param name the name of the student
+     * @param surname the surname of the student
      */
-    private final Map<Course, Map<String, Double>> marks;
+    public Student(int id, String name, String surname) {
+        this.id = id;
+        this.name = name;
+        this.surname = surname;
+        this.courses = new ArrayList<>();
+        this.marks = new HashMap<>();
+    }
 
     /**
      * Constructor
@@ -53,8 +49,9 @@ public class Student {
         this.id = id;
         this.name = name;
         this.surname = surname;
-        this.courses = courses;
-        this.marks = marks;
+        this.courses = new ArrayList<>(courses);
+        this.marks = new HashMap<>();
+        marks.forEach((k, v) -> this.marks.put(k, new HashMap<>(v)));
     }
 
     /**
@@ -68,64 +65,52 @@ public class Student {
             if (!marks.containsKey(course)) continue;
 
             FormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
-
-            Map<String, Double> marksForCourse = marks.get(course);
-            String formulaString = course.getFormula();
-            boolean computedViaFormula = false;
-
-            if (formulaString != null && !formulaString.trim().isEmpty()) {
-                try {
-                    CourseFormula courseFormula = parser.parse(formulaString);
-                    Set<String> expectedVars = courseFormula.getVariableNames();
-                    Set<String> providedVars = marksForCourse.keySet();
-
-                    if (providedVars.containsAll(expectedVars)) {
-
-                        Map<String, Double> filteredMarks = new HashMap<>();
-                        for (String var : expectedVars) {
-                            filteredMarks.put(var, marksForCourse.get(var));
-                        }
-
-                        grades.put(course, courseFormula.getGrade(filteredMarks));
-                        computedViaFormula = true;
-                    }
-
-                } catch (Exception e) {
-                    LOGGER.log(Level.WARNING, "Échec calcul formule.",
-                            new Object[]{course.getName(), e.getMessage()});
-                }
-            } else {
-                LOGGER.log(Level.INFO, "Absence de formule pour . Utilisation de la moyenne.", course.getName());
+            CourseFormula formula;
+            try {
+                formula = parser.parse(course.getFormula());
+            } catch (Exception e) {
+                log.log(Level.WARNING, "Error parsing formula for course " + course.getName(), e);
+                continue;
             }
 
-            if (!computedViaFormula) {
-                if (!marksForCourse.isEmpty()) {
-                    double sum = 0;
-                    for (Double mark : marksForCourse.values()) {
-                        sum += mark;
-                    }
-                    grades.put(course, sum / marksForCourse.size());
-                }
+            Set<String> variableNames = formula.getVariableNames();
+            Map<String, Double> values = marks.get(course);
+
+            if (values.isEmpty()) continue;
+
+            if(!values.keySet().equals(variableNames)) {
+                log.log(Level.WARNING, "The grades provided do not match the course variables for course " + course.getName());
+                continue;
             }
+
+            double grade = formula.getGrade(values);
+            grades.put(course, grade);
         }
         return grades;
     }
 
     /**
-     * Add a mark from an exam for a given course
-     * @param course the course
-     * @param exam the name of the exam (should be coherent with the formula)
-     * @param mark the mark
+     * Add a course to the student
+     * @param course the course to add
      */
-    public void addMark(Course course, String exam, Double mark) {
-        if (!courses.contains(course)) return;
-        if (!marks.containsKey(course)) marks.put(course, new HashMap<>());
-        marks.get(course).put(exam, mark);
+    public void addCourse(Course course) {
+        courses.add(course);
+    }
+
+    /**
+     * Add a grade for a course to the student
+     * @param course the course
+     * @param variable the variable name
+     * @param value the value of the grade
+     */
+    public void addMark(Course course, String variable, double value) {
+        marks.putIfAbsent(course, new HashMap<>());
+        marks.get(course).put(variable, value);
     }
 
     /**
      * Get the identifier of the student
-     * @return the id of the student
+     * @return the identifier
      */
     public int getId() {
         return id;

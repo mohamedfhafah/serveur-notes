@@ -1,5 +1,7 @@
 package fr.univ_amu.fr.formation.m1info.gla.model.formulas.util;
 
+import fr.univ_amu.fr.formation.m1info.gla.model.formulas.Formula;
+
 public class Arrays {
     public static <T> boolean equalsUnordered(T[] array1, T[] array2) {
         if (array1.length != array2.length) {
@@ -21,4 +23,5 @@ public class Arrays {
         }
         return true;
     }
+
 }
