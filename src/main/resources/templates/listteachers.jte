@@ -101,8 +101,6 @@
                                         <tr>
                                             <th>Nom</th>
                                             <th>Prénom</th>
-                                            <th>Email</th>
-                                            <th>Département</th>
                                             <th>Actions</th>
                                         </tr>
                                     </thead>
@@ -111,22 +109,6 @@
                                             <tr>
                                                 <td><strong>${teacher.name()}</strong></td>
                                                 <td>${teacher.surname()}</td>
-                                                <td>
-                                                    @if(teacher.email() != null && !teacher.email().isEmpty())
-                                                        <a href="mailto:${teacher.email()}" style="color: var(--color-primary);">
-                                                            ${teacher.email()}
-                                                        </a>
-                                                    @else
-                                                        <span class="text-muted">-</span>
-                                                    @endif
-                                                </td>
-                                                <td>
-                                                    @if(teacher.department() != null && !teacher.department().isEmpty())
-                                                        <span class="badge badge-primary">${teacher.department()}</span>
-                                                    @else
-                                                        <span class="text-muted">-</span>
-                                                    @endif
-                                                </td>
                                                 <td>
                                                     <a href="/teacher/edit?id=${teacher.id()}" class="btn btn-primary btn-sm">
                                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">

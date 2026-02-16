@@ -20,7 +20,7 @@ class TeacherConvertorTest {
 
     @Test
     void toDTO() {
-        TeacherDTO dto = new TeacherDTO(1, "T", "A", "", "");
+        TeacherDTO dto = new TeacherDTO(1, "T", "A");
         TeacherConvertor teacherConvertor = new TeacherConvertor();
         Teacher t = teacherConvertor.fromDTO(dto);
         assertEquals(1, t.getId());

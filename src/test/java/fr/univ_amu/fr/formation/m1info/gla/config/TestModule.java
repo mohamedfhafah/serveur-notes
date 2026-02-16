@@ -32,8 +32,8 @@ public class TestModule extends AbstractModule {
         InMemoryDAO<Integer, IntegerFactory, TeacherDTO> dao =
             new InMemoryDAO<>(new IntegerFactory(-1));
 
-        dao.create(new TeacherDTO(0, "Dupont", "Jean", "dupont.jean@univ.fr", "Informatique"));
-        dao.create(new TeacherDTO(0, "Martin", "Marie", "martin.marie@univ.fr", "Mathematiques"));
+        dao.create(new TeacherDTO(0, "Dupont", "Jean"));
+        dao.create(new TeacherDTO(0, "Martin", "Marie"));
 
         return dao;
     }

@@ -187,14 +187,14 @@ public class ConcreteAppController implements AppController {
     }
 
     @Override
-    public void createTeacher(String name, String surname, String email, String department) {
-        TeacherDTO newTeacher = new TeacherDTO(-1, name, surname, email, department);
+    public void createTeacher(String name, String surname) {
+        TeacherDTO newTeacher = new TeacherDTO(-1, name, surname);
         teacherFacade.addTeacher(newTeacher);
     }
 
     @Override
-    public void updateTeacher(int id, String name, String surname, String email, String department) {
-        TeacherDTO updatedTeacher = new TeacherDTO(id, name, surname, email, department);
+    public void updateTeacher(int id, String name, String surname) {
+        TeacherDTO updatedTeacher = new TeacherDTO(id, name, surname);
         teacherFacade.updateTeacher(updatedTeacher);
     }
 

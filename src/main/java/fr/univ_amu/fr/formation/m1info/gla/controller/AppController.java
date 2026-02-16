@@ -203,10 +203,8 @@ public interface AppController {
      *
      * @param name teacher name
      * @param surname teacher surname
-     * @param email teacher email (optional)
-     * @param department teacher department (optional)
      */
-    void createTeacher(String name, String surname, String email, String department);
+    void createTeacher(String name, String surname);
 
     /**
      * Updates an existing teacher.
@@ -214,10 +212,8 @@ public interface AppController {
      * @param id teacher id
      * @param name teacher name
      * @param surname teacher surname
-     * @param email teacher email (optional)
-     * @param department teacher department (optional)
      */
-    void updateTeacher(int id, String name, String surname, String email, String department);
+    void updateTeacher(int id, String name, String surname);
 
     /**
      * Deletes a teacher by id.
@@ -227,4 +223,3 @@ public interface AppController {
      */
     void deleteTeacher(int id);
 }
-

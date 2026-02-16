@@ -16,7 +16,7 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
 
     @Override
     public Optional<TeacherDTO> get(Integer key) {
-        String sql = "SELECT id, name, surname, email, department FROM Teacher WHERE id = ?";
+        String sql = "SELECT id, name, surname FROM Teacher WHERE id = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, key);
@@ -25,9 +25,7 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
                     return Optional.of(new TeacherDTO(
                         rs.getInt("id"),
                         rs.getString("name"),
-                        rs.getString("surname"),
-                        rs.getString("email"),
-                        rs.getString("department")));
+                        rs.getString("surname")));
                 }
             }
         } catch (SQLException e) {
@@ -39,7 +37,7 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
     @Override
     public List<TeacherDTO> getAll() {
         List<TeacherDTO> teachers = new ArrayList<>();
-        String sql = "SELECT id, name, surname, email, department FROM Teacher";
+        String sql = "SELECT id, name, surname FROM Teacher";
         try (Connection conn = dataSourceProvider.getConnection();
              Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
@@ -47,9 +45,7 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
                 teachers.add(new TeacherDTO(
                     rs.getInt("id"),
                     rs.getString("name"),
-                    rs.getString("surname"),
-                    rs.getString("email"),
-                    rs.getString("department")));
+                    rs.getString("surname")));
             }
         } catch (SQLException e) {
             throw new RuntimeException("Error when getting Teacher", e);
@@ -59,13 +55,11 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
 
     @Override
     public Integer create(TeacherDTO element) throws SQLException {
-        String sql = "INSERT INTO Teacher (name, surname, email, department) VALUES (?, ?, ?, ?)";
+        String sql = "INSERT INTO Teacher (name, surname) VALUES (?, ?)";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, element.name());
             ps.setString(2, element.surname());
-            ps.setString(3, element.email());
-            ps.setString(4, element.department());
             ps.executeUpdate();
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -79,14 +73,12 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
 
     @Override
     public void update(TeacherDTO element) {
-        String sql = "UPDATE Teacher SET name = ?, surname = ?, email = ?, department = ? WHERE id = ?";
+        String sql = "UPDATE Teacher SET name = ?, surname = ? WHERE id = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, element.name());
             ps.setString(2, element.surname());
-            ps.setString(3, element.email());
-            ps.setString(4, element.department());
-            ps.setInt(5, element.id());
+            ps.setInt(3, element.id());
 
             if (ps.executeUpdate() == 0) {
                 throw new RuntimeException("Don't find Teacher with id " + element.id());
