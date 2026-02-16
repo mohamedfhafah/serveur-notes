@@ -13,6 +13,8 @@ import fr.univ_amu.fr.formation.m1info.gla.facade.TeacherFacadeImpl;
 import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
 import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
 import fr.univ_amu.fr.formation.m1info.gla.service.TeacherService;
+import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
+import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 
 import java.util.List;
 import java.util.Optional;
@@ -34,20 +36,21 @@ public class ConcreteAppController implements AppController {
      * Creates the controller with services and builds default facades.
      *
      * @param studentService student service
-     * @param courseService course service
+     * @param courseService  course service
      */
     public ConcreteAppController(StudentService studentService, CourseService courseService) {
         this.studentService = studentService;
         this.courseService = courseService;
         this.studentFacade = new StudentFacadeImpl(studentService);
         this.courseFacade = new CourseFacadeImpl(courseService, studentService);
-        this.teacherFacade = new TeacherFacadeImpl(new TeacherService(null));    }
+        this.teacherFacade = new TeacherFacadeImpl(new TeacherService(new InMemoryDAO<>(new IntegerFactory(-1))));
+    }
 
     /**
      * Creates the controller with explicit facades (preferred for tests/injection).
      *
      * @param studentFacade student facade
-     * @param courseFacade course facade
+     * @param courseFacade  course facade
      * @param teacherFacade teacher facade
      */
     public ConcreteAppController(StudentFacade studentFacade, CourseFacade courseFacade, TeacherFacade teacherFacade) {
@@ -84,6 +87,7 @@ public class ConcreteAppController implements AppController {
     public void deleteStudent(int id) {
         studentFacade.deleteStudent(id);
     }
+
     @Override
     public void createStudent(String name, String surname) {
         StudentDTO newStudent = new StudentDTO(-1, name, surname, new java.util.ArrayList<>(), new java.util.HashMap<>());
@@ -129,6 +133,7 @@ public class ConcreteAppController implements AppController {
     public void deleteCourse(int id) {
         courseFacade.deleteCourse(id);
     }
+
     @Override
     public void createCourse(String name, String formula, Integer teacherId) {
         CourseDTO newCourse = new CourseDTO(-1, name, "", 0, formula != null ? formula : "", teacherId);
