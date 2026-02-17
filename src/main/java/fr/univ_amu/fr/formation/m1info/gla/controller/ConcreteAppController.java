@@ -66,8 +66,8 @@ public class ConcreteAppController implements AppController {
     }
 
     @Override
-    public void createStudent(String name, String surname) {
-        StudentDTO newStudent = new StudentDTO(-1, name, surname, new java.util.ArrayList<>(), new java.util.HashMap<>());
+    public void createStudent(String name, String surname, List<Integer> courseIds) {
+        StudentDTO newStudent = new StudentDTO(-1, name, surname, courseIds, new java.util.HashMap<>());
         studentFacade.addStudent(newStudent);
     }
 

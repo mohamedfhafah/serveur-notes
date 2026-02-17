@@ -67,8 +67,8 @@ class InMemoryAppControllerApiSupport implements AppController {
     }
 
     @Override
-    public void createStudent(String name, String surname) {
-        addStudent(new StudentDTO(null, name, surname, List.of(), Map.of()));
+    public void createStudent(String name, String surname, List<Integer> courseIds) {
+        addStudent(new StudentDTO(null, name, surname, courseIds, Map.of()));
     }
 
     @Override

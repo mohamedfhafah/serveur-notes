@@ -49,7 +49,10 @@ public class StudentRouteHandler implements RouteHandler {
     private void handleCreate(Context ctx, AppController controller) {
         String name = getRequiredFormParam(ctx, "name");
         String surname = getRequiredFormParam(ctx, SURNAME_PARAM);
-        controller.createStudent(name, surname);
+        List<Integer> courseIds = ctx.formParams("courseIds").stream()
+                .map(Integer::parseInt)
+                .toList();
+        controller.createStudent(name, surname, courseIds);
         ctx.redirect(STUDENT_FIND_PATH);
     }
 

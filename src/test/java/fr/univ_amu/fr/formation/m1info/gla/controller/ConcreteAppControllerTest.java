@@ -103,7 +103,7 @@ class ConcreteAppControllerTest {
 
     @Test
     void createStudent_shouldBuildStudentAndDelegate() {
-        appController.createStudent("Name", "Surname");
+        appController.createStudent("Name", "Surname", List.of());
 
         verify(studentFacade).addStudent(argThat(student ->
                 "Name".equals(student.name()) && "Surname".equals(student.surname())));

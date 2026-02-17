@@ -68,8 +68,9 @@ public interface AppController {
      *
      * @param name student name
      * @param surname student surname
+     * @param courseIds list of course IDs to enroll the student in
      */
-    void createStudent(String name, String surname);
+    void createStudent(String name, String surname, List<Integer> courseIds);
 
     /**
      * Updates an existing student with full payload.
