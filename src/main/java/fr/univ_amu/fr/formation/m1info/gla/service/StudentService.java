@@ -69,7 +69,7 @@ public class StudentService {
     public StudentDTO addStudent(StudentDTO student) {
         try {
             int id = studentDAO.create(student);
-            return new StudentDTO(id, student.name(), student.surname(), student.courses(), student.marks());
+            return studentDAO.get(id).orElseThrow();
         } catch (SQLException e) {
             throw new IllegalStateException("Erreur lors de la création de l'étudiant", e);
         }
@@ -84,6 +84,18 @@ public class StudentService {
         StudentDTO student = studentDAO.get(id)
                 .orElseThrow(() -> new IllegalArgumentException("Étudiant non trouvé avec id: " + id));
         studentDAO.delete(student);
+    }
+
+    /**
+     * Delete a student by ID using an expected version.
+     *
+     * @param id the student ID
+     * @param expectedVersion expected optimistic-lock version
+     */
+    public void deleteStudent(int id, long expectedVersion) {
+        StudentDTO student = studentDAO.get(id)
+                .orElseThrow(() -> new IllegalArgumentException("Étudiant non trouvé avec id: " + id));
+        studentDAO.delete(student.withVersion(expectedVersion));
     }
 
     /**
@@ -132,7 +144,7 @@ public class StudentService {
      */
     public StudentDTO updateStudent(StudentDTO student) {
         studentDAO.update(student);
-        return student;
+        return studentDAO.get(student.id()).orElseThrow();
     }
 
     private List<Teacher> loadTeachers() {

@@ -55,6 +55,14 @@ public interface AppController {
      * @throws UnsupportedOperationException if the operation is not supported
      */
     void deleteStudent(int id);
+
+    /**
+     * Deletes a student by id using an expected optimistic-lock version.
+     *
+     * @param id student id
+     * @param expectedVersion expected version
+     */
+    void deleteStudent(int id, long expectedVersion);
     /**
      * Creates a new student with the provided information.
      *
@@ -136,6 +144,14 @@ public interface AppController {
     void deleteCourse(int id);
 
     /**
+     * Deletes a course by id using an expected optimistic-lock version.
+     *
+     * @param id course id
+     * @param expectedVersion expected version
+     */
+    void deleteCourse(int id, long expectedVersion);
+
+    /**
      * Extracts grade variable names from the course formula.
      *
      * @param course course to inspect
@@ -212,10 +228,26 @@ public interface AppController {
     void updateTeacher(int id, String name, String surname);
 
     /**
+     * Updates a teacher with an explicit payload (including version).
+     *
+     * @param teacher teacher payload
+     * @return updated teacher
+     */
+    TeacherDTO updateTeacher(TeacherDTO teacher);
+
+    /**
      * Deletes a teacher by id.
      *
      * @param id teacher id
      * @throws UnsupportedOperationException if the operation is not supported
      */
     void deleteTeacher(int id);
+
+    /**
+     * Deletes a teacher by id using an expected optimistic-lock version.
+     *
+     * @param id teacher id
+     * @param expectedVersion expected version
+     */
+    void deleteTeacher(int id, long expectedVersion);
 }

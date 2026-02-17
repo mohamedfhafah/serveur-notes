@@ -2,6 +2,7 @@ package fr.univ_amu.fr.formation.m1info.gla.data.dto;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.ClonableWithNewID;
 import fr.univ_amu.fr.formation.m1info.gla.storage.Identifiable;
+import fr.univ_amu.fr.formation.m1info.gla.storage.VersionedEntity;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,7 +11,7 @@ import java.util.Map;
 
 public record StudentDTO(Integer id, String name, String surname, List<Integer> courses,
                          Map<Integer, Map<String, Double>> marks, long version)
-        implements ClonableWithNewID<Integer, StudentDTO>, Identifiable<Integer> {
+        implements ClonableWithNewID<Integer, StudentDTO>, Identifiable<Integer>, VersionedEntity<StudentDTO> {
 
     public StudentDTO(Integer id, String name, String surname, List<Integer> courses,
                       Map<Integer, Map<String, Double>> marks) {
@@ -45,6 +46,7 @@ public record StudentDTO(Integer id, String name, String surname, List<Integer> 
         return new StudentDTO(newID, this.name, this.surname, this.courses, this.marks, this.version);
     }
 
+    @Override
     public StudentDTO withVersion(long newVersion) {
         return new StudentDTO(this.id, this.name, this.surname, this.courses, this.marks, newVersion);
     }

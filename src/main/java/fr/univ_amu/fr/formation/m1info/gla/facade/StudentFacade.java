@@ -58,6 +58,14 @@ public interface StudentFacade {
     void deleteStudent(int id);
 
     /**
+     * Deletes a student by id using an expected optimistic-lock version.
+     *
+     * @param id student id
+     * @param expectedVersion expected version
+     */
+    void deleteStudent(int id, long expectedVersion);
+
+    /**
      * Computes the grade bulletin for the student.
      *
      * @param student student to compute grades for

@@ -16,7 +16,7 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
 
     @Override
     public Optional<CourseDTO> get(Integer key) {
-        String sql = "SELECT id, name, description, credits, formula, teacher_id FROM Course WHERE id = ?";
+        String sql = "SELECT id, name, description, credits, formula, teacher_id, version FROM Course WHERE id = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, key);
@@ -34,7 +34,7 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
     @Override
     public List<CourseDTO> getAll() {
         List<CourseDTO> courses = new ArrayList<>();
-        String sql = "SELECT id, name, description, credits, formula, teacher_id FROM Course";
+        String sql = "SELECT id, name, description, credits, formula, teacher_id, version FROM Course";
         try (Connection conn = dataSourceProvider.getConnection();
              Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
@@ -70,8 +70,8 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
 
     @Override
     public void update(CourseDTO element) {
-        String sql = "UPDATE Course SET name = ?, description = ?, credits = ?, formula = ?, teacher_id = ? " +
-                "WHERE id = ?";
+        String sql = "UPDATE Course SET name = ?, description = ?, credits = ?, formula = ?, teacher_id = ?, version = version + 1 " +
+                "WHERE id = ? AND version = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, element.name());
@@ -84,7 +84,11 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
                 ps.setNull(5, Types.INTEGER);
             }
             ps.setInt(6, element.id());
+            ps.setLong(7, element.version());
             if (ps.executeUpdate() == 0) {
+                if (existsById(conn, element.id())) {
+                    throw new OptimisticLockConflictException("Version conflict for Course id " + element.id());
+                }
                 throw new IllegalArgumentException("Update failed : didn't find course.");
             }
         } catch (SQLException e) {
@@ -94,11 +98,15 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
 
     @Override
     public void delete(CourseDTO element) {
-        String sql = "DELETE FROM Course WHERE id = ?";
+        String sql = "DELETE FROM Course WHERE id = ? AND version = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, element.id());
+            ps.setLong(2, element.version());
             if (ps.executeUpdate() == 0) {
+                if (existsById(conn, element.id())) {
+                    throw new OptimisticLockConflictException("Version conflict for Course id " + element.id());
+                }
                 throw new IllegalArgumentException("Delete Error : course not found or already deleted.");
             }
         } catch (SQLException e) {
@@ -117,7 +125,18 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
                 rs.getString("description"),
                 rs.getInt("credits"),
                 rs.getString("formula"),
-                teacherId
+                teacherId,
+                rs.getLong("version")
         );
+    }
+
+    private boolean existsById(Connection conn, int id) throws SQLException {
+        String sql = "SELECT 1 FROM Course WHERE id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
     }
 }

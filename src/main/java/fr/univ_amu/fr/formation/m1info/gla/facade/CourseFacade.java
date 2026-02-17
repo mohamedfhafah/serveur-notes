@@ -59,6 +59,14 @@ public interface CourseFacade {
     void deleteCourse(int id);
 
     /**
+     * Deletes a course by id using an expected optimistic-lock version.
+     *
+     * @param id course id
+     * @param expectedVersion expected version
+     */
+    void deleteCourse(int id, long expectedVersion);
+
+    /**
      * Extracts grade variable names from the course formula.
      *
      * @param course course to inspect

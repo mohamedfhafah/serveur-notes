@@ -61,6 +61,11 @@ public class ConcreteAppController implements AppController {
     }
 
     @Override
+    public void deleteStudent(int id, long expectedVersion) {
+        studentFacade.deleteStudent(id, expectedVersion);
+    }
+
+    @Override
     public void createStudent(String name, String surname) {
         StudentDTO newStudent = new StudentDTO(-1, name, surname, new java.util.ArrayList<>(), new java.util.HashMap<>());
         studentFacade.addStudent(newStudent);
@@ -100,6 +105,11 @@ public class ConcreteAppController implements AppController {
     @Override
     public void deleteCourse(int id) {
         courseFacade.deleteCourse(id);
+    }
+
+    @Override
+    public void deleteCourse(int id, long expectedVersion) {
+        courseFacade.deleteCourse(id, expectedVersion);
     }
 
     @Override
@@ -156,12 +166,24 @@ public class ConcreteAppController implements AppController {
 
     @Override
     public void updateTeacher(int id, String name, String surname) {
-        TeacherDTO updatedTeacher = new TeacherDTO(id, name, surname);
+        TeacherDTO current = teacherFacade.getTeacherById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Teacher not found: " + id));
+        TeacherDTO updatedTeacher = new TeacherDTO(id, name, surname, current.version());
         teacherFacade.updateTeacher(updatedTeacher);
+    }
+
+    @Override
+    public TeacherDTO updateTeacher(TeacherDTO teacher) {
+        return teacherFacade.updateTeacher(teacher);
     }
 
     @Override
     public void deleteTeacher(int id) {
         teacherFacade.deleteTeacher(id);
+    }
+
+    @Override
+    public void deleteTeacher(int id, long expectedVersion) {
+        teacherFacade.deleteTeacher(id, expectedVersion);
     }
 }

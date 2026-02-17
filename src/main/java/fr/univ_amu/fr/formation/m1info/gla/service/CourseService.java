@@ -56,7 +56,7 @@ public class CourseService {
      */
     public CourseDTO updateCourse(CourseDTO course) {
         courseDAO.update(course);
-        return course;
+        return courseDAO.get(course.id()).orElseThrow(() -> new IllegalStateException("Course not found after update"));
     }
 
     /**
@@ -83,5 +83,17 @@ public class CourseService {
         CourseDTO course = courseDAO.get(id)
             .orElseThrow(() -> new IllegalArgumentException("Course not found: " + id));
         courseDAO.delete(course);
+    }
+
+    /**
+     * Deletes a course by id using an expected version.
+     *
+     * @param id the course id
+     * @param expectedVersion expected optimistic-lock version
+     */
+    public void deleteCourse(int id, long expectedVersion) {
+        CourseDTO course = courseDAO.get(id)
+            .orElseThrow(() -> new IllegalArgumentException("Course not found: " + id));
+        courseDAO.delete(course.withVersion(expectedVersion));
     }
 }
