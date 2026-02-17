@@ -38,4 +38,23 @@ class CourseConvertorTest {
         assertEquals("F", c.getFormula());
         assertEquals(1, c.getSupervisor().getId());
     }
+
+    @Test
+    void fromDTO_shouldHandleNullSupervisorId() {
+        CourseDTO cdto = new CourseDTO(1, "T", "A", 3, "F", null);
+        CourseConvertor convertor = new CourseConvertor(List.of());
+        Course c = convertor.fromDTO(cdto);
+        assertEquals(1, c.getId());
+        assertEquals("T", c.getName());
+        assertNull(c.getSupervisor());
+    }
+
+    @Test
+    void toDTO_shouldHandleNullSupervisor() {
+        Course c = new Course(1, "T", "A", 3, "F");
+        CourseConvertor convertor = new CourseConvertor(List.of());
+        CourseDTO dto = convertor.toDTO(c);
+        assertEquals(1, dto.id());
+        assertNull(dto.supervisorId());
+    }
 }

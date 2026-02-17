@@ -75,7 +75,7 @@ class StudentRouteHandlerTest {
             }
         });
 
-        verify(controller).createStudent(eq("Ana"), eq("Durand"), eq(List.of()));
+        verify(controller).createStudent("Ana", "Durand", List.of());
     }
 
     @Test

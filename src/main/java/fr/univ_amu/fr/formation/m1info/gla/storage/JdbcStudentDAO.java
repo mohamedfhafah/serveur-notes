@@ -257,8 +257,8 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
             return;
         }
         try (PreparedStatement statement = connection.prepareStatement(insertEnrollmentSql)) {
+            statement.setInt(1, studentId);
             for (Integer courseId : enrolledCourseIds) {
-                statement.setInt(1, studentId);
                 statement.setInt(2, courseId);
                 statement.addBatch();
             }
