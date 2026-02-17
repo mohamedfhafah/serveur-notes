@@ -2,6 +2,7 @@ package fr.univ_amu.fr.formation.m1info.gla.service;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.storage.DAO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
@@ -9,11 +10,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class StudentServiceTest {
 
@@ -66,5 +71,127 @@ class StudentServiceTest {
     void getStudentById_shouldReturnEmptyWhenNotExists() {
         Optional<StudentDTO> result = service.getStudentById(999);
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void getAllStudents_shouldReturnAllStudents() {
+        studentDAO.create(new StudentDTO(0, "Dupont", "Jean", List.of(), Map.of()));
+        studentDAO.create(new StudentDTO(0, "Durand", "Marie", List.of(), Map.of()));
+
+        assertThat(service.getAllStudents()).hasSize(2);
+    }
+
+    @Test
+    void addStudent_shouldReturnPersistedStudent() {
+        StudentDTO created = service.addStudent(new StudentDTO(null, "A", "B", List.of(), Map.of()));
+
+        assertThat(created.id()).isNotNull();
+        assertThat(service.getStudentById(created.id())).contains(created);
+    }
+
+    @Test
+    void addStudent_shouldWrapSqlException() throws SQLException {
+        @SuppressWarnings("unchecked")
+        DAO<Integer, StudentDTO> studentDaoMock = mock(DAO.class);
+        @SuppressWarnings("unchecked")
+        DAO<Integer, CourseDTO> courseDaoMock = mock(DAO.class);
+        @SuppressWarnings("unchecked")
+        DAO<Integer, TeacherDTO> teacherDaoMock = mock(DAO.class);
+        when(studentDaoMock.create(any())).thenThrow(new SQLException("boom"));
+
+        StudentService errorService = new StudentService(studentDaoMock, courseDaoMock, teacherDaoMock);
+        StudentDTO input = new StudentDTO(null, "A", "B", List.of(), Map.of());
+        assertThatThrownBy(() -> errorService.addStudent(input))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("création");
+    }
+
+    @Test
+    void deleteStudent_shouldRemoveStudent() {
+        int id = studentDAO.create(new StudentDTO(null, "A", "B", List.of(), Map.of()));
+
+        service.deleteStudent(id);
+
+        assertThat(service.getStudentById(id)).isEmpty();
+    }
+
+    @Test
+    void deleteStudent_shouldFailWhenMissing() {
+        assertThatThrownBy(() -> service.deleteStudent(555))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Étudiant non trouvé");
+    }
+
+    @Test
+    void deleteStudentWithVersion_shouldRemoveStudent() {
+        int id = studentDAO.create(new StudentDTO(null, "A", "B", List.of(), Map.of()));
+
+        service.deleteStudent(id, 0L);
+
+        assertThat(service.getStudentById(id)).isEmpty();
+    }
+
+    @Test
+    void getStudentsByCourse_shouldReturnOnlyEnrolledStudents() {
+        studentDAO.create(new StudentDTO(null, "A", "One", List.of(1), Map.of()));
+        studentDAO.create(new StudentDTO(null, "B", "Two", List.of(2), Map.of()));
+
+        List<StudentDTO> enrolled = service.getStudentsByCourse(1);
+
+        assertThat(enrolled).hasSize(1);
+        assertThat(enrolled.get(0).name()).isEqualTo("A");
+    }
+
+    @Test
+    void updateStudent_shouldReturnUpdatedStudent() {
+        int id = studentDAO.create(new StudentDTO(null, "Old", "Name", List.of(), Map.of()));
+        StudentDTO updated = service.updateStudent(new StudentDTO(id, "New", "Name", List.of(), Map.of()));
+
+        assertThat(updated.name()).isEqualTo("New");
+    }
+
+    @Test
+    void addMarkToStudent_shouldAddGradeToExistingStudent() {
+        int teacherId = teacherDAO.create(new TeacherDTO(null, "Prof", "A"));
+        int courseId = courseDAO.create(new CourseDTO(null, "GLA", "Desc", 6, "ET", teacherId));
+        int studentId = studentDAO.create(new StudentDTO(null, "A", "B", List.of(courseId), Map.of()));
+
+        service.addMarkToStudent(studentId, courseId, "ET", 15.0);
+
+        StudentDTO student = service.getStudentById(studentId).orElseThrow();
+        assertThat(student.marks().get(courseId)).containsEntry("ET", 15.0);
+    }
+
+    @Test
+    void addMarkToStudent_shouldFailWhenCourseDoesNotExist() {
+        int studentId = studentDAO.create(new StudentDTO(null, "A", "B", List.of(), Map.of()));
+
+        assertThatThrownBy(() -> service.addMarkToStudent(studentId, 999, "ET", 12.0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Cours non trouvé");
+    }
+
+    @Test
+    void addMarkToStudent_shouldFailWhenStudentDoesNotExist() {
+        int teacherId = teacherDAO.create(new TeacherDTO(null, "Prof", "A"));
+        int courseId = courseDAO.create(new CourseDTO(null, "GLA", "Desc", 6, "ET", teacherId));
+
+        assertThatThrownBy(() -> service.addMarkToStudent(999, courseId, "ET", 12.0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Étudiant non trouvé");
+    }
+
+    @Test
+    void getStudentGradeDTO_shouldComputeGradeFromFormula() {
+        int teacherId = teacherDAO.create(new TeacherDTO(null, "Prof", "A"));
+        int courseId = courseDAO.create(new CourseDTO(null, "GLA", "Desc", 6, "0.5*ET + 0.5*CC", teacherId));
+        StudentDTO student = new StudentDTO(null, "A", "B", List.of(courseId), Map.of(
+                courseId, Map.of("ET", 16.0, "CC", 12.0)
+        ));
+        int studentId = studentDAO.create(student);
+
+        var grade = service.getStudentGradeDTO(studentDAO.get(studentId).orElseThrow());
+
+        assertThat(grade.grades()).isNotEmpty();
     }
 }

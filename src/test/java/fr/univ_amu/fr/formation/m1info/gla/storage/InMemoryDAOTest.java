@@ -56,8 +56,9 @@ class InMemoryDAOTest {
         StudentDTO newDto = new StudentDTO(newId, "A", sdto.surname(), sdto.courses(), sdto.marks());
         dao.update(newDto);
         assertTrue(dao.get(newId).isPresent());
-        assertEquals("A", newDto.surname());
-        assertEquals(dao.get(newId).get().surname(), sdto.surname());
+        assertEquals("A", newDto.name());
+        assertEquals("A", dao.get(newId).get().name());
+        assertEquals(newDto.surname(), dao.get(newId).get().surname());
     }
 
     @Test
