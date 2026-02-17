@@ -3,7 +3,6 @@ mymemdb.log
 mymemdb.properties
 mymemdb.script
 mymemdb.tmp
-src/main/resources/configuration.properties
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
