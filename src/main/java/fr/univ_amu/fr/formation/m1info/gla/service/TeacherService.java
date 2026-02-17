@@ -1,9 +1,9 @@
 package fr.univ_amu.fr.formation.m1info.gla.service;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
-import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
-import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
+import fr.univ_amu.fr.formation.m1info.gla.storage.DAO;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,14 +11,14 @@ import java.util.Optional;
  * Service for teacher-related business logic.
  */
 public class TeacherService {
-  private final InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO;
+  private final DAO<Integer, TeacherDTO> teacherDAO;
 
   /**
    * Creates the service.
    *
    * @param teacherDAO teacher DAO
    */
-  public TeacherService(InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO) {
+  public TeacherService(DAO<Integer, TeacherDTO> teacherDAO) {
     this.teacherDAO = teacherDAO;
   }
 
@@ -64,8 +64,12 @@ public class TeacherService {
    * @return persisted teacher with ID
    */
   public TeacherDTO addTeacher(TeacherDTO teacher) {
-    Integer newId = teacherDAO.create(teacher);
-    return teacherDAO.get(newId).orElseThrow();
+    try {
+      Integer newId = teacherDAO.create(teacher);
+      return teacherDAO.get(newId).orElseThrow();
+    } catch (SQLException e) {
+      throw new RuntimeException("Error when creating teacher", e);
+    }
   }
 
   /**

@@ -1,5 +1,12 @@
 package fr.univ_amu.fr.formation.m1info.gla;
 
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.google.inject.Key;
+import com.google.inject.TypeLiteral;
+import com.google.inject.name.Names;
+import fr.univ_amu.fr.formation.m1info.gla.config.ConfigurationManager;
+import fr.univ_amu.fr.formation.m1info.gla.config.ProductionModule;
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.controller.ConcreteAppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
@@ -19,9 +26,7 @@ import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
 import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
 import fr.univ_amu.fr.formation.m1info.gla.service.TeacherService;
-import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
-import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
-import fr.univ_amu.fr.formation.m1info.gla.view.ConcreteWebView;
+import fr.univ_amu.fr.formation.m1info.gla.storage.DAO;
 import fr.univ_amu.fr.formation.m1info.gla.view.WebView;
 import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.CourseController;
 import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.StudentController;
@@ -45,12 +50,13 @@ public class AppBootstrap {
      * @param port server port
      */
     public void start(int port) throws SQLException {
-        // 1. Storage & Data Setup
-        var teacherDAO = new InMemoryDAO<Integer, IntegerFactory, TeacherDTO>(new IntegerFactory(-1));
-        var courseDAO = new InMemoryDAO<Integer, IntegerFactory, CourseDTO>(new IntegerFactory(-1));
-        var studentDAO = new InMemoryDAO<Integer, IntegerFactory, StudentDTO>(new IntegerFactory(-1));
+        Injector injector = Guice.createInjector(new ProductionModule());
 
-        new DataPopulator(teacherDAO, courseDAO, studentDAO).populate();
+        DAO<Integer, TeacherDTO> teacherDAO = getTeacherDAO(injector);
+        DAO<Integer, CourseDTO> courseDAO = getCourseDAO(injector);
+        DAO<Integer, StudentDTO> studentDAO = getStudentDAO(injector);
+
+        maybePopulateInMemoryData(teacherDAO, courseDAO, studentDAO);
 
         // 2. Converters & Models
         TeacherConvertor teacherConvertor = new TeacherConvertor();
@@ -73,7 +79,7 @@ public class AppBootstrap {
         AppController appController = new ConcreteAppController(studentFacade, courseFacade, teacherFacade);
 
         // 5. View (Web Server)
-        WebView webView = new ConcreteWebView();
+        WebView webView = injector.getInstance(WebView.class);
         webView.setController(appController);
 
         // 6. Register Routes
@@ -87,5 +93,35 @@ public class AppBootstrap {
 
         // 7 Start Server
         webView.start(port);
+    }
+
+    private void maybePopulateInMemoryData(DAO<Integer, TeacherDTO> teacherDAO,
+                                           DAO<Integer, CourseDTO> courseDAO,
+                                           DAO<Integer, StudentDTO> studentDAO) throws SQLException {
+        String daoType = ConfigurationManager.getProperty("dao_type");
+        if ("memoryWithInit".equalsIgnoreCase(daoType)
+                && teacherDAO.getAll().isEmpty()
+                && courseDAO.getAll().isEmpty()
+                && studentDAO.getAll().isEmpty()) {
+            new DataPopulator(teacherDAO, courseDAO, studentDAO).populate();
+        }
+    }
+
+    private DAO<Integer, TeacherDTO> getTeacherDAO(Injector injector) {
+        return injector.getInstance(
+                Key.get(new TypeLiteral<DAO<Integer, TeacherDTO>>() {
+                }, Names.named("teacherDAO")));
+    }
+
+    private DAO<Integer, CourseDTO> getCourseDAO(Injector injector) {
+        return injector.getInstance(
+                Key.get(new TypeLiteral<DAO<Integer, CourseDTO>>() {
+                }, Names.named("courseDAO")));
+    }
+
+    private DAO<Integer, StudentDTO> getStudentDAO(Injector injector) {
+        return injector.getInstance(
+                Key.get(new TypeLiteral<DAO<Integer, StudentDTO>>() {
+                }, Names.named("studentDAO")));
     }
 }

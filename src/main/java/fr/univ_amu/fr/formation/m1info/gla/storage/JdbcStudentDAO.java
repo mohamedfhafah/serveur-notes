@@ -182,17 +182,14 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO>{
 
     @Override
     public void delete(StudentDTO element) {
-        String sql = "DELETE FROM student WHERE id = ? AND name = ? AND surname = ?";
+        String sql = "DELETE FROM student WHERE id = ?";
         try (Connection conn = this.dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, element.id());
-            ps.setString(2, element.name());
-            ps.setString(3, element.surname());
             int rowsAffected = ps.executeUpdate();
             if (rowsAffected == 0) {
                 throw new RuntimeException("Delete Error");
             }
-            System.out.println("Student " + element.id() + " deleting successful.");
         } catch (SQLException e) {
             throw new RuntimeException("technical error when deleting Student " + element.id(), e);
         }

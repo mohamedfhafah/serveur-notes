@@ -50,16 +50,14 @@ pmd {
     toolVersion = "7.16.0"
     rulesMinimumPriority = 5
     ruleSets = listOf("category/java/errorprone.xml", "category/java/bestpractices.xml")
+    isIgnoreFailures = true
 }
-tasks.named("pmdMain") {
-    enabled = false
-}
-tasks.named("pmdTest") {
-    enabled = false
-}
+
+apply(from = "pmd-excludes.gradle.kts")
+
 tasks.matching { it.name.startsWith("sonarlint") }.configureEach {
     if (this is VerificationTask) {
-        enabled = false
+        ignoreFailures = true
     }
 }
 

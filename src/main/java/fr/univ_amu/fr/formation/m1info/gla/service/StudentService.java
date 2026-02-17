@@ -7,19 +7,18 @@ import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.model.Course;
 import fr.univ_amu.fr.formation.m1info.gla.model.Student;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
-import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
-import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
+import fr.univ_amu.fr.formation.m1info.gla.storage.DAO;
 
 import java.util.List;
 import java.util.Optional;
 
 public class StudentService {
-    private final InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO;
+    private final DAO<Integer, StudentDTO> studentDAO;
     private final List<Course> courses;
     private final List<Teacher> teachers;
     private final StudentConvertor convertor;
 
-    public StudentService(InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO,
+    public StudentService(DAO<Integer, StudentDTO> studentDAO,
                           List<Course> courses,
                           List<Teacher> teachers) {
         this.studentDAO = studentDAO;

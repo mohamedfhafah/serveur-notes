@@ -90,12 +90,10 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
 
     @Override
     public void delete(TeacherDTO element) {
-        String sql = "DELETE FROM Teacher WHERE id = ? AND name = ? AND surname = ?";
+        String sql = "DELETE FROM Teacher WHERE id = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, element.id());
-            ps.setString(2, element.name());
-            ps.setString(3, element.surname());
 
             if (ps.executeUpdate() == 0) {
                 throw new RuntimeException("Data does not match any Teacher or Teacher not found.");

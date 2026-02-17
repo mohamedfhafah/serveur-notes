@@ -90,10 +90,11 @@ class JdbcStudentDAOTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenDeletingModifiedStudent() throws SQLException {
+    void shouldDeleteStudentWhenIdMatchesEvenIfPayloadDiffers() throws SQLException {
         StudentDTO student = new StudentDTO(-1, "Charlie", "Brown", List.of(), new HashMap<>());
         Integer id = studentDAO.create(student);
         StudentDTO wrongDto = new StudentDTO(id, "WrongName", "Brown", List.of(), new HashMap<>());
-        assertThrows(RuntimeException.class, () -> studentDAO.delete(wrongDto));
+        assertDoesNotThrow(() -> studentDAO.delete(wrongDto));
+        assertFalse(studentDAO.get(id).isPresent());
     }
 }

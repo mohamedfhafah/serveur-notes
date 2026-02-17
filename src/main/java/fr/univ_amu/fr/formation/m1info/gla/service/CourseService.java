@@ -3,23 +3,23 @@ package fr.univ_amu.fr.formation.m1info.gla.service;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.*;
 import fr.univ_amu.fr.formation.m1info.gla.data.CourseConvertor;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
+import fr.univ_amu.fr.formation.m1info.gla.storage.DAO;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.CourseFormula;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.SimpleFormulaFactory;
-import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
-import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import fr.univ_amu.fr.formation.m1info.gla.technical.AntlrFormulaParser;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
 public class CourseService {
-    private final InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
+    private final DAO<Integer, CourseDTO> courseDAO;
     private final List<Teacher> teachers;
     private final CourseConvertor convertor;
     private final AntlrFormulaParser formulaParser;
 
-    public CourseService(InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO,
+    public CourseService(DAO<Integer, CourseDTO> courseDAO,
             List<Teacher> teachers) {
         this.courseDAO = courseDAO;
         this.teachers = teachers;
@@ -73,8 +73,12 @@ public class CourseService {
      * @return created course DTO with assigned ID
      */
     public CourseDTO addCourse(CourseDTO course) {
-        Integer newId = courseDAO.create(course);
-        return courseDAO.get(newId).orElseThrow(() -> new RuntimeException("Failed to create course"));
+        try {
+            Integer newId = courseDAO.create(course);
+            return courseDAO.get(newId).orElseThrow(() -> new RuntimeException("Failed to create course"));
+        } catch (SQLException e) {
+            throw new RuntimeException("Error when creating course", e);
+        }
     }
 
     /**

@@ -71,7 +71,7 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
     @Override
     public void update(CourseDTO element) {
         String sql = "UPDATE Course SET name = ?, description = ?, credits = ?, formula = ?, teacher_id = ? " +
-                "WHERE id = ? AND name = ?";
+                "WHERE id = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, element.name());
@@ -84,7 +84,6 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
                 ps.setNull(5, Types.INTEGER);
             }
             ps.setInt(6, element.id());
-            ps.setString(7, element.name());
             if (ps.executeUpdate() == 0) {
                 throw new RuntimeException("Update failed : didn't find course.");
             }
@@ -95,11 +94,10 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
 
     @Override
     public void delete(CourseDTO element) {
-        String sql = "DELETE FROM Course WHERE id = ? AND name = ?";
+        String sql = "DELETE FROM Course WHERE id = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, element.id());
-            ps.setString(2, element.name());
             if (ps.executeUpdate() == 0) {
                 throw new RuntimeException("Delete Error : course not found or already deleted.");
             }
