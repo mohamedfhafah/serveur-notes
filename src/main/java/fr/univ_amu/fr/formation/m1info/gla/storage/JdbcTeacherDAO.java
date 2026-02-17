@@ -16,7 +16,7 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
 
     @Override
     public Optional<TeacherDTO> get(Integer key) {
-        String sql = "SELECT id, name, surname FROM Teacher WHERE id = ?";
+        String sql = "SELECT id, name, surname, version FROM Teacher WHERE id = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, key);
@@ -25,7 +25,8 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
                     return Optional.of(new TeacherDTO(
                         rs.getInt("id"),
                         rs.getString("name"),
-                        rs.getString("surname")));
+                        rs.getString("surname"),
+                        rs.getLong("version")));
                 }
             }
         } catch (SQLException e) {
@@ -37,7 +38,7 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
     @Override
     public List<TeacherDTO> getAll() {
         List<TeacherDTO> teachers = new ArrayList<>();
-        String sql = "SELECT id, name, surname FROM Teacher";
+        String sql = "SELECT id, name, surname, version FROM Teacher";
         try (Connection conn = dataSourceProvider.getConnection();
              Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
@@ -45,7 +46,8 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
                 teachers.add(new TeacherDTO(
                     rs.getInt("id"),
                     rs.getString("name"),
-                    rs.getString("surname")));
+                    rs.getString("surname"),
+                    rs.getLong("version")));
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Error when getting Teacher", e);
@@ -73,14 +75,18 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
 
     @Override
     public void update(TeacherDTO element) {
-        String sql = "UPDATE Teacher SET name = ?, surname = ? WHERE id = ?";
+        String sql = "UPDATE Teacher SET name = ?, surname = ?, version = version + 1 WHERE id = ? AND version = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, element.name());
             ps.setString(2, element.surname());
             ps.setInt(3, element.id());
+            ps.setLong(4, element.version());
 
             if (ps.executeUpdate() == 0) {
+                if (existsById(conn, element.id())) {
+                    throw new OptimisticLockConflictException("Version conflict for Teacher id " + element.id());
+                }
                 throw new IllegalArgumentException("Don't find Teacher with id " + element.id());
             }
         } catch (SQLException e) {
@@ -90,16 +96,30 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
 
     @Override
     public void delete(TeacherDTO element) {
-        String sql = "DELETE FROM Teacher WHERE id = ?";
+        String sql = "DELETE FROM Teacher WHERE id = ? AND version = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, element.id());
+            ps.setLong(2, element.version());
 
             if (ps.executeUpdate() == 0) {
+                if (existsById(conn, element.id())) {
+                    throw new OptimisticLockConflictException("Version conflict for Teacher id " + element.id());
+                }
                 throw new IllegalArgumentException("Data does not match any Teacher or Teacher not found.");
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Not possible to delete Teacher " + element.id(), e);
+        }
+    }
+
+    private boolean existsById(Connection conn, int id) throws SQLException {
+        String sql = "SELECT 1 FROM Teacher WHERE id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
         }
     }
 }

@@ -51,6 +51,11 @@ public class CourseFacadeImpl implements CourseFacade {
     }
 
     @Override
+    public void deleteCourse(int id, long expectedVersion) {
+        courseService.deleteCourse(id, expectedVersion);
+    }
+
+    @Override
     public Set<String> getGradeNamesFromFormula(CourseDTO course) {
         return courseService.getGradeNamesFromFormula(course);
     }

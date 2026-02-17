@@ -45,8 +45,9 @@ public interface TeacherFacade {
      * Updates an existing teacher.
      *
      * @param teacher teacher to update
+     * @return updated teacher
      */
-    void updateTeacher(TeacherDTO teacher);
+    TeacherDTO updateTeacher(TeacherDTO teacher);
 
     /**
      * Deletes a teacher by id.
@@ -54,4 +55,12 @@ public interface TeacherFacade {
      * @param id teacher id
      */
     void deleteTeacher(int id);
+
+    /**
+     * Deletes a teacher by id using an expected optimistic-lock version.
+     *
+     * @param id teacher id
+     * @param expectedVersion expected version
+     */
+    void deleteTeacher(int id, long expectedVersion);
 }

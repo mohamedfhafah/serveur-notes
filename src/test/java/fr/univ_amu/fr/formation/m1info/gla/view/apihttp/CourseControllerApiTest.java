@@ -64,6 +64,7 @@ class CourseControllerApiTest {
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.get("/api/courses/" + courseId)) {
                 assertThat(response.code()).isEqualTo(200);
+                assertThat(response.header("ETag")).isEqualTo("\"v0\"");
 
                 JsonNode body = OBJECT_MAPPER.readTree(response.body().string());
                 assertThat(body.get("id").asInt()).isEqualTo(courseId);
@@ -106,6 +107,7 @@ class CourseControllerApiTest {
             try (Response response = client.post("/api/courses", json,
                     request -> request.addHeader("Content-Type", "application/json"))) {
                 assertThat(response.code()).isEqualTo(201);
+                assertThat(response.header("ETag")).isEqualTo("\"v0\"");
 
                 JsonNode body = OBJECT_MAPPER.readTree(response.body().string());
                 assertThat(body.get("id").asInt()).isGreaterThanOrEqualTo(0);
@@ -196,8 +198,12 @@ class CourseControllerApiTest {
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.put("/api/courses/" + courseId, json,
-                    request -> request.addHeader("Content-Type", "application/json"))) {
+                    request -> {
+                        request.addHeader("Content-Type", "application/json");
+                        request.addHeader("If-Match", "\"v0\"");
+                    })) {
                 assertThat(response.code()).isEqualTo(200);
+                assertThat(response.header("ETag")).isEqualTo("\"v1\"");
 
                 JsonNode body = OBJECT_MAPPER.readTree(response.body().string());
                 assertThat(body.get("id").asInt()).isEqualTo(courseId);
@@ -246,7 +252,10 @@ class CourseControllerApiTest {
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.put("/api/courses/" + courseId, json,
-                    request -> request.addHeader("Content-Type", "application/json"))) {
+                    request -> {
+                        request.addHeader("Content-Type", "application/json");
+                        request.addHeader("If-Match", "\"v0\"");
+                    })) {
                 assertThat(response.code()).isEqualTo(422);
             }
         });
@@ -268,7 +277,10 @@ class CourseControllerApiTest {
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.put("/api/courses/" + courseId, json,
-                    request -> request.addHeader("Content-Type", "application/json"))) {
+                    request -> {
+                        request.addHeader("Content-Type", "application/json");
+                        request.addHeader("If-Match", "\"v0\"");
+                    })) {
                 assertThat(response.code()).isEqualTo(422);
             }
         });
@@ -290,7 +302,10 @@ class CourseControllerApiTest {
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.put("/api/courses/" + courseId, json,
-                    request -> request.addHeader("Content-Type", "application/json"))) {
+                    request -> {
+                        request.addHeader("Content-Type", "application/json");
+                        request.addHeader("If-Match", "\"v0\"");
+                    })) {
                 assertThat(response.code()).isEqualTo(422);
             }
         });
@@ -323,7 +338,10 @@ class CourseControllerApiTest {
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.put("/api/courses/" + courseId, malformedJson,
-                    request -> request.addHeader("Content-Type", "application/json"))) {
+                    request -> {
+                        request.addHeader("Content-Type", "application/json");
+                        request.addHeader("If-Match", "\"v0\"");
+                    })) {
                 assertThat(response.code()).isEqualTo(400);
             }
         });
@@ -334,7 +352,8 @@ class CourseControllerApiTest {
         int courseId = courseDAO.getAll().get(0).id();
 
         JavalinTest.test(app, (server, client) -> {
-            try (Response deleteResponse = client.delete("/api/courses/" + courseId)) {
+            try (Response deleteResponse = client.delete("/api/courses/" + courseId, null,
+                    request -> request.addHeader("If-Match", "\"v0\""))) {
                 assertThat(deleteResponse.code()).isEqualTo(204);
             }
 
@@ -358,6 +377,27 @@ class CourseControllerApiTest {
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.delete("/api/courses/not-a-number")) {
                 assertThat(response.code()).isEqualTo(400);
+            }
+        });
+    }
+
+    @Test
+    void updateCourse_shouldReturn412WhenIfMatchIsMissing() {
+        int courseId = courseDAO.getAll().get(0).id();
+        int existingTeacherId = teacherDAO.getAll().get(0).id();
+        String json = ("{%n"
+                + "  \"id\": null,%n"
+                + "  \"name\": \"GLA\",%n"
+                + "  \"description\": \"Genie logiciel\",%n"
+                + "  \"credits\": 6,%n"
+                + "  \"formula\": \"ET\",%n"
+                + "  \"supervisorId\": %d%n"
+                + "}%n").formatted(existingTeacherId);
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.put("/api/courses/" + courseId, json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(412);
             }
         });
     }

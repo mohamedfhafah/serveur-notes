@@ -51,14 +51,24 @@ public class TeacherFacadeImpl implements TeacherFacade {
     }
 
     @Override
-    public void updateTeacher(TeacherDTO teacher) {
-        if (teacherService == null) return;
-        teacherService.updateTeacher(teacher);
+    public TeacherDTO updateTeacher(TeacherDTO teacher) {
+        if (teacherService == null) {
+            throw new IllegalStateException("TeacherService is required for updateTeacher");
+        }
+        return teacherService.updateTeacher(teacher);
     }
 
     @Override
     public void deleteTeacher(int id) {
         if (teacherService == null) return;
         teacherService.deleteTeacher(id);
+    }
+
+    @Override
+    public void deleteTeacher(int id, long expectedVersion) {
+        if (teacherService == null) {
+            throw new IllegalStateException("TeacherService is required for deleteTeacher");
+        }
+        teacherService.deleteTeacher(id, expectedVersion);
     }
 }

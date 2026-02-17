@@ -32,7 +32,7 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
 
             List<Integer> courses = loadCourses(connection, key);
             Map<Integer, Map<String, Double>> marks = loadMarks(connection, key);
-            return Optional.of(new StudentDTO(key, student.name(), student.surname(), courses, marks));
+            return Optional.of(new StudentDTO(key, student.name(), student.surname(), courses, marks, student.version()));
         } catch (SQLException e) {
             throw new IllegalStateException("Error retrieving student " + key, e);
         }
@@ -41,7 +41,7 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
     @Override
     public List<StudentDTO> getAll() {
         List<StudentDTO> students = new ArrayList<>();
-        String sqlStudents = "SELECT id, name, surname FROM student";
+        String sqlStudents = "SELECT id, name, surname, version FROM student";
 
         try (Connection connection = dataSourceProvider.getConnection();
              PreparedStatement statement = connection.prepareStatement(sqlStudents);
@@ -51,9 +51,10 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
                 int id = resultSet.getInt("id");
                 String name = resultSet.getString("name");
                 String surname = resultSet.getString("surname");
+                long version = resultSet.getLong("version");
                 List<Integer> courses = loadCourses(connection, id);
                 Map<Integer, Map<String, Double>> marks = loadMarks(connection, id);
-                students.add(new StudentDTO(id, name, surname, courses, marks));
+                students.add(new StudentDTO(id, name, surname, courses, marks, version));
             }
         } catch (SQLException e) {
             throw new IllegalStateException("Error retrieving students", e);
@@ -102,7 +103,7 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
 
     @Override
     public void update(StudentDTO element) {
-        String updateStudent = "UPDATE student SET name = ?, surname = ? WHERE id = ?";
+        String updateStudent = "UPDATE student SET name = ?, surname = ?, version = version + 1 WHERE id = ? AND version = ?";
         String deleteEnrollments = "DELETE FROM StudentCourse WHERE student_id = ?";
         String insertEnrollment = "INSERT INTO StudentCourse (student_id, course_id) VALUES (?, ?)";
         String deleteMarks = "DELETE FROM Marks WHERE student_id = ?";
@@ -128,12 +129,16 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
 
     @Override
     public void delete(StudentDTO element) {
-        String sql = "DELETE FROM student WHERE id = ?";
+        String sql = "DELETE FROM student WHERE id = ? AND version = ?";
         try (Connection connection = dataSourceProvider.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setInt(1, element.id());
+            statement.setLong(2, element.version());
             int rowsAffected = statement.executeUpdate();
             if (rowsAffected == 0) {
+                if (existsById(connection, element.id())) {
+                    throw new OptimisticLockConflictException("Version conflict for student id " + element.id());
+                }
                 throw new IllegalArgumentException("Delete error: student not found " + element.id());
             }
         } catch (SQLException e) {
@@ -142,14 +147,14 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
     }
 
     private StudentRow loadStudentRow(Connection connection, int studentId) throws SQLException {
-        String sqlStudent = "SELECT name, surname FROM student WHERE id = ?";
+        String sqlStudent = "SELECT name, surname, version FROM student WHERE id = ?";
         try (PreparedStatement statement = connection.prepareStatement(sqlStudent)) {
             statement.setInt(1, studentId);
             try (ResultSet result = statement.executeQuery()) {
                 if (!result.next()) {
                     return null;
                 }
-                return new StudentRow(result.getString("name"), result.getString("surname"));
+                return new StudentRow(result.getString("name"), result.getString("surname"), result.getLong("version"));
             }
         }
     }
@@ -208,8 +213,12 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
             updateStatement.setString(1, element.name());
             updateStatement.setString(2, element.surname());
             updateStatement.setInt(3, element.id());
+            updateStatement.setLong(4, element.version());
             int updatedRows = updateStatement.executeUpdate();
             if (updatedRows == 0) {
+                if (existsById(connection, element.id())) {
+                    throw new OptimisticLockConflictException("Version conflict for student id " + element.id());
+                }
                 throw new IllegalArgumentException("Student not found: " + element.id());
             }
 
@@ -227,6 +236,16 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
             throw e;
         } finally {
             connection.setAutoCommit(true);
+        }
+    }
+
+    private boolean existsById(Connection connection, int studentId) throws SQLException {
+        String sql = "SELECT 1 FROM student WHERE id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, studentId);
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next();
+            }
         }
     }
 
@@ -270,6 +289,6 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
         }
     }
 
-    private record StudentRow(String name, String surname) {
+    private record StudentRow(String name, String surname, long version) {
     }
 }

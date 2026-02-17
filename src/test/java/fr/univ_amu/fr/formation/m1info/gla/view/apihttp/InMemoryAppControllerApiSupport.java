@@ -62,6 +62,11 @@ class InMemoryAppControllerApiSupport implements AppController {
     }
 
     @Override
+    public void deleteStudent(int id, long expectedVersion) {
+        studentDAO.get(id).ifPresent(student -> studentDAO.delete(student.withVersion(expectedVersion)));
+    }
+
+    @Override
     public void createStudent(String name, String surname) {
         addStudent(new StudentDTO(null, name, surname, List.of(), Map.of()));
     }
@@ -69,7 +74,7 @@ class InMemoryAppControllerApiSupport implements AppController {
     @Override
     public StudentDTO updateStudent(StudentDTO student) {
         studentDAO.update(student);
-        return student;
+        return studentDAO.get(student.id()).orElseThrow();
     }
 
     @Override
@@ -103,7 +108,7 @@ class InMemoryAppControllerApiSupport implements AppController {
     @Override
     public CourseDTO updateCourse(CourseDTO course) {
         courseDAO.update(course);
-        return course;
+        return courseDAO.get(course.id()).orElseThrow();
     }
 
     @Override
@@ -115,6 +120,11 @@ class InMemoryAppControllerApiSupport implements AppController {
     @Override
     public void deleteCourse(int id) {
         courseDAO.get(id).ifPresent(courseDAO::delete);
+    }
+
+    @Override
+    public void deleteCourse(int id, long expectedVersion) {
+        courseDAO.get(id).ifPresent(course -> courseDAO.delete(course.withVersion(expectedVersion)));
     }
 
     @Override
@@ -146,7 +156,7 @@ class InMemoryAppControllerApiSupport implements AppController {
                 .orElseThrow(() -> new IllegalArgumentException("Student not found: " + studentId));
         Map<Integer, Map<String, Double>> marks = new HashMap<>(student.marks());
         marks.computeIfAbsent(courseId, ignored -> new HashMap<>()).put(examName, mark);
-        studentDAO.update(new StudentDTO(student.id(), student.name(), student.surname(), student.courses(), marks));
+        studentDAO.update(new StudentDTO(student.id(), student.name(), student.surname(), student.courses(), marks, student.version()));
     }
 
     @Override
@@ -181,11 +191,23 @@ class InMemoryAppControllerApiSupport implements AppController {
 
     @Override
     public void updateTeacher(int id, String name, String surname) {
-        teacherDAO.update(new TeacherDTO(id, name, surname));
+        TeacherDTO current = teacherDAO.get(id).orElseThrow(() -> new IllegalArgumentException("Teacher not found: " + id));
+        teacherDAO.update(new TeacherDTO(id, name, surname, current.version()));
+    }
+
+    @Override
+    public TeacherDTO updateTeacher(TeacherDTO teacher) {
+        teacherDAO.update(teacher);
+        return teacherDAO.get(teacher.id()).orElseThrow();
     }
 
     @Override
     public void deleteTeacher(int id) {
         teacherDAO.get(id).ifPresent(teacherDAO::delete);
+    }
+
+    @Override
+    public void deleteTeacher(int id, long expectedVersion) {
+        teacherDAO.get(id).ifPresent(teacher -> teacherDAO.delete(teacher.withVersion(expectedVersion)));
     }
 }

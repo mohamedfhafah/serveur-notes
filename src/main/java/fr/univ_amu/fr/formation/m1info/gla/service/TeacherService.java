@@ -77,8 +77,9 @@ public class TeacherService {
    *
    * @param teacher teacher to update
    */
-  public void updateTeacher(TeacherDTO teacher) {
+  public TeacherDTO updateTeacher(TeacherDTO teacher) {
     teacherDAO.update(teacher);
+    return teacherDAO.get(teacher.id()).orElseThrow();
   }
 
   /**
@@ -88,5 +89,17 @@ public class TeacherService {
    */
   public void deleteTeacher(int id) {
     teacherDAO.get(id).ifPresent(teacherDAO::delete);
+  }
+
+  /**
+   * Deletes a teacher by id using an expected version.
+   *
+   * @param id teacher id
+   * @param expectedVersion expected optimistic-lock version
+   */
+  public void deleteTeacher(int id, long expectedVersion) {
+    TeacherDTO teacher = teacherDAO.get(id)
+        .orElseThrow(() -> new IllegalArgumentException("Teacher not found: " + id));
+    teacherDAO.delete(teacher.withVersion(expectedVersion));
   }
 }

@@ -12,7 +12,8 @@ import java.util.Optional;
  * @param <F> the identifier factory
  * @param <K> the class of the index element
  */
-public class InMemoryDAO<K, F extends IdentifierFactory<K>, T extends Identifiable<K> & ClonableWithNewID<K, T>>
+public class InMemoryDAO<K, F extends IdentifierFactory<K>,
+        T extends Identifiable<K> & ClonableWithNewID<K, T> & VersionedEntity<T>>
         implements DAO<K,T> {
 
     private final List<T> elements;
@@ -37,19 +38,29 @@ public class InMemoryDAO<K, F extends IdentifierFactory<K>, T extends Identifiab
     @Override
     public K create(T element) {
         K id = identifierFactory.next();
-        T newElement = element.clone(id);
+        T newElement = element.clone(id).withVersion(0);
         elements.add(newElement);
         return id;
     }
 
     @Override
     public void update(T element) {
+        T current = get(element.id())
+                .orElseThrow(() -> new IllegalArgumentException("Entity not found: " + element.id()));
+        if (current.version() != element.version()) {
+            throw new OptimisticLockConflictException("Version conflict for id " + element.id());
+        }
         elements.removeIf(s -> s.id().equals(element.id()));
-        elements.add(element);
+        elements.add(element.withVersion(element.version() + 1));
     }
 
     @Override
     public void delete(T element) {
+        T current = get(element.id())
+                .orElseThrow(() -> new IllegalArgumentException("Entity not found: " + element.id()));
+        if (current.version() != element.version()) {
+            throw new OptimisticLockConflictException("Version conflict for id " + element.id());
+        }
         elements.removeIf(s -> s.id().equals(element.id()));
     }
 

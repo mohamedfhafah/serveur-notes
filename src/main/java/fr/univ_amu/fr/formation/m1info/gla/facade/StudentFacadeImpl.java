@@ -51,6 +51,11 @@ public class StudentFacadeImpl implements StudentFacade {
     }
 
     @Override
+    public void deleteStudent(int id, long expectedVersion) {
+        studentService.deleteStudent(id, expectedVersion);
+    }
+
+    @Override
     public GradeDTO getStudentGrades(StudentDTO student) {
         return studentService.getStudentGradeDTO(student);
     }
