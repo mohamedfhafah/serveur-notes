@@ -6,6 +6,7 @@ import fr.univ_amu.fr.formation.m1info.gla.data.dto.GradeDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.view.RouteHandler;
 import io.javalin.Javalin;
+import io.javalin.http.Context;
 import io.javalin.http.BadRequestResponse;
 import io.javalin.http.NotFoundResponse;
 
@@ -20,137 +21,103 @@ public class StudentRouteHandler implements RouteHandler {
 
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
+        app.get("/student/find", ctx -> handleFind(ctx, controller));
+        app.post("/student/find", ctx -> handleFind(ctx, controller));
+        app.get("/student/add", ctx -> handleAdd(ctx, controller));
+        app.post("/student/create", ctx -> handleCreate(ctx, controller));
+        app.get("/student/edit", ctx -> handleEdit(ctx, controller));
+        app.post("/student/update", ctx -> handleUpdate(ctx, controller));
+        app.post("/student/delete", ctx -> handleDelete(ctx, controller));
+        app.get("/student/show", ctx -> handleShow(ctx, controller));
+    }
 
-        // List all students (GET version)
-        app.get("/student/find", ctx -> {
-            List<StudentDTO> listStudent = controller.findStudents("", "");
-            Map<String, Object> params = new HashMap<>();
-            params.put("listStudents", listStudent);
-            ctx.render("liststudents.jte", params);
-        });
+    private void handleFind(Context ctx, AppController controller) {
+        String name = ctx.formParam("name");
+        String surname = ctx.formParam("surname");
+        List<StudentDTO> listStudent = controller.findStudents(name != null ? name : "", surname != null ? surname : "");
+        render(ctx, "liststudents.jte", "listStudents", listStudent);
+    }
 
-        // Search students (POST version)
-        app.post("/student/find", ctx -> {
-            String name = ctx.formParam("name");
-            String surname = ctx.formParam("surname");
-            List<StudentDTO> listStudent = controller.findStudents(name, surname);
-            Map<String, Object> params = new HashMap<>();
-            params.put("listStudents", listStudent);
-            ctx.render("liststudents.jte", params);
-        });
+    private void handleAdd(Context ctx, AppController controller) {
+        List<CourseDTO> allCourses = controller.getAllCourses();
+        render(ctx, "addstudent.jte", "allCourses", allCourses);
+    }
 
-        // Show add student form
-        app.get("/student/add", ctx -> {
-            List<CourseDTO> allCourses = controller.getAllCourses();
-            Map<String, Object> params = new HashMap<>();
-            params.put("allCourses", allCourses);
-            ctx.render("addstudent.jte", params);
-        });
+    private void handleCreate(Context ctx, AppController controller) {
+        String name = getRequiredFormParam(ctx, "name");
+        String surname = getRequiredFormParam(ctx, "surname");
+        controller.createStudent(name, surname);
+        ctx.redirect("/student/find");
+    }
 
-        // Create student
-        app.post("/student/create", ctx -> {
-            String name = ctx.formParam("name");
-            String surname = ctx.formParam("surname");
+    private void handleEdit(Context ctx, AppController controller) {
+        int id = getRequiredIntParam(ctx, "id");
+        StudentDTO student = controller.getStudentById(id)
+            .orElseThrow(() -> new NotFoundResponse("Student not found with id: " + id));
+        List<CourseDTO> allCourses = controller.getAllCourses();
+        
+        Map<String, Object> params = new HashMap<>();
+        params.put("student", student);
+        params.put("allCourses", allCourses);
+        ctx.render("editstudent.jte", params);
+    }
 
-            if (name == null || surname == null || name.isEmpty() || surname.isEmpty()) {
-                throw new BadRequestResponse("Name and surname are required");
-            }
+    private void handleUpdate(Context ctx, AppController controller) {
+        int id = getRequiredIntFormParam(ctx, "id");
+        String name = getRequiredFormParam(ctx, "name");
+        String surname = getRequiredFormParam(ctx, "surname");
+        controller.updateStudent(id, name, surname);
+        ctx.redirect("/student/find");
+    }
 
-            controller.createStudent(name, surname);
-            ctx.redirect("/student/find");
-        });
+    private void handleDelete(Context ctx, AppController controller) {
+        int id = getRequiredIntFormParam(ctx, "id");
+        controller.deleteStudent(id);
+        ctx.redirect("/student/find");
+    }
 
-        // Show edit student form
-        app.get("/student/edit", ctx -> {
-            String idParam = ctx.queryParam("id");
-            if (idParam == null) {
-                throw new NotFoundResponse("Student ID is missing");
-            }
+    private void handleShow(Context ctx, AppController controller) {
+        int id = getRequiredIntParam(ctx, "id");
+        StudentDTO student = controller.getStudentById(id)
+            .orElseThrow(() -> new NotFoundResponse("Student not found with id: " + id));
+        GradeDTO grades = controller.getStudentGrades(student);
 
-            int id;
-            try {
-                id = Integer.parseInt(idParam);
-            } catch (NumberFormatException e) {
-                throw new BadRequestResponse("ID must be a number");
-            }
+        Map<String, Object> params = new HashMap<>();
+        params.put("grades", grades);
+        params.put("student", student);
+        ctx.render("grades.jte", params);
+    }
 
-            StudentDTO student = controller.getStudentById(id)
-                .orElseThrow(() -> new NotFoundResponse("Student not found with id: " + id));
+    private void render(Context ctx, String template, String key, Object value) {
+        Map<String, Object> params = new HashMap<>();
+        params.put(key, value);
+        ctx.render(template, params);
+    }
 
-            List<CourseDTO> allCourses = controller.getAllCourses();
+    private String getRequiredFormParam(Context ctx, String paramName) {
+        String value = ctx.formParam(paramName);
+        if (value == null || value.trim().isEmpty()) {
+            throw new BadRequestResponse("Parameter '" + paramName + "' is required");
+        }
+        return value;
+    }
 
-            Map<String, Object> params = new HashMap<>();
-            params.put("student", student);
-            params.put("allCourses", allCourses);
-            ctx.render("editstudent.jte", params);
-        });
+    private int getRequiredIntParam(Context ctx, String paramName) {
+        return parseIntOrThrow(ctx.queryParam(paramName), paramName);
+    }
 
-        // Update student
-        app.post("/student/update", ctx -> {
-            String idParam = ctx.formParam("id");
-            if (idParam == null) {
-                throw new BadRequestResponse("Student ID is missing");
-            }
+    private int getRequiredIntFormParam(Context ctx, String paramName) {
+        return parseIntOrThrow(ctx.formParam(paramName), paramName);
+    }
 
-            int id;
-            try {
-                id = Integer.parseInt(idParam);
-            } catch (NumberFormatException e) {
-                throw new BadRequestResponse("ID must be a number");
-            }
-
-            String name = ctx.formParam("name");
-            String surname = ctx.formParam("surname");
-
-            if (name == null || surname == null || name.isEmpty() || surname.isEmpty()) {
-                throw new BadRequestResponse("Name and surname are required");
-            }
-
-            controller.updateStudent(id, name, surname);
-            ctx.redirect("/student/find");
-        });
-
-        // Delete student
-        app.post("/student/delete", ctx -> {
-            String idParam = ctx.formParam("id");
-            if (idParam == null) {
-                throw new BadRequestResponse("Student ID is missing");
-            }
-
-            int id;
-            try {
-                id = Integer.parseInt(idParam);
-            } catch (NumberFormatException e) {
-                throw new BadRequestResponse("ID must be a number");
-            }
-
-            controller.deleteStudent(id);
-            ctx.redirect("/student/find");
-        });
-
-        // Show student details and grades
-        app.get("/student/show", ctx -> {
-            String idParam = ctx.queryParam("id");
-            if (idParam == null) {
-                throw new NotFoundResponse("Student ID is missing");
-            }
-
-            int id;
-            try {
-                id = Integer.parseInt(idParam);
-            } catch (NumberFormatException e) {
-                throw new BadRequestResponse("ID must be a number");
-            }
-
-            StudentDTO student = controller.getStudentById(id)
-                .orElseThrow(() -> new NotFoundResponse("Student not found with id: " + id));
-
-            GradeDTO grades = controller.getStudentGrades(student);
-
-            Map<String, Object> params = new HashMap<>();
-            params.put("grades", grades);
-            params.put("student", student);
-            ctx.render("grades.jte", params);
-        });
+    private int parseIntOrThrow(String value, String paramName) {
+        if (value == null) {
+            throw new BadRequestResponse("Parameter '" + paramName + "' is missing");
+        }
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new BadRequestResponse("Parameter '" + paramName + "' must be a number");
+        }
     }
 }
