@@ -1,5 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla.storage.xml;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseFormulaDTO;
 
@@ -9,8 +10,8 @@ public class FormulaCourseDTOXMLConvertor {
         try {
             return xmlMapper.writeValueAsString(courseFormulaDTO);
         }
-        catch (Exception e) {
-            throw new RuntimeException("Error converting FormulaCourseDTO to XML", e);
+        catch (JsonProcessingException e) {
+            throw new IllegalStateException("Error converting FormulaCourseDTO to XML", e);
         }
     }
 
@@ -19,8 +20,8 @@ public class FormulaCourseDTOXMLConvertor {
         try {
             return xmlMapper.readValue(xml, CourseFormulaDTO.class);
         }
-        catch (Exception e) {
-            throw new RuntimeException("Error converting XML to FormulaCourseDTO", e);
+        catch (JsonProcessingException e) {
+            throw new IllegalStateException("Error converting XML to FormulaCourseDTO", e);
         }
     }
 }

@@ -18,11 +18,14 @@ import java.util.Map;
  * Registers student-related HTTP routes and delegates to {@link AppController}.
  */
 public class StudentRouteHandler implements RouteHandler {
+    private static final String STUDENT_FIND_PATH = "/student/find";
+    private static final String SURNAME_PARAM = "surname";
+    private static final String STUDENT_NOT_FOUND_PREFIX = "Student not found with id: ";
 
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
-        app.get("/student/find", ctx -> handleFind(ctx, controller));
-        app.post("/student/find", ctx -> handleFind(ctx, controller));
+        app.get(STUDENT_FIND_PATH, ctx -> handleFind(ctx, controller));
+        app.post(STUDENT_FIND_PATH, ctx -> handleFind(ctx, controller));
         app.get("/student/add", ctx -> handleAdd(ctx, controller));
         app.post("/student/create", ctx -> handleCreate(ctx, controller));
         app.get("/student/edit", ctx -> handleEdit(ctx, controller));
@@ -33,7 +36,7 @@ public class StudentRouteHandler implements RouteHandler {
 
     private void handleFind(Context ctx, AppController controller) {
         String name = ctx.formParam("name");
-        String surname = ctx.formParam("surname");
+        String surname = ctx.formParam(SURNAME_PARAM);
         List<StudentDTO> listStudent = controller.findStudents(name != null ? name : "", surname != null ? surname : "");
         render(ctx, "liststudents.jte", "listStudents", listStudent);
     }
@@ -45,15 +48,15 @@ public class StudentRouteHandler implements RouteHandler {
 
     private void handleCreate(Context ctx, AppController controller) {
         String name = getRequiredFormParam(ctx, "name");
-        String surname = getRequiredFormParam(ctx, "surname");
+        String surname = getRequiredFormParam(ctx, SURNAME_PARAM);
         controller.createStudent(name, surname);
-        ctx.redirect("/student/find");
+        ctx.redirect(STUDENT_FIND_PATH);
     }
 
     private void handleEdit(Context ctx, AppController controller) {
         int id = getRequiredIntParam(ctx, "id");
         StudentDTO student = controller.getStudentById(id)
-            .orElseThrow(() -> new NotFoundResponse("Student not found with id: " + id));
+            .orElseThrow(() -> new NotFoundResponse(STUDENT_NOT_FOUND_PREFIX + id));
         List<CourseDTO> allCourses = controller.getAllCourses();
         
         Map<String, Object> params = new HashMap<>();
@@ -65,24 +68,24 @@ public class StudentRouteHandler implements RouteHandler {
     private void handleUpdate(Context ctx, AppController controller) {
         int id = getRequiredIntFormParam(ctx, "id");
         String name = getRequiredFormParam(ctx, "name");
-        String surname = getRequiredFormParam(ctx, "surname");
+        String surname = getRequiredFormParam(ctx, SURNAME_PARAM);
         StudentDTO existing = controller.getStudentById(id)
-            .orElseThrow(() -> new NotFoundResponse("Student not found with id: " + id));
+            .orElseThrow(() -> new NotFoundResponse(STUDENT_NOT_FOUND_PREFIX + id));
         StudentDTO updated = new StudentDTO(id, name, surname, existing.courses(), existing.marks());
         controller.updateStudent(updated);
-        ctx.redirect("/student/find");
+        ctx.redirect(STUDENT_FIND_PATH);
     }
 
     private void handleDelete(Context ctx, AppController controller) {
         int id = getRequiredIntFormParam(ctx, "id");
         controller.deleteStudent(id);
-        ctx.redirect("/student/find");
+        ctx.redirect(STUDENT_FIND_PATH);
     }
 
     private void handleShow(Context ctx, AppController controller) {
         int id = getRequiredIntParam(ctx, "id");
         StudentDTO student = controller.getStudentById(id)
-            .orElseThrow(() -> new NotFoundResponse("Student not found with id: " + id));
+            .orElseThrow(() -> new NotFoundResponse(STUDENT_NOT_FOUND_PREFIX + id));
         GradeDTO grades = controller.getStudentGrades(student);
 
         Map<String, Object> params = new HashMap<>();

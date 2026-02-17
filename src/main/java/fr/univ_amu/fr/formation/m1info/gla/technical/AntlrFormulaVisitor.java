@@ -23,6 +23,7 @@ public class AntlrFormulaVisitor extends fr.univ_amu.fr.formation.m1info.gla.tec
         return formulaFactory.createWeightedFormula(ctx.expression().accept(this), weight);
     }
 
+    @Override
     public Formula visitWeightedLeftExpression(fr.univ_amu.fr.formation.m1info.gla.technical.FormulaParser.WeightedLeftExpressionContext ctx) {
         double weight = Double.parseDouble(ctx.NUMBER().getText().replace(',', '.'));
         return formulaFactory.createWeightedFormula(ctx.expression().accept(this), weight);

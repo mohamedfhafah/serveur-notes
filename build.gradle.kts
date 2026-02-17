@@ -60,14 +60,12 @@ tasks.named<org.gradle.api.plugins.quality.Pmd>("pmdMain") {
 }
 
 tasks.named<org.gradle.api.plugins.quality.Pmd>("pmdTest") {
-    // Keep PMD informational on legacy tests until test-rule debt is cleaned.
-    ignoreFailures = true
+    ignoreFailures = false
 }
 
 tasks.matching { it.name.startsWith("sonarlint") }.configureEach {
     if (this is VerificationTask) {
-        // Keep SonarLint informational while historical debt is paid down incrementally.
-        ignoreFailures = true
+        ignoreFailures = false
     }
 }
 

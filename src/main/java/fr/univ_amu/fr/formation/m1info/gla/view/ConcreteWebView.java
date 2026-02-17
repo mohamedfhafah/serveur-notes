@@ -37,7 +37,7 @@ public class ConcreteWebView implements WebView {
                 config.staticFiles.add("/public", Location.CLASSPATH);
             });
         } catch (Exception e) {
-            throw new RuntimeException("Failed to initialize Javalin/JTE", e);
+            throw new IllegalStateException("Failed to initialize Javalin/JTE", e);
         }
     }
 

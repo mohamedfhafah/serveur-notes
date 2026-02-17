@@ -1,4 +1,4 @@
-package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
+package fr.univ_amu.fr.formation.m1info.gla.view.apihttp;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -29,7 +29,7 @@ class ApiControllersWiringIntegrationTest {
         new DataPopulator(teacherDAO, courseDAO, studentDAO).populate();
 
         ConcreteWebView webView = new ConcreteWebView();
-        var appController = new InMemoryAppControllerForApiTests(teacherDAO, courseDAO, studentDAO);
+        var appController = new InMemoryAppControllerApiSupport(teacherDAO, courseDAO, studentDAO);
         webView.setController(appController);
 
         webView.registerRouteHandler(new TeacherController());

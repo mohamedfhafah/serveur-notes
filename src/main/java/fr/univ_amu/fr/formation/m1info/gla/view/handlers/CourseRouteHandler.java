@@ -19,11 +19,13 @@ import java.util.Set;
  * Registers course-related HTTP routes and delegates to {@link AppController}.
  */
 public class CourseRouteHandler implements RouteHandler {
+    private static final String COURSE_FIND_PATH = "/course/find";
+    private static final String COURSE_NOT_FOUND_PREFIX = "Course not found with id: ";
 
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
-        app.get("/course/find", ctx -> handleFind(ctx, controller));
-        app.post("/course/find", ctx -> handleFind(ctx, controller));
+        app.get(COURSE_FIND_PATH, ctx -> handleFind(ctx, controller));
+        app.post(COURSE_FIND_PATH, ctx -> handleFind(ctx, controller));
         app.get("/course/add", ctx -> handleAdd(ctx, controller));
         app.post("/course/create", ctx -> handleCreate(ctx, controller));
         app.get("/course/edit", ctx -> handleEdit(ctx, controller));
@@ -50,13 +52,13 @@ public class CourseRouteHandler implements RouteHandler {
         Integer teacherId = getOptionalIntFormParam(ctx, "teacherId");
 
         controller.createCourse(name, formula, teacherId);
-        ctx.redirect("/course/find");
+        ctx.redirect(COURSE_FIND_PATH);
     }
 
     private void handleEdit(Context ctx, AppController controller) {
         int id = getRequiredIntParam(ctx, "id");
         CourseDTO course = controller.getCourseById(id)
-            .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + id));
+            .orElseThrow(() -> new NotFoundResponse(COURSE_NOT_FOUND_PREFIX + id));
         List<TeacherDTO> teachers = controller.getAllTeachers();
 
         Map<String, Object> params = new HashMap<>();
@@ -72,7 +74,7 @@ public class CourseRouteHandler implements RouteHandler {
         Integer teacherId = getOptionalIntFormParam(ctx, "teacherId");
 
         CourseDTO existing = controller.getCourseById(id)
-            .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + id));
+            .orElseThrow(() -> new NotFoundResponse(COURSE_NOT_FOUND_PREFIX + id));
         CourseDTO updated = new CourseDTO(
             id,
             name,
@@ -81,19 +83,19 @@ public class CourseRouteHandler implements RouteHandler {
             formula != null ? formula : existing.formula(),
             teacherId);
         controller.updateCourse(updated);
-        ctx.redirect("/course/find");
+        ctx.redirect(COURSE_FIND_PATH);
     }
 
     private void handleDelete(Context ctx, AppController controller) {
         int id = getRequiredIntFormParam(ctx, "id");
         controller.deleteCourse(id);
-        ctx.redirect("/course/find");
+        ctx.redirect(COURSE_FIND_PATH);
     }
 
     private void handleShow(Context ctx, AppController controller) {
         int id = getRequiredIntParam(ctx, "id");
         CourseDTO course = controller.getCourseById(id)
-            .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + id));
+            .orElseThrow(() -> new NotFoundResponse(COURSE_NOT_FOUND_PREFIX + id));
         
         List<StudentDTO> students = controller.getStudentsByCourse(id);
         Set<String> gradeNames = controller.getGradeNamesFromFormula(course);
@@ -108,7 +110,7 @@ public class CourseRouteHandler implements RouteHandler {
     private void handleSaveMarks(Context ctx, AppController controller) {
         int courseId = getRequiredIntFormParam(ctx, "courseId");
         CourseDTO course = controller.getCourseById(courseId)
-            .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + courseId));
+            .orElseThrow(() -> new NotFoundResponse(COURSE_NOT_FOUND_PREFIX + courseId));
             
         List<StudentDTO> students = controller.getStudentsByCourse(courseId);
         Set<String> gradeNames = controller.getGradeNamesFromFormula(course);

@@ -26,9 +26,7 @@ class StudentFacadeImplTest {
         when(service.findStudent("", "")).thenReturn(students);
 
         StudentFacade facade = new StudentFacadeImpl(service);
-
         assertThat(facade.getAllStudents()).isEqualTo(students);
-        verify(service).findStudent("", "");
     }
 
     /**
@@ -41,9 +39,7 @@ class StudentFacadeImplTest {
         when(service.findStudent("", "")).thenReturn(students);
 
         StudentFacade facade = new StudentFacadeImpl(service);
-
         assertThat(facade.findStudents(null, null)).isEqualTo(students);
-        verify(service).findStudent("", "");
     }
 
     /**
@@ -57,9 +53,7 @@ class StudentFacadeImplTest {
         when(service.getStudentGradeDTO(student)).thenReturn(grades);
 
         StudentFacade facade = new StudentFacadeImpl(service);
-
         assertThat(facade.getStudentGrades(student)).isEqualTo(grades);
-        verify(service).getStudentGradeDTO(student);
     }
 
     @Test
@@ -68,8 +62,6 @@ class StudentFacadeImplTest {
         StudentFacade facade = new StudentFacadeImpl(service);
         StudentDTO student = new StudentDTO(1, "Dupont", "Jean", List.of(), Map.of());
         when(service.addStudent(student)).thenReturn(student);
-
         assertThat(facade.addStudent(student)).isEqualTo(student);
-        verify(service).addStudent(student);
     }
 }

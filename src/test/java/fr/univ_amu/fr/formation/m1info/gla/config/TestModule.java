@@ -23,6 +23,7 @@ public class TestModule extends AbstractModule {
 
     @Override
     protected void configure() {
+        // Bindings are provided through @Provides methods in this module.
     }
 
     @Provides

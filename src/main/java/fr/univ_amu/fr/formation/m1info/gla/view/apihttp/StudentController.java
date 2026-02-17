@@ -1,4 +1,4 @@
-package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
+package fr.univ_amu.fr.formation.m1info.gla.view.apihttp;
 
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
@@ -12,15 +12,19 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
+@SuppressWarnings("java:S1075")
 public class StudentController implements RouteHandler {
+    private static final String STUDENT_BASE_PATH = "/api/students";
+    private static final String ID_PATH_SUFFIX = "/{id}";
+    private static final String STUDENT_ID_PATH = STUDENT_BASE_PATH + ID_PATH_SUFFIX;
 
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
-        app.get("/api/students/{id}", ctx -> handleGetId(ctx, controller));
-        app.get("/api/students", ctx -> handleGetAll(ctx, controller));
-        app.delete("/api/students/{id}", ctx -> handleDelete(ctx, controller));
-        app.post("/api/students", ctx -> handleCreate(ctx, controller));
-        app.put("/api/students/{id}", ctx -> handleUpdate(ctx, controller));
+        app.get(STUDENT_ID_PATH, ctx -> handleGetId(ctx, controller));
+        app.get(STUDENT_BASE_PATH, ctx -> handleGetAll(ctx, controller));
+        app.delete(STUDENT_ID_PATH, ctx -> handleDelete(ctx, controller));
+        app.post(STUDENT_BASE_PATH, ctx -> handleCreate(ctx, controller));
+        app.put(STUDENT_ID_PATH, ctx -> handleUpdate(ctx, controller));
     }
 
     private void handleGetId(@NotNull Context ctx, AppController appController) {

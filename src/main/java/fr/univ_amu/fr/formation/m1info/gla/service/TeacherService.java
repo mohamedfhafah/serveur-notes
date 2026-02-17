@@ -68,7 +68,7 @@ public class TeacherService {
       Integer newId = teacherDAO.create(teacher);
       return teacherDAO.get(newId).orElseThrow();
     } catch (SQLException e) {
-      throw new RuntimeException("Error when creating teacher", e);
+      throw new IllegalStateException("Error when creating teacher", e);
     }
   }
 

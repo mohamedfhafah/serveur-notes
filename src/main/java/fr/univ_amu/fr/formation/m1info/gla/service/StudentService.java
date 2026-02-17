@@ -13,6 +13,7 @@ import fr.univ_amu.fr.formation.m1info.gla.model.Student;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 import fr.univ_amu.fr.formation.m1info.gla.storage.DAO;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
@@ -69,8 +70,8 @@ public class StudentService {
         try {
             int id = studentDAO.create(student);
             return new StudentDTO(id, student.name(), student.surname(), student.courses(), student.marks());
-        } catch (Exception e) {
-            throw new RuntimeException("Erreur lors de la création de l'étudiant", e);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Erreur lors de la création de l'étudiant", e);
         }
     }
 
@@ -81,7 +82,7 @@ public class StudentService {
      */
     public void deleteStudent(int id) {
         StudentDTO student = studentDAO.get(id)
-                .orElseThrow(() -> new RuntimeException("Étudiant non trouvé avec id: " + id));
+                .orElseThrow(() -> new IllegalArgumentException("Étudiant non trouvé avec id: " + id));
         studentDAO.delete(student);
     }
 
@@ -112,10 +113,10 @@ public class StudentService {
         Course course = courses.stream()
                 .filter(c -> c.getId() == courseId)
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("Cours non trouvé avec id: " + courseId));
+                .orElseThrow(() -> new IllegalArgumentException("Cours non trouvé avec id: " + courseId));
 
         StudentDTO studentDto = studentDAO.get(studentId)
-                .orElseThrow(() -> new RuntimeException("Étudiant non trouvé"));
+                .orElseThrow(() -> new IllegalArgumentException("Étudiant non trouvé"));
 
         StudentConvertor studentConvertor = new StudentConvertor(courses);
         Student student = studentConvertor.fromDTO(studentDto);

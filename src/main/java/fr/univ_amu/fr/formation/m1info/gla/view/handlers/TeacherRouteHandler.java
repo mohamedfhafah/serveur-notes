@@ -11,7 +11,6 @@ import io.javalin.http.NotFoundResponse;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Registers teacher-related HTTP routes and delegates to {@link AppController}.
@@ -24,11 +23,13 @@ import java.util.Optional;
  * - POST /teacher/delete
  */
 public class TeacherRouteHandler implements RouteHandler {
+  private static final String TEACHER_FIND_PATH = "/teacher/find";
+  private static final String SURNAME_PARAM = "surname";
 
   @Override
   public void registerRoutes(Javalin app, AppController controller) {
-    app.post("/teacher/find", ctx -> handleFind(ctx, controller));
-    app.get("/teacher/find", ctx -> handleFind(ctx, controller));
+    app.post(TEACHER_FIND_PATH, ctx -> handleFind(ctx, controller));
+    app.get(TEACHER_FIND_PATH, ctx -> handleFind(ctx, controller));
     app.get("/teacher/add", ctx -> ctx.render("addteacher.jte"));
     app.post("/teacher/create", ctx -> handleCreate(ctx, controller));
     app.get("/teacher/edit", ctx -> handleEdit(ctx, controller));
@@ -38,16 +39,16 @@ public class TeacherRouteHandler implements RouteHandler {
 
   private void handleFind(Context ctx, AppController controller) {
     String name = ctx.formParam("name");
-    String surname = ctx.formParam("surname");
+    String surname = ctx.formParam(SURNAME_PARAM);
     List<TeacherDTO> listTeacher = controller.findTeachers(name != null ? name : "", surname != null ? surname : "");
     render(ctx, "listteachers.jte", "listTeachers", listTeacher);
   }
 
   private void handleCreate(Context ctx, AppController controller) {
     String name = getRequiredFormParam(ctx, "name");
-    String surname = getRequiredFormParam(ctx, "surname");
+    String surname = getRequiredFormParam(ctx, SURNAME_PARAM);
     controller.createTeacher(name, surname);
-    ctx.redirect("/teacher/find");
+    ctx.redirect(TEACHER_FIND_PATH);
   }
 
   private void handleEdit(Context ctx, AppController controller) {
@@ -60,15 +61,15 @@ public class TeacherRouteHandler implements RouteHandler {
   private void handleUpdate(Context ctx, AppController controller) {
     int id = getRequiredIntFormParam(ctx, "id"); // Form param for POST
     String name = getRequiredFormParam(ctx, "name");
-    String surname = getRequiredFormParam(ctx, "surname");
+    String surname = getRequiredFormParam(ctx, SURNAME_PARAM);
     controller.updateTeacher(id, name, surname);
-    ctx.redirect("/teacher/find");
+    ctx.redirect(TEACHER_FIND_PATH);
   }
 
   private void handleDelete(Context ctx, AppController controller) {
     int id = getRequiredIntFormParam(ctx, "id");
     controller.deleteTeacher(id);
-    ctx.redirect("/teacher/find");
+    ctx.redirect(TEACHER_FIND_PATH);
   }
 
   private void render(Context ctx, String template, String key, Object value) {

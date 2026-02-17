@@ -34,7 +34,7 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
             Map<Integer, Map<String, Double>> marks = loadMarks(connection, key);
             return Optional.of(new StudentDTO(key, student.name(), student.surname(), courses, marks));
         } catch (SQLException e) {
-            throw new RuntimeException("Error retrieving student " + key, e);
+            throw new IllegalStateException("Error retrieving student " + key, e);
         }
     }
 
@@ -56,7 +56,7 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
                 students.add(new StudentDTO(id, name, surname, courses, marks));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Error retrieving students", e);
+            throw new IllegalStateException("Error retrieving students", e);
         }
 
         return students;
@@ -108,38 +108,21 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
         String deleteMarks = "DELETE FROM Marks WHERE student_id = ?";
         String insertMark = "INSERT INTO Marks (student_id, course_id, evaluation_type, mark_value) VALUES (?, ?, ?, ?)";
 
-        try (Connection connection = dataSourceProvider.getConnection()) {
-            connection.setAutoCommit(false);
-            try (PreparedStatement updateStatement = connection.prepareStatement(updateStudent);
-                 PreparedStatement deleteEnrollmentsStatement = connection.prepareStatement(deleteEnrollments);
-                 PreparedStatement deleteMarksStatement = connection.prepareStatement(deleteMarks)) {
-
-                updateStatement.setString(1, element.name());
-                updateStatement.setString(2, element.surname());
-                updateStatement.setInt(3, element.id());
-                int updatedRows = updateStatement.executeUpdate();
-                if (updatedRows == 0) {
-                    throw new RuntimeException("Student not found: " + element.id());
-                }
-
-                deleteEnrollmentsStatement.setInt(1, element.id());
-                deleteEnrollmentsStatement.executeUpdate();
-
-                deleteMarksStatement.setInt(1, element.id());
-                deleteMarksStatement.executeUpdate();
-
-                insertEnrollments(connection, insertEnrollment, element.id(), collectEnrolledCourseIds(element));
-                insertMarks(connection, insertMark, element.id(), element.marks());
-
-                connection.commit();
-            } catch (SQLException e) {
-                connection.rollback();
-                throw e;
-            } finally {
-                connection.setAutoCommit(true);
-            }
+        try (Connection connection = dataSourceProvider.getConnection();
+             PreparedStatement updateStatement = connection.prepareStatement(updateStudent);
+             PreparedStatement deleteEnrollmentsStatement = connection.prepareStatement(deleteEnrollments);
+             PreparedStatement deleteMarksStatement = connection.prepareStatement(deleteMarks)) {
+            executeUpdateInTransaction(
+                connection,
+                element,
+                updateStatement,
+                deleteEnrollmentsStatement,
+                deleteMarksStatement,
+                insertEnrollment,
+                insertMark
+            );
         } catch (SQLException e) {
-            throw new RuntimeException("Error updating student " + element.id(), e);
+            throw new IllegalStateException("Error updating student " + element.id(), e);
         }
     }
 
@@ -151,10 +134,10 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
             statement.setInt(1, element.id());
             int rowsAffected = statement.executeUpdate();
             if (rowsAffected == 0) {
-                throw new RuntimeException("Delete error: student not found " + element.id());
+                throw new IllegalArgumentException("Delete error: student not found " + element.id());
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Technical error when deleting student " + element.id(), e);
+            throw new IllegalStateException("Technical error when deleting student " + element.id(), e);
         }
     }
 
@@ -213,6 +196,40 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
         return courseIds;
     }
 
+    private void executeUpdateInTransaction(Connection connection,
+                                            StudentDTO element,
+                                            PreparedStatement updateStatement,
+                                            PreparedStatement deleteEnrollmentsStatement,
+                                            PreparedStatement deleteMarksStatement,
+                                            String insertEnrollment,
+                                            String insertMark) throws SQLException {
+        connection.setAutoCommit(false);
+        try {
+            updateStatement.setString(1, element.name());
+            updateStatement.setString(2, element.surname());
+            updateStatement.setInt(3, element.id());
+            int updatedRows = updateStatement.executeUpdate();
+            if (updatedRows == 0) {
+                throw new IllegalArgumentException("Student not found: " + element.id());
+            }
+
+            deleteEnrollmentsStatement.setInt(1, element.id());
+            deleteEnrollmentsStatement.executeUpdate();
+
+            deleteMarksStatement.setInt(1, element.id());
+            deleteMarksStatement.executeUpdate();
+
+            insertEnrollments(connection, insertEnrollment, element.id(), collectEnrolledCourseIds(element));
+            insertMarks(connection, insertMark, element.id(), element.marks());
+            connection.commit();
+        } catch (SQLException e) {
+            connection.rollback();
+            throw e;
+        } finally {
+            connection.setAutoCommit(true);
+        }
+    }
+
     private void insertEnrollments(Connection connection,
                                    String insertEnrollmentSql,
                                    int studentId,
@@ -221,8 +238,8 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
             return;
         }
         try (PreparedStatement statement = connection.prepareStatement(insertEnrollmentSql)) {
+            statement.setInt(1, studentId);
             for (Integer courseId : enrolledCourseIds) {
-                statement.setInt(1, studentId);
                 statement.setInt(2, courseId);
                 statement.addBatch();
             }
@@ -238,12 +255,12 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
             return;
         }
         try (PreparedStatement statement = connection.prepareStatement(insertMarkSql)) {
+            statement.setInt(1, studentId);
             for (Map.Entry<Integer, Map<String, Double>> courseEntry : marks.entrySet()) {
                 Integer courseId = courseEntry.getKey();
                 Map<String, Double> evaluations = courseEntry.getValue();
+                statement.setInt(2, courseId);
                 for (Map.Entry<String, Double> evalEntry : evaluations.entrySet()) {
-                    statement.setInt(1, studentId);
-                    statement.setInt(2, courseId);
                     statement.setString(3, evalEntry.getKey());
                     statement.setDouble(4, evalEntry.getValue());
                     statement.addBatch();

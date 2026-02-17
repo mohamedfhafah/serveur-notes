@@ -11,8 +11,6 @@ public class HomeRouteHandler implements RouteHandler {
 
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
-        app.get("/", ctx -> {
-            ctx.render("home.jte");
-        });
+        app.get("/", ctx -> ctx.render("home.jte"));
     }
 }

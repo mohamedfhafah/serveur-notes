@@ -26,7 +26,7 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
                 }
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Error when getting course " + key, e);
+            throw new IllegalStateException("Error when getting course " + key, e);
         }
         return Optional.empty();
     }
@@ -42,7 +42,7 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
                 courses.add(mapResultSetToDTO(rs));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Error when getting all courses", e);
+            throw new IllegalStateException("Error when getting all courses", e);
         }
         return courses;
     }
@@ -85,10 +85,10 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
             }
             ps.setInt(6, element.id());
             if (ps.executeUpdate() == 0) {
-                throw new RuntimeException("Update failed : didn't find course.");
+                throw new IllegalArgumentException("Update failed : didn't find course.");
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Error when updating courses " + element.id(), e);
+            throw new IllegalStateException("Error when updating courses " + element.id(), e);
         }
     }
 
@@ -99,10 +99,10 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, element.id());
             if (ps.executeUpdate() == 0) {
-                throw new RuntimeException("Delete Error : course not found or already deleted.");
+                throw new IllegalArgumentException("Delete Error : course not found or already deleted.");
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Impossible to delete cours " + element.id(), e);
+            throw new IllegalStateException("Impossible to delete cours " + element.id(), e);
         }
     }
 

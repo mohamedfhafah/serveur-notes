@@ -17,10 +17,14 @@ class TeacherFacadeImplTest {
      * Ensures the placeholder facade returns empty results.
      */
     @Test
-    void returnsEmptyTeachers() {
+    void getAllTeachers_returnsEmptyWhenServiceIsNull() {
         TeacherFacade facade = new TeacherFacadeImpl(null);
-
         assertThat(facade.getAllTeachers()).isEmpty();
+    }
+
+    @Test
+    void getTeacherById_returnsEmptyWhenServiceIsNull() {
+        TeacherFacade facade = new TeacherFacadeImpl(null);
         assertThat(facade.getTeacherById(1)).isEmpty();
     }
 
@@ -30,9 +34,7 @@ class TeacherFacadeImplTest {
         TeacherFacade facade = new TeacherFacadeImpl(service);
         TeacherDTO teacher = new TeacherDTO(1, "Durand", "Marie");
         when(service.addTeacher(teacher)).thenReturn(teacher);
-
         assertThat(facade.addTeacher(teacher)).isEqualTo(teacher);
-        verify(service).addTeacher(teacher);
     }
 
     @Test

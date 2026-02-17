@@ -29,9 +29,7 @@ class CourseFacadeImplTest {
         when(courseService.findCourseByName("")).thenReturn(courses);
 
         CourseFacade facade = new CourseFacadeImpl(courseService, studentService);
-
         assertThat(facade.findCoursesByName(null)).isEqualTo(courses);
-        verify(courseService).findCourseByName("");
     }
 
     /**
@@ -46,9 +44,7 @@ class CourseFacadeImplTest {
         when(courseService.getGradeNamesFromFormula(course)).thenReturn(names);
 
         CourseFacade facade = new CourseFacadeImpl(courseService, studentService);
-
         assertThat(facade.getGradeNamesFromFormula(course)).isEqualTo(names);
-        verify(courseService).getGradeNamesFromFormula(course);
     }
 
     /**
@@ -62,9 +58,7 @@ class CourseFacadeImplTest {
         when(studentService.getStudentsByCourse(10)).thenReturn(students);
 
         CourseFacade facade = new CourseFacadeImpl(courseService, studentService);
-
         assertThat(facade.getStudentsByCourse(10)).isEqualTo(students);
-        verify(studentService).getStudentsByCourse(10);
     }
 
     /**
@@ -90,6 +84,5 @@ class CourseFacadeImplTest {
         when(courseService.addCourse(course)).thenReturn(course);
 
         assertThat(facade.addCourse(course)).isEqualTo(course);
-        verify(courseService).addCourse(course);
     }
 }

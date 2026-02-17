@@ -1,4 +1,4 @@
-package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
+package fr.univ_amu.fr.formation.m1info.gla.view.apihttp;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,6 +12,10 @@ import io.javalin.testtools.JavalinTest;
 import okhttp3.Response;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,7 +26,7 @@ class CourseControllerApiTest {
     private InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
     private InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO;
     private InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO;
-    private InMemoryAppControllerForApiTests appController;
+    private InMemoryAppControllerApiSupport appController;
     private Javalin app;
 
     @BeforeEach
@@ -34,7 +38,7 @@ class CourseControllerApiTest {
         int teacherId = teacherDAO.create(new TeacherDTO(null, "Lacroix", "Albert"));
         courseDAO.create(new CourseDTO(null, "GLA", "Genie logiciel", 6, "ET", teacherId));
 
-        appController = new InMemoryAppControllerForApiTests(teacherDAO, courseDAO, studentDAO);
+        appController = new InMemoryAppControllerApiSupport(teacherDAO, courseDAO, studentDAO);
         app = Javalin.create();
         new CourseController().registerRoutes(app, appController);
     }
@@ -135,17 +139,18 @@ class CourseControllerApiTest {
         });
     }
 
-    @Test
-    void createCourse_shouldReturn422WhenFormulaIsNull() {
+    @ParameterizedTest
+    @MethodSource("invalidFormulaPayloads")
+    void createCourse_shouldReturn422WhenFormulaIsInvalid(String formulaJsonValue) {
         int existingTeacherId = teacherDAO.getAll().get(0).id();
         String json = ("{%n"
                 + "  \"id\": null,%n"
                 + "  \"name\": \"POC\",%n"
                 + "  \"description\": \"Programmation Orientee Composants\",%n"
                 + "  \"credits\": 6,%n"
-                + "  \"formula\": null,%n"
+                + "  \"formula\": %s,%n"
                 + "  \"supervisorId\": %d%n"
-                + "}%n").formatted(existingTeacherId);
+                + "}%n").formatted(formulaJsonValue, existingTeacherId);
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.post("/api/courses", json,
@@ -155,44 +160,12 @@ class CourseControllerApiTest {
         });
     }
 
-    @Test
-    void createCourse_shouldReturn422WhenFormulaIsBlank() {
-        int existingTeacherId = teacherDAO.getAll().get(0).id();
-        String json = ("{%n"
-                + "  \"id\": null,%n"
-                + "  \"name\": \"POC\",%n"
-                + "  \"description\": \"Programmation Orientee Composants\",%n"
-                + "  \"credits\": 6,%n"
-                + "  \"formula\": \"   \",%n"
-                + "  \"supervisorId\": %d%n"
-                + "}%n").formatted(existingTeacherId);
-
-        JavalinTest.test(app, (server, client) -> {
-            try (Response response = client.post("/api/courses", json,
-                    request -> request.addHeader("Content-Type", "application/json"))) {
-                assertThat(response.code()).isEqualTo(422);
-            }
-        });
-    }
-
-    @Test
-    void createCourse_shouldReturn422WhenFormulaSyntaxIsInvalid() {
-        int existingTeacherId = teacherDAO.getAll().get(0).id();
-        String json = ("{%n"
-                + "  \"id\": null,%n"
-                + "  \"name\": \"POC\",%n"
-                + "  \"description\": \"Programmation Orientee Composants\",%n"
-                + "  \"credits\": 6,%n"
-                + "  \"formula\": \"ET +\",%n"
-                + "  \"supervisorId\": %d%n"
-                + "}%n").formatted(existingTeacherId);
-
-        JavalinTest.test(app, (server, client) -> {
-            try (Response response = client.post("/api/courses", json,
-                    request -> request.addHeader("Content-Type", "application/json"))) {
-                assertThat(response.code()).isEqualTo(422);
-            }
-        });
+    private static Stream<String> invalidFormulaPayloads() {
+        return Stream.of(
+                "null",
+                "\"   \"",
+                "\"ET +\""
+        );
     }
 
     @Test

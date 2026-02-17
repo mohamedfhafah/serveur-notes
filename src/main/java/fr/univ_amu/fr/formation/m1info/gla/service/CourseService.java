@@ -68,9 +68,9 @@ public class CourseService {
     public CourseDTO addCourse(CourseDTO course) {
         try {
             Integer newId = courseDAO.create(course);
-            return courseDAO.get(newId).orElseThrow(() -> new RuntimeException("Failed to create course"));
+            return courseDAO.get(newId).orElseThrow(() -> new IllegalStateException("Failed to create course"));
         } catch (SQLException e) {
-            throw new RuntimeException("Error when creating course", e);
+            throw new IllegalStateException("Error when creating course", e);
         }
     }
 
@@ -81,7 +81,7 @@ public class CourseService {
      */
     public void deleteCourse(int id) {
         CourseDTO course = courseDAO.get(id)
-            .orElseThrow(() -> new RuntimeException("Course not found: " + id));
+            .orElseThrow(() -> new IllegalArgumentException("Course not found: " + id));
         courseDAO.delete(course);
     }
 }

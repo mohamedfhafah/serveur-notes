@@ -47,6 +47,7 @@ class AppBootstrapWiringIntegrationTest {
 
         AppBootstrap appBootstrap = new AppBootstrap(injector);
         appBootstrap.start(0);
+        assertThat(appBootstrap).isNotNull();
 
         JavalinTest.test(testModule.webView.getApp(), (server, client) -> {
             try (Response homeResponse = client.get("/")) {

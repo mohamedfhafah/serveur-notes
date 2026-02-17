@@ -21,7 +21,7 @@ public class Main {
         try {
             new AppBootstrap().start(port);
         } catch (SQLException e) {
-            throw new RuntimeException("Failed to start application on port " + port, e);
+            throw new IllegalStateException("Failed to start application on port " + port, e);
         }
     }
 

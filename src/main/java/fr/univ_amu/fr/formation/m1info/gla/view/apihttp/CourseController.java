@@ -1,4 +1,4 @@
-package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
+package fr.univ_amu.fr.formation.m1info.gla.view.apihttp;
 
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
@@ -16,14 +16,19 @@ import org.antlr.v4.runtime.Token;
 import java.util.List;
 import java.util.Optional;
 
+@SuppressWarnings("java:S1075")
 public class CourseController implements RouteHandler {
+    private static final String COURSE_BASE_PATH = "/api/courses";
+    private static final String ID_PATH_SUFFIX = "/{id}";
+    private static final String COURSE_ID_PATH = COURSE_BASE_PATH + ID_PATH_SUFFIX;
+
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
-        app.get("/api/courses/{id}", ctx -> handleGetId(ctx, controller));
-        app.get("/api/courses", ctx -> handleGetAll(ctx, controller));
-        app.delete("/api/courses/{id}", ctx -> handleDelete(ctx, controller));
-        app.post("/api/courses", ctx -> handleCreate(ctx, controller));
-        app.put("/api/courses/{id}", ctx -> handleUpdate(ctx, controller));
+        app.get(COURSE_ID_PATH, ctx -> handleGetId(ctx, controller));
+        app.get(COURSE_BASE_PATH, ctx -> handleGetAll(ctx, controller));
+        app.delete(COURSE_ID_PATH, ctx -> handleDelete(ctx, controller));
+        app.post(COURSE_BASE_PATH, ctx -> handleCreate(ctx, controller));
+        app.put(COURSE_ID_PATH, ctx -> handleUpdate(ctx, controller));
     }
 
     private void handleGetId(@NotNull Context ctx, AppController appController) {

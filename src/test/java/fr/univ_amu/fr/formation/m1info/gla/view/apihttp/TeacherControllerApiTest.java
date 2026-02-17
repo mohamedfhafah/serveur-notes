@@ -1,4 +1,4 @@
-package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
+package fr.univ_amu.fr.formation.m1info.gla.view.apihttp;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,7 +20,7 @@ class TeacherControllerApiTest {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO;
-    private InMemoryAppControllerForApiTests appController;
+    private InMemoryAppControllerApiSupport appController;
     private Javalin app;
 
     @BeforeEach
@@ -28,7 +28,7 @@ class TeacherControllerApiTest {
         teacherDAO = new InMemoryDAO<>(new IntegerFactory(-1));
         var courseDAO = new InMemoryDAO<Integer, IntegerFactory, CourseDTO>(new IntegerFactory(-1));
         var studentDAO = new InMemoryDAO<Integer, IntegerFactory, StudentDTO>(new IntegerFactory(-1));
-        appController = new InMemoryAppControllerForApiTests(teacherDAO, courseDAO, studentDAO);
+        appController = new InMemoryAppControllerApiSupport(teacherDAO, courseDAO, studentDAO);
         teacherDAO.create(new TeacherDTO(null, "Lacroix", "Albert"));
 
         app = Javalin.create();

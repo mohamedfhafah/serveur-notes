@@ -1,4 +1,4 @@
-package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
+package fr.univ_amu.fr.formation.m1info.gla.view.apihttp;
 
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
@@ -15,14 +15,14 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-class InMemoryAppControllerForApiTests implements AppController {
+class InMemoryAppControllerApiSupport implements AppController {
     private static final Pattern TOKEN_PATTERN = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
     private final InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO;
     private final InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
     private final InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO;
 
-    InMemoryAppControllerForApiTests(
+    InMemoryAppControllerApiSupport(
             InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO,
             InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO,
             InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO) {
