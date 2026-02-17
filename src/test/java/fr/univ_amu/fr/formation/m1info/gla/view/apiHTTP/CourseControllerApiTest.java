@@ -344,6 +344,19 @@ class CourseControllerApiTest {
     }
 
     @Test
+    void updateCourse_shouldReturn400WhenPayloadIsMalformed() {
+        int courseId = courseDAO.getAll().get(0).id();
+        String malformedJson = "{invalid-json";
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.put("/api/courses/" + courseId, malformedJson,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(400);
+            }
+        });
+    }
+
+    @Test
     void deleteCourse_shouldReturn204WhenCourseExists() {
         int courseId = courseDAO.getAll().get(0).id();
 

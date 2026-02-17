@@ -169,6 +169,19 @@ class TeacherControllerApiTest {
     }
 
     @Test
+    void updateTeacher_shouldReturn400WhenPayloadIsMalformed() {
+        int existingId = teacherDAO.getAll().get(0).id();
+        String malformedJson = "{broken-json";
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.put("/api/teachers/" + existingId, malformedJson,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(400);
+            }
+        });
+    }
+
+    @Test
     void deleteTeacher_shouldReturn204WhenTeacherExists() {
         int existingId = teacherDAO.getAll().get(0).id();
 
