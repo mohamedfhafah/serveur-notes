@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 /**
@@ -63,16 +62,14 @@ class StudentFacadeImplTest {
         verify(service).getStudentGradeDTO(student);
     }
 
-    /**
-     * Ensures unsupported operations throw a clear exception.
-     */
     @Test
-    void addStudent_throwsUnsupportedOperation() {
+    void addStudent_delegatesToService() {
         StudentService service = mock(StudentService.class);
         StudentFacade facade = new StudentFacadeImpl(service);
         StudentDTO student = new StudentDTO(1, "Dupont", "Jean", List.of(), Map.of());
+        when(service.addStudent(student)).thenReturn(student);
 
-        assertThatThrownBy(() -> facade.addStudent(student))
-                .isInstanceOf(UnsupportedOperationException.class);
+        assertThat(facade.addStudent(student)).isEqualTo(student);
+        verify(service).addStudent(student);
     }
 }
