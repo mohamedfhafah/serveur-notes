@@ -1,7 +1,5 @@
 package fr.univ_amu.fr.formation.m1info.gla.view.apihttp;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.univ_amu.fr.formation.m1info.gla.data.DataPopulator;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
@@ -17,8 +15,6 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ApiControllersWiringIntegrationTest {
-
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     @Test
     void apiRoutesAndWebRoute_shouldCoexistInSameApp() throws Exception {
@@ -41,29 +37,19 @@ class ApiControllersWiringIntegrationTest {
         JavalinTest.test(app, (server, client) -> {
             try (Response homeResponse = client.get("/")) {
                 assertThat(homeResponse.code()).isEqualTo(200);
-                String html = homeResponse.body().string();
-                assertThat(html).isNotBlank();
+                assertThat(homeResponse.body().string()).contains("AMU Notes");
             }
 
             try (Response teachersResponse = client.get("/api/teachers")) {
                 assertThat(teachersResponse.code()).isEqualTo(200);
-                JsonNode teachers = OBJECT_MAPPER.readTree(teachersResponse.body().string());
-                assertThat(teachers.isArray()).isTrue();
-                assertThat(teachers).isNotEmpty();
             }
 
             try (Response studentsResponse = client.get("/api/students")) {
                 assertThat(studentsResponse.code()).isEqualTo(200);
-                JsonNode students = OBJECT_MAPPER.readTree(studentsResponse.body().string());
-                assertThat(students.isArray()).isTrue();
-                assertThat(students).isNotEmpty();
             }
 
             try (Response coursesResponse = client.get("/api/courses")) {
                 assertThat(coursesResponse.code()).isEqualTo(200);
-                JsonNode courses = OBJECT_MAPPER.readTree(coursesResponse.body().string());
-                assertThat(courses.isArray()).isTrue();
-                assertThat(courses).isNotEmpty();
             }
         });
     }

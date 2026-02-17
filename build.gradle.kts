@@ -39,6 +39,19 @@ tasks.jacocoTestReport {
     }
 }
 
+tasks.jacocoTestCoverageVerification {
+    dependsOn("test")
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = "0.85".toBigDecimal()
+            }
+        }
+    }
+}
+
 
 spotbugs {
     toolVersion = "4.9.3"
@@ -110,4 +123,8 @@ tasks.test {
         "-XX:+EnableDynamicAgentLoading",
         "-Xshare:off"
     )
+}
+
+tasks.check {
+    dependsOn(tasks.jacocoTestCoverageVerification)
 }

@@ -6,7 +6,7 @@ import java.util.Properties;
 
 public class ConfigurationManager {
     private static final String PROPERTIES_FILE = "configuration.properties";
-    private static final Properties properties = new Properties();
+    private static final Properties properties;
 
     private ConfigurationManager() {
         throw new UnsupportedOperationException("Utility class");
@@ -14,11 +14,17 @@ public class ConfigurationManager {
 
     static {
         ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
-        try (InputStream input = contextClassLoader.getResourceAsStream(PROPERTIES_FILE)) {
+        properties = loadProperties(contextClassLoader, PROPERTIES_FILE);
+    }
+
+    static Properties loadProperties(ClassLoader classLoader, String resourceName) {
+        Properties loadedProperties = new Properties();
+        try (InputStream input = classLoader.getResourceAsStream(resourceName)) {
             if (input == null) {
-                throw new IllegalStateException("Sorry, unable to find " + PROPERTIES_FILE);
+                throw new IllegalStateException("Sorry, unable to find " + resourceName);
             }
-            properties.load(input);
+            loadedProperties.load(input);
+            return loadedProperties;
         } catch (IOException ex) {
             throw new IllegalStateException("Error loading configuration properties", ex);
         }
