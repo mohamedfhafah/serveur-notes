@@ -2,172 +2,135 @@ package fr.univ_amu.fr.formation.m1info.gla.storage;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 
-import java.sql.*;
-import java.util.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
-public class JdbcStudentDAO implements DAO<Integer, StudentDTO>{
+public class JdbcStudentDAO implements DAO<Integer, StudentDTO> {
     private final DataSourceProvider dataSourceProvider;
 
     public JdbcStudentDAO(DataSourceProvider dataSourceProvider) {
         this.dataSourceProvider = dataSourceProvider;
     }
 
-
     @Override
     public Optional<StudentDTO> get(Integer key) {
-        try(Connection connection = dataSourceProvider.getConnection()) {
-            String sqlStudent = "SELECT * FROM student WHERE id = ?";
-            String name = "";
-            String surname = "";
-            try (PreparedStatement statement = connection.prepareStatement(sqlStudent)){
-                statement.setInt(1, key);
-                try(ResultSet result = statement.executeQuery()){
-                    if (!result.next()) return Optional.empty();
-                    name = result.getString("name");
-                    surname = result.getString("surname");
-                }
+        try (Connection connection = dataSourceProvider.getConnection()) {
+            StudentRow student = loadStudentRow(connection, key);
+            if (student == null) {
+                return Optional.empty();
             }
-            List<Integer> courses = new ArrayList<>();
-            String sqlCourse = "SELECT course_id FROM Marks WHERE student_id = ?";
-            try (PreparedStatement statement = connection.prepareStatement(sqlCourse)){
-                statement.setInt(1, key);
-                try(ResultSet result = statement.executeQuery()){
-                    while (result.next()) {
-                        courses.add(result.getInt("course_id"));
-                    }
-                }
-            }
-            Map<Integer, Map<String, Double>> marks = new HashMap<>();
-            String sqlMark = "SELECT course_id, evaluation_type, mark_value FROM Marks WHERE student_id = ?";
-            try (PreparedStatement statement = connection.prepareStatement(sqlMark)){
-                statement.setInt(1, key);
-                try(ResultSet result = statement.executeQuery()){
-                    while (result.next()) {
-                        int courseId = result.getInt("course_id");
-                        String evaluationType = result.getString("evaluation_type");
-                        double markValue = result.getDouble("mark_value");
-                        marks.putIfAbsent(courseId, new HashMap<>());
-                        marks.get(courseId).put(evaluationType, markValue);
-                    }
-                }
-            }
-            return Optional.of(new StudentDTO(key, name, surname, courses, marks));
 
+            List<Integer> courses = loadCourses(connection, key);
+            Map<Integer, Map<String, Double>> marks = loadMarks(connection, key);
+            return Optional.of(new StudentDTO(key, student.name(), student.surname(), courses, marks));
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Error retrieving student " + key, e);
         }
     }
-
 
     @Override
     public List<StudentDTO> getAll() {
-        Map<Integer, StudentDTO> studentsBase = new HashMap<>();
-        Map<Integer, List<Integer>> coursesMap = new HashMap<>();
-        Map<Integer, Map<Integer, Map<String, Double>>> marksMap = new HashMap<>();
-        try (Connection connection = dataSourceProvider.getConnection()) {
-            String sqlStudents = "SELECT id, name, surname FROM student";
-            try (PreparedStatement st = connection.prepareStatement(sqlStudents);
-                 ResultSet rs = st.executeQuery()) {
-                while (rs.next()) {
-                    int id = rs.getInt("id");
-                    studentsBase.put(id, new StudentDTO(id, rs.getString("name"), rs.getString("surname"), List.of(), Map.of()));
-                    coursesMap.put(id, new ArrayList<>());
-                    marksMap.put(id, new HashMap<>());
-                }
-            }
-            String sqlMarks = "SELECT student_id, course_id, evaluation_type, mark_value FROM Marks";
-            try (PreparedStatement st = connection.prepareStatement(sqlMarks);
-                 ResultSet rs = st.executeQuery()) {
-                while (rs.next()) {
-                    int sId = rs.getInt("student_id");
-                    int cId = rs.getInt("course_id");
-                    String type = rs.getString("evaluation_type");
-                    double val = rs.getDouble("mark_value");
+        List<StudentDTO> students = new ArrayList<>();
+        String sqlStudents = "SELECT id, name, surname FROM student";
 
-                    if (studentsBase.containsKey(sId)) {
-                        if (!coursesMap.get(sId).contains(cId)) {
-                            coursesMap.get(sId).add(cId);
-                        }marksMap.get(sId)
-                                .computeIfAbsent(cId, k -> new HashMap<>())
-                                .put(type, val);
-                    }
-                }
+        try (Connection connection = dataSourceProvider.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sqlStudents);
+             ResultSet resultSet = statement.executeQuery()) {
+
+            while (resultSet.next()) {
+                int id = resultSet.getInt("id");
+                String name = resultSet.getString("name");
+                String surname = resultSet.getString("surname");
+                List<Integer> courses = loadCourses(connection, id);
+                Map<Integer, Map<String, Double>> marks = loadMarks(connection, id);
+                students.add(new StudentDTO(id, name, surname, courses, marks));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Didn't find all Student", e);
+            throw new RuntimeException("Error retrieving students", e);
         }
-        return studentsBase.keySet().stream()
-                .map(id -> {
-                    StudentDTO base = studentsBase.get(id);
-                    return new StudentDTO(id, base.name(), base.surname(),
-                            List.copyOf(coursesMap.get(id)),
-                            Map.copyOf(marksMap.get(id)));
-                })
-                .toList();
+
+        return students;
     }
+
     @Override
     public Integer create(StudentDTO element) throws SQLException {
-        String insertOnTableMarks = "INSERT INTO Marks (student_id, course_id, evaluation_type, mark_value) VALUES (?, ?, ?, ?)";
-        String insertOnTableStudent = "INSERT INTO student (name, surname) VALUES (?, ?)";
+        String insertStudent = "INSERT INTO student (name, surname) VALUES (?, ?)";
+        String insertEnrollment = "INSERT INTO StudentCourse (student_id, course_id) VALUES (?, ?)";
+        String insertMark = "INSERT INTO Marks (student_id, course_id, evaluation_type, mark_value) VALUES (?, ?, ?, ?)";
 
-        try(Connection connection = dataSourceProvider.getConnection();
-            PreparedStatement preparedStatement = connection.prepareStatement(insertOnTableStudent, Statement.RETURN_GENERATED_KEYS)){
-            preparedStatement.setString(1, element.name());
-            preparedStatement.setString(2, element.surname());
-            preparedStatement.executeUpdate();
-            int valueOfKey;
-            try (ResultSet generatedKeys = preparedStatement.getGeneratedKeys()) {
-                valueOfKey = generatedKeys.next() ? generatedKeys.getInt(1) : -1;
-            }
-            if (element.marks() != null && !element.marks().isEmpty() && valueOfKey != -1) {
-                try(PreparedStatement preparedStatementMarks = connection.prepareStatement(insertOnTableMarks)){
-                    for (Integer courseId : element.marks().keySet()) {
-                        for (String evaluationType : element.marks().get(courseId).keySet()) {
-                            preparedStatementMarks.setInt(1, valueOfKey);
-                            preparedStatementMarks.setInt(2, courseId);
-                            preparedStatementMarks.setString(3, evaluationType);
-                            preparedStatementMarks.setDouble(4, element.marks().get(courseId).get(evaluationType));
-                            preparedStatementMarks.addBatch();
+        try (Connection connection = dataSourceProvider.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                int studentId;
+                try (PreparedStatement statement = connection.prepareStatement(insertStudent, Statement.RETURN_GENERATED_KEYS)) {
+                    statement.setString(1, element.name());
+                    statement.setString(2, element.surname());
+                    statement.executeUpdate();
 
-                        }
+                    try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
+                        studentId = generatedKeys.next() ? generatedKeys.getInt(1) : -1;
                     }
-                    preparedStatementMarks.executeBatch();
                 }
 
+                if (studentId == -1) {
+                    throw new SQLException("Failed to create student: no generated id returned");
+                }
+
+                insertEnrollments(connection, insertEnrollment, studentId, collectEnrolledCourseIds(element));
+                insertMarks(connection, insertMark, studentId, element.marks());
+
+                connection.commit();
+                return studentId;
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            } finally {
+                connection.setAutoCommit(true);
             }
-            return valueOfKey;
         }
     }
 
     @Override
     public void update(StudentDTO element) {
         String updateStudent = "UPDATE student SET name = ?, surname = ? WHERE id = ?";
+        String deleteEnrollments = "DELETE FROM StudentCourse WHERE student_id = ?";
+        String insertEnrollment = "INSERT INTO StudentCourse (student_id, course_id) VALUES (?, ?)";
         String deleteMarks = "DELETE FROM Marks WHERE student_id = ?";
-        String insertMarks = "INSERT INTO Marks (student_id, course_id, evaluation_type, mark_value) VALUES (?, ?, ?, ?)";
+        String insertMark = "INSERT INTO Marks (student_id, course_id, evaluation_type, mark_value) VALUES (?, ?, ?, ?)";
 
         try (Connection connection = dataSourceProvider.getConnection()) {
             connection.setAutoCommit(false);
-            try (PreparedStatement psUpdate = connection.prepareStatement(updateStudent);
-                 PreparedStatement psDelete = connection.prepareStatement(deleteMarks);
-                 PreparedStatement psInsert = connection.prepareStatement(insertMarks)) {
-                psUpdate.setString(1, element.name());
-                psUpdate.setString(2, element.surname());
-                psUpdate.setInt(3, element.id());
-                psUpdate.executeUpdate();
-                psDelete.setInt(1, element.id());
-                psDelete.executeUpdate();
-                if (element.marks() != null && !element.marks().isEmpty()) {
-                    for (var courseEntry : element.marks().entrySet()) {
-                        for (var evalEntry : courseEntry.getValue().entrySet()) {
-                            psInsert.setInt(1, element.id());
-                            psInsert.setInt(2, courseEntry.getKey());
-                            psInsert.setString(3, evalEntry.getKey());
-                            psInsert.setDouble(4, evalEntry.getValue());
-                            psInsert.addBatch();
-                        }
-                    }
-                    psInsert.executeBatch();
+            try (PreparedStatement updateStatement = connection.prepareStatement(updateStudent);
+                 PreparedStatement deleteEnrollmentsStatement = connection.prepareStatement(deleteEnrollments);
+                 PreparedStatement deleteMarksStatement = connection.prepareStatement(deleteMarks)) {
+
+                updateStatement.setString(1, element.name());
+                updateStatement.setString(2, element.surname());
+                updateStatement.setInt(3, element.id());
+                int updatedRows = updateStatement.executeUpdate();
+                if (updatedRows == 0) {
+                    throw new RuntimeException("Student not found: " + element.id());
                 }
+
+                deleteEnrollmentsStatement.setInt(1, element.id());
+                deleteEnrollmentsStatement.executeUpdate();
+
+                deleteMarksStatement.setInt(1, element.id());
+                deleteMarksStatement.executeUpdate();
+
+                insertEnrollments(connection, insertEnrollment, element.id(), collectEnrolledCourseIds(element));
+                insertMarks(connection, insertMark, element.id(), element.marks());
+
                 connection.commit();
             } catch (SQLException e) {
                 connection.rollback();
@@ -176,22 +139,120 @@ public class JdbcStudentDAO implements DAO<Integer, StudentDTO>{
                 connection.setAutoCommit(true);
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Error Update : " + element.id(), e);
+            throw new RuntimeException("Error updating student " + element.id(), e);
         }
     }
 
     @Override
     public void delete(StudentDTO element) {
         String sql = "DELETE FROM student WHERE id = ?";
-        try (Connection conn = this.dataSourceProvider.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, element.id());
-            int rowsAffected = ps.executeUpdate();
+        try (Connection connection = dataSourceProvider.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, element.id());
+            int rowsAffected = statement.executeUpdate();
             if (rowsAffected == 0) {
-                throw new RuntimeException("Delete Error");
+                throw new RuntimeException("Delete error: student not found " + element.id());
             }
         } catch (SQLException e) {
-            throw new RuntimeException("technical error when deleting Student " + element.id(), e);
+            throw new RuntimeException("Technical error when deleting student " + element.id(), e);
         }
+    }
+
+    private StudentRow loadStudentRow(Connection connection, int studentId) throws SQLException {
+        String sqlStudent = "SELECT name, surname FROM student WHERE id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sqlStudent)) {
+            statement.setInt(1, studentId);
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    return null;
+                }
+                return new StudentRow(result.getString("name"), result.getString("surname"));
+            }
+        }
+    }
+
+    private List<Integer> loadCourses(Connection connection, int studentId) throws SQLException {
+        List<Integer> courses = new ArrayList<>();
+        String sqlCourses = "SELECT course_id FROM StudentCourse WHERE student_id = ? ORDER BY course_id";
+        try (PreparedStatement statement = connection.prepareStatement(sqlCourses)) {
+            statement.setInt(1, studentId);
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    courses.add(result.getInt("course_id"));
+                }
+            }
+        }
+        return courses;
+    }
+
+    private Map<Integer, Map<String, Double>> loadMarks(Connection connection, int studentId) throws SQLException {
+        Map<Integer, Map<String, Double>> marks = new HashMap<>();
+        String sqlMarks = "SELECT course_id, evaluation_type, mark_value FROM Marks WHERE student_id = ?";
+        try (PreparedStatement statement = connection.prepareStatement(sqlMarks)) {
+            statement.setInt(1, studentId);
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    int courseId = result.getInt("course_id");
+                    String evaluationType = result.getString("evaluation_type");
+                    double markValue = result.getDouble("mark_value");
+                    marks.computeIfAbsent(courseId, ignored -> new HashMap<>()).put(evaluationType, markValue);
+                }
+            }
+        }
+        return marks;
+    }
+
+    private Set<Integer> collectEnrolledCourseIds(StudentDTO element) {
+        Set<Integer> courseIds = new LinkedHashSet<>();
+        if (element.courses() != null) {
+            courseIds.addAll(element.courses());
+        }
+        if (element.marks() != null) {
+            courseIds.addAll(element.marks().keySet());
+        }
+        return courseIds;
+    }
+
+    private void insertEnrollments(Connection connection,
+                                   String insertEnrollmentSql,
+                                   int studentId,
+                                   Set<Integer> enrolledCourseIds) throws SQLException {
+        if (enrolledCourseIds.isEmpty()) {
+            return;
+        }
+        try (PreparedStatement statement = connection.prepareStatement(insertEnrollmentSql)) {
+            for (Integer courseId : enrolledCourseIds) {
+                statement.setInt(1, studentId);
+                statement.setInt(2, courseId);
+                statement.addBatch();
+            }
+            statement.executeBatch();
+        }
+    }
+
+    private void insertMarks(Connection connection,
+                             String insertMarkSql,
+                             int studentId,
+                             Map<Integer, Map<String, Double>> marks) throws SQLException {
+        if (marks == null || marks.isEmpty()) {
+            return;
+        }
+        try (PreparedStatement statement = connection.prepareStatement(insertMarkSql)) {
+            for (Map.Entry<Integer, Map<String, Double>> courseEntry : marks.entrySet()) {
+                Integer courseId = courseEntry.getKey();
+                Map<String, Double> evaluations = courseEntry.getValue();
+                for (Map.Entry<String, Double> evalEntry : evaluations.entrySet()) {
+                    statement.setInt(1, studentId);
+                    statement.setInt(2, courseId);
+                    statement.setString(3, evalEntry.getKey());
+                    statement.setDouble(4, evalEntry.getValue());
+                    statement.addBatch();
+                }
+            }
+            statement.executeBatch();
+        }
+    }
+
+    private record StudentRow(String name, String surname) {
     }
 }
