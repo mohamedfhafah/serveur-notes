@@ -4,9 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.StudentController;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
 import okhttp3.Response;
@@ -24,20 +24,24 @@ class StudentControllerApiTest {
 
     private InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO;
     private InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
+    private InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO;
+    private InMemoryAppControllerForApiTests appController;
     private Javalin app;
 
     @BeforeEach
     void setUp() {
         studentDAO = new InMemoryDAO<>(new IntegerFactory(-1));
         courseDAO = new InMemoryDAO<>(new IntegerFactory(-1));
+        teacherDAO = new InMemoryDAO<>(new IntegerFactory(-1));
 
         int courseId = courseDAO.create(new CourseDTO(null, "GLA", "Genie logiciel", 6, "ET", null));
         studentDAO.create(new StudentDTO(null, "Alice", "Dupont", List.of(courseId), Map.of(
                 courseId, Map.of("ET", 14.0)
         )));
 
+        appController = new InMemoryAppControllerForApiTests(teacherDAO, courseDAO, studentDAO);
         app = Javalin.create();
-        new StudentController(studentDAO, courseDAO).registerRoutes(app);
+        new StudentController(appController).registerRoutes(app, appController);
     }
 
     @Test
