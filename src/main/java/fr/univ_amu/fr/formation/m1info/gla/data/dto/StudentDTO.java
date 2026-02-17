@@ -9,17 +9,23 @@ import java.util.List;
 import java.util.Map;
 
 public record StudentDTO(Integer id, String name, String surname, List<Integer> courses,
-                         Map<Integer, Map<String, Double>> marks)
+                         Map<Integer, Map<String, Double>> marks, long version)
         implements ClonableWithNewID<Integer, StudentDTO>, Identifiable<Integer> {
 
     public StudentDTO(Integer id, String name, String surname, List<Integer> courses,
                       Map<Integer, Map<String, Double>> marks) {
+        this(id, name, surname, courses, marks, 0L);
+    }
+
+    public StudentDTO(Integer id, String name, String surname, List<Integer> courses,
+                      Map<Integer, Map<String, Double>> marks, long version) {
         this.id = id;
         this.name = name;
         this.surname = surname;
         this.courses = new ArrayList<>(courses);
         this.marks = new HashMap<>();
         marks.forEach((k, v) -> this.marks.put(k, new HashMap<>(v)));
+        this.version = version;
     }
 
     @Override
@@ -36,6 +42,10 @@ public record StudentDTO(Integer id, String name, String surname, List<Integer> 
 
     @Override
     public StudentDTO clone(Integer newID) {
-        return new StudentDTO(newID, this.name, this.surname, this.courses, this.marks);
+        return new StudentDTO(newID, this.name, this.surname, this.courses, this.marks, this.version);
+    }
+
+    public StudentDTO withVersion(long newVersion) {
+        return new StudentDTO(this.id, this.name, this.surname, this.courses, this.marks, newVersion);
     }
 }
