@@ -9,9 +9,6 @@ import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import fr.univ_amu.fr.formation.m1info.gla.view.ConcreteWebView;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.CourseController;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.StudentController;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.TeacherController;
 import fr.univ_amu.fr.formation.m1info.gla.view.handlers.HomeRouteHandler;
 import io.javalin.testtools.JavalinTest;
 import okhttp3.Response;
@@ -35,16 +32,11 @@ class ApiControllersWiringIntegrationTest {
         var appController = new InMemoryAppControllerForApiTests(teacherDAO, courseDAO, studentDAO);
         webView.setController(appController);
 
-        var teacherApiController = new TeacherController(appController);
-        var studentApiController = new StudentController(appController);
-        var courseApiController = new CourseController(appController);
-
-        var app = webView.getJavalinApp();
-        teacherApiController.registerRoutes(app, appController);
-        studentApiController.registerRoutes(app, appController);
-        courseApiController.registerRoutes(app, appController);
-
+        webView.registerRouteHandler(new TeacherController());
+        webView.registerRouteHandler(new StudentController());
+        webView.registerRouteHandler(new CourseController());
         webView.registerRouteHandler(new HomeRouteHandler());
+        var app = webView.getJavalinApp();
 
         JavalinTest.test(app, (server, client) -> {
             try (Response homeResponse = client.get("/")) {

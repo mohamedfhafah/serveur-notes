@@ -23,6 +23,9 @@ import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import fr.univ_amu.fr.formation.m1info.gla.view.ConcreteWebView;
 import fr.univ_amu.fr.formation.m1info.gla.view.WebView;
+import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.CourseController;
+import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.StudentController;
+import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.TeacherController;
 import fr.univ_amu.fr.formation.m1info.gla.view.handlers.TeacherRouteHandler;
 import fr.univ_amu.fr.formation.m1info.gla.view.handlers.CourseRouteHandler;
 import fr.univ_amu.fr.formation.m1info.gla.view.handlers.HomeRouteHandler;
@@ -78,6 +81,9 @@ public class AppBootstrap {
         webView.registerRouteHandler(new StudentRouteHandler());
         webView.registerRouteHandler(new CourseRouteHandler());
         webView.registerRouteHandler(new TeacherRouteHandler());
+        webView.registerRouteHandler(new TeacherController());
+        webView.registerRouteHandler(new StudentController());
+        webView.registerRouteHandler(new CourseController());
 
         // 7 Start Server
         webView.start(port);

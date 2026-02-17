@@ -67,10 +67,9 @@ class InMemoryAppControllerForApiTests implements AppController {
     }
 
     @Override
-    public void updateStudent(int id, String name, String surname) {
-        StudentDTO existing = studentDAO.get(id)
-                .orElseThrow(() -> new IllegalArgumentException("Student not found: " + id));
-        studentDAO.update(new StudentDTO(id, name, surname, existing.courses(), existing.marks()));
+    public StudentDTO updateStudent(StudentDTO student) {
+        studentDAO.update(student);
+        return student;
     }
 
     @Override
@@ -102,16 +101,9 @@ class InMemoryAppControllerForApiTests implements AppController {
     }
 
     @Override
-    public void updateCourse(int id, String name, String formula, Integer teacherId) {
-        CourseDTO existing = courseDAO.get(id)
-                .orElseThrow(() -> new IllegalArgumentException("Course not found: " + id));
-        courseDAO.update(new CourseDTO(
-                id,
-                name,
-                existing.description(),
-                existing.credits(),
-                formula == null ? existing.formula() : formula,
-                teacherId));
+    public CourseDTO updateCourse(CourseDTO course) {
+        courseDAO.update(course);
+        return course;
     }
 
     @Override

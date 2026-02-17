@@ -14,22 +14,16 @@ import java.util.Optional;
 
 public class TeacherController implements RouteHandler {
 
-    private final AppController appController;
-
-    public TeacherController(AppController appController) {
-        this.appController = appController;
-    }
-
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
-        app.get("/api/teachers/{id}", this::handleGetId);
-        app.get("/api/teachers", this::handleGetAll);
-        app.delete("/api/teachers/{id}", this::handleDelete);
-        app.post("/api/teachers", this::handleCreate);
-        app.put("/api/teachers/{id}", this::handleUpdate);
+        app.get("/api/teachers/{id}", ctx -> handleGetId(ctx, controller));
+        app.get("/api/teachers", ctx -> handleGetAll(ctx, controller));
+        app.delete("/api/teachers/{id}", ctx -> handleDelete(ctx, controller));
+        app.post("/api/teachers", ctx -> handleCreate(ctx, controller));
+        app.put("/api/teachers/{id}", ctx -> handleUpdate(ctx, controller));
     }
 
-    private void handleGetId(@NotNull Context ctx) {
+    private void handleGetId(@NotNull Context ctx, AppController appController) {
         Integer id = parseId(ctx);
         if (id == null) return;
         Optional<TeacherDTO> teacher = appController.getTeacherById(id);
@@ -40,12 +34,12 @@ public class TeacherController implements RouteHandler {
         ctx.status(HttpStatus.OK).json(teacher.get());
     }
 
-    private void handleGetAll(@NotNull Context ctx) {
+    private void handleGetAll(@NotNull Context ctx, AppController appController) {
         List<TeacherDTO> teachers = appController.getAllTeachers();
         ctx.status(HttpStatus.OK).json(teachers);
     }
 
-    private void handleDelete(@NotNull Context ctx) {
+    private void handleDelete(@NotNull Context ctx, AppController appController) {
         Integer id = parseId(ctx);
         if (id == null) return;
         if (appController.getTeacherById(id).isEmpty()) {
@@ -57,7 +51,7 @@ public class TeacherController implements RouteHandler {
         ctx.status(HttpStatus.NO_CONTENT);
     }
 
-    private void handleCreate(@NotNull Context ctx) {
+    private void handleCreate(@NotNull Context ctx, AppController appController) {
         TeacherDTO inputTeacher = getTeacherDTO(ctx);
         if (inputTeacher == null) return;
         TeacherDTO newTeacher = new TeacherDTO(null, inputTeacher.name(), inputTeacher.surname());
@@ -66,7 +60,7 @@ public class TeacherController implements RouteHandler {
         ctx.status(HttpStatus.CREATED).json(createdTeacher);
     }
 
-    private void handleUpdate(@NotNull Context ctx) {
+    private void handleUpdate(@NotNull Context ctx, AppController appController) {
         Integer id = parseId(ctx);
         if (id == null) return;
         if (appController.getTeacherById(id).isEmpty()) {
@@ -77,7 +71,8 @@ public class TeacherController implements RouteHandler {
         TeacherDTO inputTeacher = getTeacherDTO(ctx);
         if (inputTeacher == null) return;
         appController.updateTeacher(id, inputTeacher.name(), inputTeacher.surname());
-        TeacherDTO updatedTeacher = new TeacherDTO(id, inputTeacher.name(), inputTeacher.surname());
+        TeacherDTO updatedTeacher = appController.getTeacherById(id)
+            .orElseThrow(() -> new IllegalStateException("Teacher update failed for id " + id));
         ctx.status(HttpStatus.OK).json(updatedTeacher);
     }
 

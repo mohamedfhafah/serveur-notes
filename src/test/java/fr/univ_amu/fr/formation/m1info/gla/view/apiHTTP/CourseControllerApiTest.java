@@ -36,7 +36,7 @@ class CourseControllerApiTest {
 
         appController = new InMemoryAppControllerForApiTests(teacherDAO, courseDAO, studentDAO);
         app = Javalin.create();
-        new CourseController(appController).registerRoutes(app, appController);
+        new CourseController().registerRoutes(app, appController);
     }
 
     @Test
@@ -176,6 +176,26 @@ class CourseControllerApiTest {
     }
 
     @Test
+    void createCourse_shouldReturn422WhenFormulaSyntaxIsInvalid() {
+        int existingTeacherId = teacherDAO.getAll().get(0).id();
+        String json = ("{%n"
+                + "  \"id\": null,%n"
+                + "  \"name\": \"POC\",%n"
+                + "  \"description\": \"Programmation Orientee Composants\",%n"
+                + "  \"credits\": 6,%n"
+                + "  \"formula\": \"ET +\",%n"
+                + "  \"supervisorId\": %d%n"
+                + "}%n").formatted(existingTeacherId);
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.post("/api/courses", json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(422);
+            }
+        });
+    }
+
+    @Test
     void createCourse_shouldReturn400WhenPayloadIsMalformed() {
         String malformedJson = "{broken-json";
 
@@ -270,6 +290,28 @@ class CourseControllerApiTest {
                 + "  \"description\": \"Genie logiciel\",%n"
                 + "  \"credits\": 6,%n"
                 + "  \"formula\": \"  \",%n"
+                + "  \"supervisorId\": %d%n"
+                + "}%n").formatted(existingTeacherId);
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.put("/api/courses/" + courseId, json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(422);
+            }
+        });
+    }
+
+    @Test
+    void updateCourse_shouldReturn422WhenFormulaSyntaxIsInvalid() {
+        int courseId = courseDAO.getAll().get(0).id();
+        int existingTeacherId = teacherDAO.getAll().get(0).id();
+
+        String json = ("{%n"
+                + "  \"id\": null,%n"
+                + "  \"name\": \"GLA\",%n"
+                + "  \"description\": \"Genie logiciel\",%n"
+                + "  \"credits\": 6,%n"
+                + "  \"formula\": \"ET +\",%n"
                 + "  \"supervisorId\": %d%n"
                 + "}%n").formatted(existingTeacherId);
 

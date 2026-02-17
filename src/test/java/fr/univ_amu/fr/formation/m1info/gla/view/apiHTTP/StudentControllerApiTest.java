@@ -41,7 +41,7 @@ class StudentControllerApiTest {
 
         appController = new InMemoryAppControllerForApiTests(teacherDAO, courseDAO, studentDAO);
         app = Javalin.create();
-        new StudentController(appController).registerRoutes(app, appController);
+        new StudentController().registerRoutes(app, appController);
     }
 
     @Test

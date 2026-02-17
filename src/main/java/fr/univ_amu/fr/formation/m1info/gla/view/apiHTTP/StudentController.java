@@ -14,22 +14,16 @@ import java.util.Optional;
 
 public class StudentController implements RouteHandler {
 
-    private final AppController appController;
-
-    public StudentController(AppController appController) {
-        this.appController = appController;
-    }
-
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
-        app.get("/api/students/{id}", this::handleGetId);
-        app.get("/api/students", this::handleGetAll);
-        app.delete("/api/students/{id}", this::handleDelete);
-        app.post("/api/students", this::handleCreate);
-        app.put("/api/students/{id}", this::handleUpdate);
+        app.get("/api/students/{id}", ctx -> handleGetId(ctx, controller));
+        app.get("/api/students", ctx -> handleGetAll(ctx, controller));
+        app.delete("/api/students/{id}", ctx -> handleDelete(ctx, controller));
+        app.post("/api/students", ctx -> handleCreate(ctx, controller));
+        app.put("/api/students/{id}", ctx -> handleUpdate(ctx, controller));
     }
 
-    private void handleGetId(@NotNull Context ctx) {
+    private void handleGetId(@NotNull Context ctx, AppController appController) {
         Integer id = parseId(ctx);
         if (id == null) return;
 
@@ -41,12 +35,12 @@ public class StudentController implements RouteHandler {
         ctx.status(HttpStatus.OK).json(student.get());
     }
 
-    private void handleGetAll(@NotNull Context ctx) {
+    private void handleGetAll(@NotNull Context ctx, AppController appController) {
         List<StudentDTO> students = appController.getAllStudents();
         ctx.status(HttpStatus.OK).json(students);
     }
 
-    private void handleDelete(@NotNull Context ctx) {
+    private void handleDelete(@NotNull Context ctx, AppController appController) {
         Integer id = parseId(ctx);
         if (id == null) return;
 
@@ -60,10 +54,10 @@ public class StudentController implements RouteHandler {
         ctx.status(HttpStatus.NO_CONTENT);
     }
 
-    private void handleCreate(@NotNull Context ctx) {
+    private void handleCreate(@NotNull Context ctx, AppController appController) {
         StudentDTO studentBody = getStudentDTO(ctx);
         if (studentBody == null) return;
-        if (!areCoursesValid(studentBody)) {
+        if (!areCoursesValid(studentBody, appController)) {
             ctx.status(HttpStatus.UNPROCESSABLE_CONTENT);
             return;
         }
@@ -72,7 +66,7 @@ public class StudentController implements RouteHandler {
         ctx.status(HttpStatus.CREATED).json(createdStudent);
     }
 
-    private void handleUpdate(@NotNull Context ctx) {
+    private void handleUpdate(@NotNull Context ctx, AppController appController) {
         Integer id = parseId(ctx);
         if (id == null) return;
         if (appController.getStudentById(id).isEmpty()) {
@@ -82,12 +76,12 @@ public class StudentController implements RouteHandler {
         StudentDTO studentBody = getStudentDTO(ctx);
         if (studentBody == null) return;
 
-        if (!areCoursesValid(studentBody)) {
+        if (!areCoursesValid(studentBody, appController)) {
             ctx.status(HttpStatus.UNPROCESSABLE_CONTENT);
             return;
         }
-        appController.updateStudent(id, studentBody.name(), studentBody.surname());
-        StudentDTO updatedResponse = new StudentDTO(id, studentBody.name(), studentBody.surname(), studentBody.courses(), studentBody.marks());
+        StudentDTO updatedStudent = new StudentDTO(id, studentBody.name(), studentBody.surname(), studentBody.courses(), studentBody.marks());
+        StudentDTO updatedResponse = appController.updateStudent(updatedStudent);
         ctx.status(HttpStatus.OK).json(updatedResponse);
     }
 
@@ -111,7 +105,7 @@ public class StudentController implements RouteHandler {
         }
     }
 
-    private boolean areCoursesValid(StudentDTO student) {
+    private boolean areCoursesValid(StudentDTO student, AppController appController) {
         if (student.courses() == null || student.courses().isEmpty()) {
             return true;
         }

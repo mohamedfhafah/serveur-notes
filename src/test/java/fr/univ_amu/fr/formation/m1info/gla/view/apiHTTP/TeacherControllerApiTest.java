@@ -32,7 +32,7 @@ class TeacherControllerApiTest {
         teacherDAO.create(new TeacherDTO(null, "Lacroix", "Albert"));
 
         app = Javalin.create();
-        new TeacherController(appController).registerRoutes(app, appController);
+        new TeacherController().registerRoutes(app, appController);
     }
 
     @Test

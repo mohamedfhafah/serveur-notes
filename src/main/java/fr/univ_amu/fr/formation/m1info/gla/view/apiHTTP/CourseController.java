@@ -2,34 +2,31 @@ package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
 
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.technical.FormulaParserErrorListener;
 import fr.univ_amu.fr.formation.m1info.gla.view.RouteHandler;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.antlr.v4.runtime.CharStreams;
+import org.antlr.v4.runtime.CommonTokenStream;
+import org.antlr.v4.runtime.Token;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
 public class CourseController implements RouteHandler {
-    private final AppController appController;
-
-    public CourseController(AppController appController) {
-        this.appController = appController;
-    }
-
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
-        app.get("/api/courses/{id}", this::handleGetId);
-        app.get("/api/courses", this::handleGetAll);
-        app.delete("/api/courses/{id}", this::handleDelete);
-        app.post("/api/courses", this::handleCreate);
-        app.put("/api/courses/{id}", this::handleUpdate);
+        app.get("/api/courses/{id}", ctx -> handleGetId(ctx, controller));
+        app.get("/api/courses", ctx -> handleGetAll(ctx, controller));
+        app.delete("/api/courses/{id}", ctx -> handleDelete(ctx, controller));
+        app.post("/api/courses", ctx -> handleCreate(ctx, controller));
+        app.put("/api/courses/{id}", ctx -> handleUpdate(ctx, controller));
     }
 
-    private void handleGetId(@NotNull Context ctx) {
+    private void handleGetId(@NotNull Context ctx, AppController appController) {
         Integer id = parseId(ctx);
         if (id == null) return;
 
@@ -42,12 +39,12 @@ public class CourseController implements RouteHandler {
         ctx.status(HttpStatus.OK).json(course.get());
     }
 
-    private void handleGetAll(@NotNull Context ctx) {
+    private void handleGetAll(@NotNull Context ctx, AppController appController) {
         List<CourseDTO> courses = appController.getAllCourses();
         ctx.status(HttpStatus.OK).json(courses);
     }
 
-    private void handleDelete(@NotNull Context ctx) {
+    private void handleDelete(@NotNull Context ctx, AppController appController) {
         Integer id = parseId(ctx);
         if (id == null) return;
 
@@ -56,37 +53,45 @@ public class CourseController implements RouteHandler {
             ctx.status(HttpStatus.NOT_FOUND);
             return;
         }
-        appController.deleteCourse(course.get().id());
+        appController.deleteCourse(id);
         ctx.status(HttpStatus.NO_CONTENT);
     }
 
-
-    private void handleCreate(@NotNull Context ctx) throws SQLException {
-        CourseDTO course = getCourseDTO(ctx);
-
+    private void handleCreate(@NotNull Context ctx, AppController appController) {
+        CourseDTO course = getCourseDTO(ctx, appController);
         if (course == null) return;
 
-        CourseDTO courseDTO = appController.addCourse(new CourseDTO(null, course.name(), course.description(), course.credits(), course.formula(), course.supervisorId()));
-        CourseDTO created = new CourseDTO(courseDTO.id(), course.name(), course.description(), course.credits(), course.formula(), course.supervisorId());
+        CourseDTO request = new CourseDTO(
+                null,
+                course.name(),
+                course.description(),
+                course.credits(),
+                course.formula(),
+                course.supervisorId());
+        CourseDTO created = appController.addCourse(request);
         ctx.status(HttpStatus.CREATED).json(created);
     }
 
-    private void handleUpdate(@NotNull Context ctx) {
+    private void handleUpdate(@NotNull Context ctx, AppController appController) {
         Integer id = parseId(ctx);
         if (id == null) return;
         if (appController.getCourseById(id).isEmpty()) {
             ctx.status(HttpStatus.NOT_FOUND);
             return;
         }
-        CourseDTO course = getCourseDTO(ctx);
+        CourseDTO course = getCourseDTO(ctx, appController);
         if (course == null) return;
 
-        CourseDTO updated = new CourseDTO(id, course.name(), course.description(), course.credits(), course.formula(), course.supervisorId());
-        appController.updateCourse(updated.id(), updated.name(), updated.formula(), updated.supervisorId());
-
-        ctx.status(HttpStatus.OK).json(updated);
+        CourseDTO updated = new CourseDTO(
+                id,
+                course.name(),
+                course.description(),
+                course.credits(),
+                course.formula(),
+                course.supervisorId());
+        CourseDTO persisted = appController.updateCourse(updated);
+        ctx.status(HttpStatus.OK).json(persisted);
     }
-
 
     private Integer parseId(Context ctx) {
         try {
@@ -97,18 +102,32 @@ public class CourseController implements RouteHandler {
         }
     }
 
-    private boolean isExistTeacher(CourseDTO course) {
+    private boolean isUnknownTeacher(CourseDTO course, AppController appController) {
         if (course.supervisorId() == null) return false;
         return appController.getTeacherById(course.supervisorId()).isEmpty();
     }
 
-    private boolean isValidFormula(CourseDTO course) {
-        if (course.formula() == null) return true;
-        return course.formula().isBlank();
+    private boolean isInvalidFormula(CourseDTO course) {
+        String formula = course.formula();
+        if (formula == null || formula.isBlank()) {
+            return true;
+        }
+        try {
+            var lexer = new fr.univ_amu.fr.formation.m1info.gla.technical.FormulaLexer(
+                    CharStreams.fromString(formula));
+            var tokenStream = new CommonTokenStream(lexer);
+            var parser = new fr.univ_amu.fr.formation.m1info.gla.technical.FormulaParser(tokenStream);
+            parser.removeErrorListeners();
+            parser.addErrorListener(new FormulaParserErrorListener());
+            parser.expression();
+            return parser.getCurrentToken().getType() != Token.EOF;
+        } catch (Exception e) {
+            return true;
+        }
     }
 
     @Nullable
-    private CourseDTO getCourseDTO(@NotNull Context ctx) {
+    private CourseDTO getCourseDTO(@NotNull Context ctx, AppController appController) {
         CourseDTO course;
         try {
             course = ctx.bodyAsClass(CourseDTO.class);
@@ -116,15 +135,14 @@ public class CourseController implements RouteHandler {
             ctx.status(HttpStatus.BAD_REQUEST);
             return null;
         }
-        if (isExistTeacher(course)) {
+        if (isUnknownTeacher(course, appController)) {
             ctx.status(HttpStatus.UNPROCESSABLE_CONTENT);
             return null;
         }
-        if (isValidFormula(course)) {
+        if (isInvalidFormula(course)) {
             ctx.status(HttpStatus.UNPROCESSABLE_CONTENT);
             return null;
         }
         return course;
     }
-
 }

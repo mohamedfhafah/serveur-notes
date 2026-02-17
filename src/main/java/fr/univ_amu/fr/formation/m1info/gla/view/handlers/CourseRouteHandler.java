@@ -71,7 +71,16 @@ public class CourseRouteHandler implements RouteHandler {
         String formula = ctx.formParam("formula");
         Integer teacherId = getOptionalIntFormParam(ctx, "teacherId");
 
-        controller.updateCourse(id, name, formula, teacherId);
+        CourseDTO existing = controller.getCourseById(id)
+            .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + id));
+        CourseDTO updated = new CourseDTO(
+            id,
+            name,
+            existing.description(),
+            existing.credits(),
+            formula != null ? formula : existing.formula(),
+            teacherId);
+        controller.updateCourse(updated);
         ctx.redirect("/course/find");
     }
 
