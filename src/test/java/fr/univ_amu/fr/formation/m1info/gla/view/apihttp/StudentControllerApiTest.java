@@ -7,6 +7,7 @@ import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
+import fr.univ_amu.fr.formation.m1info.gla.storage.OptimisticLockConflictException;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
 import okhttp3.Response;
@@ -15,8 +16,13 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class StudentControllerApiTest {
 
@@ -315,6 +321,48 @@ class StudentControllerApiTest {
             try (Response response = client.put("/api/students/" + studentId, json,
                     request -> request.addHeader("Content-Type", "application/json"))) {
                 assertThat(response.code()).isEqualTo(412);
+            }
+        });
+    }
+
+    @Test
+    void updateStudent_shouldReturn409WhenOptimisticLockConflictOccurs() {
+        var controller = mock(fr.univ_amu.fr.formation.m1info.gla.controller.AppController.class);
+        when(controller.getStudentById(1))
+                .thenReturn(Optional.of(new StudentDTO(1, "Alice", "Dupont", List.of(), Map.of(), 0L)));
+        when(controller.updateStudent(any(StudentDTO.class)))
+                .thenThrow(new OptimisticLockConflictException("conflict"));
+        Javalin localApp = Javalin.create();
+        new StudentController().registerRoutes(localApp, controller);
+
+        String json = """
+                {"id": null, "name": "A", "surname": "B", "courses": [], "marks": {}}
+                """;
+        JavalinTest.test(localApp, (server, client) -> {
+            try (Response response = client.put("/api/students/1", json,
+                    request -> {
+                        request.addHeader("Content-Type", "application/json");
+                        request.addHeader("If-Match", "\"v0\"");
+                    })) {
+                assertThat(response.code()).isEqualTo(409);
+            }
+        });
+    }
+
+    @Test
+    void deleteStudent_shouldReturn409WhenOptimisticLockConflictOccurs() {
+        var controller = mock(fr.univ_amu.fr.formation.m1info.gla.controller.AppController.class);
+        when(controller.getStudentById(1))
+                .thenReturn(Optional.of(new StudentDTO(1, "Alice", "Dupont", List.of(), Map.of(), 0L)));
+        doThrow(new OptimisticLockConflictException("conflict"))
+                .when(controller).deleteStudent(1, 0L);
+        Javalin localApp = Javalin.create();
+        new StudentController().registerRoutes(localApp, controller);
+
+        JavalinTest.test(localApp, (server, client) -> {
+            try (Response response = client.delete("/api/students/1", null,
+                    request -> request.addHeader("If-Match", "\"v0\""))) {
+                assertThat(response.code()).isEqualTo(409);
             }
         });
     }

@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class JdbcTeacherDAOTest {
     private JdbcTeacherDAO teacherDAO;
     private DataSourceProvider dataSourceProvider;
-    private static final String DB_URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
+    private static final String DB_URL = "jdbc:h2:mem:testdb_teacher;DB_CLOSE_DELAY=-1";
     private static Flyway flyway;
 
     @BeforeAll
@@ -55,6 +55,7 @@ class JdbcTeacherDAOTest {
         assertEquals("Martin", result.get().name());
         assertEquals("Pierre", result.get().surname());
         assertEquals(id, result.get().id());
+        assertEquals(0L, result.get().version());
     }
 
     @Test
@@ -132,6 +133,39 @@ class JdbcTeacherDAOTest {
         TeacherDTO wrongTeacher = new TeacherDTO(id, "Martin", "Pierre");
         assertDoesNotThrow(() -> teacherDAO.delete(wrongTeacher));
         assertFalse(teacherDAO.get(id).isPresent());
+    }
+
+    @Test
+    void testUpdate_ShouldIncrementVersion() throws SQLException {
+        Integer id = teacherDAO.create(new TeacherDTO(null, "Dupont", "Jean"));
+        TeacherDTO current = teacherDAO.get(id).orElseThrow();
+
+        teacherDAO.update(new TeacherDTO(id, "Dupont2", "Jean2", current.version()));
+
+        TeacherDTO updated = teacherDAO.get(id).orElseThrow();
+        assertEquals(current.version() + 1, updated.version());
+    }
+
+    @Test
+    void testUpdate_ShouldThrowOptimisticConflictWhenVersionIsStale() throws SQLException {
+        Integer id = teacherDAO.create(new TeacherDTO(null, "Dupont", "Jean"));
+        TeacherDTO current = teacherDAO.get(id).orElseThrow();
+        teacherDAO.update(new TeacherDTO(id, "Dupont2", "Jean2", current.version()));
+        TeacherDTO stalePayload = new TeacherDTO(id, "Again", "Again", current.version());
+
+        assertThrows(OptimisticLockConflictException.class,
+                () -> teacherDAO.update(stalePayload));
+    }
+
+    @Test
+    void testDelete_ShouldThrowOptimisticConflictWhenVersionIsStale() throws SQLException {
+        Integer id = teacherDAO.create(new TeacherDTO(null, "Dupont", "Jean"));
+        TeacherDTO current = teacherDAO.get(id).orElseThrow();
+        teacherDAO.update(new TeacherDTO(id, "Dupont2", "Jean2", current.version()));
+        TeacherDTO stalePayload = new TeacherDTO(id, "Dupont2", "Jean2", current.version());
+
+        assertThrows(OptimisticLockConflictException.class,
+                () -> teacherDAO.delete(stalePayload));
     }
 
     @Test

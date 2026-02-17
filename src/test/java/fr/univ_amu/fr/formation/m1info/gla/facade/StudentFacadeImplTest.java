@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -63,5 +64,45 @@ class StudentFacadeImplTest {
         StudentDTO student = new StudentDTO(1, "Dupont", "Jean", List.of(), Map.of());
         when(service.addStudent(student)).thenReturn(student);
         assertThat(facade.addStudent(student)).isEqualTo(student);
+    }
+
+    @Test
+    void getStudentById_delegatesToService() {
+        StudentService service = mock(StudentService.class);
+        StudentFacade facade = new StudentFacadeImpl(service);
+        StudentDTO student = new StudentDTO(3, "Lou", "Martin", List.of(), Map.of());
+        when(service.getStudentById(3)).thenReturn(Optional.of(student));
+
+        assertThat(facade.getStudentById(3)).contains(student);
+    }
+
+    @Test
+    void updateStudent_delegatesToService() {
+        StudentService service = mock(StudentService.class);
+        StudentFacade facade = new StudentFacadeImpl(service);
+        StudentDTO student = new StudentDTO(2, "Ana", "Durand", List.of(), Map.of());
+        when(service.updateStudent(student)).thenReturn(student);
+
+        assertThat(facade.updateStudent(student)).isEqualTo(student);
+    }
+
+    @Test
+    void deleteStudent_delegatesToService() {
+        StudentService service = mock(StudentService.class);
+        StudentFacade facade = new StudentFacadeImpl(service);
+
+        facade.deleteStudent(9);
+
+        verify(service).deleteStudent(9);
+    }
+
+    @Test
+    void deleteStudentWithVersion_delegatesToService() {
+        StudentService service = mock(StudentService.class);
+        StudentFacade facade = new StudentFacadeImpl(service);
+
+        facade.deleteStudent(9, 4L);
+
+        verify(service).deleteStudent(9, 4L);
     }
 }

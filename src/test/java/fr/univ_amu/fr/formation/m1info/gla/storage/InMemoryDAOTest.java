@@ -1,6 +1,7 @@
 package fr.univ_amu.fr.formation.m1info.gla.storage;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -56,8 +57,9 @@ class InMemoryDAOTest {
         StudentDTO newDto = new StudentDTO(newId, "A", sdto.surname(), sdto.courses(), sdto.marks());
         dao.update(newDto);
         assertTrue(dao.get(newId).isPresent());
-        assertEquals("A", newDto.surname());
-        assertEquals(dao.get(newId).get().surname(), sdto.surname());
+        assertEquals("A", newDto.name());
+        assertEquals("A", dao.get(newId).get().name());
+        assertEquals(newDto.surname(), dao.get(newId).get().surname());
     }
 
     @Test
@@ -69,5 +71,45 @@ class InMemoryDAOTest {
         StudentDTO newDto = new StudentDTO(newId, sdto.name(), sdto.surname(), sdto.courses(), sdto.marks());
         dao.delete(newDto);
         assertFalse(dao.get(newId).isPresent());
+    }
+
+    @Test
+    @DisplayName("update increments version when optimistic lock matches")
+    void update_shouldIncrementVersion() {
+        InMemoryDAO<Integer, IntegerFactory, StudentDTO> dao = new InMemoryDAO<>(new IntegerFactory());
+        int id = dao.create(createStudentDTO());
+        StudentDTO current = dao.get(id).orElseThrow();
+        StudentDTO updated = new StudentDTO(id, "Updated", current.surname(), current.courses(), current.marks(), current.version());
+
+        dao.update(updated);
+
+        StudentDTO afterUpdate = dao.get(id).orElseThrow();
+        assertEquals(current.version() + 1, afterUpdate.version());
+    }
+
+    @Test
+    @DisplayName("update throws conflict when version is stale")
+    void update_shouldThrowConflictWhenVersionIsStale() {
+        InMemoryDAO<Integer, IntegerFactory, StudentDTO> dao = new InMemoryDAO<>(new IntegerFactory());
+        int id = dao.create(createStudentDTO());
+        StudentDTO current = dao.get(id).orElseThrow();
+
+        dao.update(new StudentDTO(id, "First", current.surname(), current.courses(), current.marks(), current.version()));
+        StudentDTO stalePayload = new StudentDTO(id, "Second", current.surname(), current.courses(), current.marks(), current.version());
+
+        assertThrows(OptimisticLockConflictException.class, () -> dao.update(stalePayload));
+    }
+
+    @Test
+    @DisplayName("delete throws conflict when version is stale")
+    void delete_shouldThrowConflictWhenVersionIsStale() {
+        InMemoryDAO<Integer, IntegerFactory, StudentDTO> dao = new InMemoryDAO<>(new IntegerFactory());
+        int id = dao.create(createStudentDTO());
+        StudentDTO current = dao.get(id).orElseThrow();
+
+        dao.update(new StudentDTO(id, "First", current.surname(), current.courses(), current.marks(), current.version()));
+        StudentDTO stalePayload = new StudentDTO(id, current.name(), current.surname(), current.courses(), current.marks(), current.version());
+
+        assertThrows(OptimisticLockConflictException.class, () -> dao.delete(stalePayload));
     }
 }

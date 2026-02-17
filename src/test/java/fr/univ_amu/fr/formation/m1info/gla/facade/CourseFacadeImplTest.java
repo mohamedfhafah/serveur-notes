@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -84,5 +85,49 @@ class CourseFacadeImplTest {
         when(courseService.addCourse(course)).thenReturn(course);
 
         assertThat(facade.addCourse(course)).isEqualTo(course);
+    }
+
+    @Test
+    void getCourseById_delegatesToService() {
+        CourseService courseService = mock(CourseService.class);
+        StudentService studentService = mock(StudentService.class);
+        CourseFacade facade = new CourseFacadeImpl(courseService, studentService);
+        CourseDTO course = new CourseDTO(4, "IA", "Intro IA", 6, "ET", 1);
+        when(courseService.getCourseById(4)).thenReturn(Optional.of(course));
+
+        assertThat(facade.getCourseById(4)).contains(course);
+    }
+
+    @Test
+    void updateCourse_delegatesToService() {
+        CourseService courseService = mock(CourseService.class);
+        StudentService studentService = mock(StudentService.class);
+        CourseFacade facade = new CourseFacadeImpl(courseService, studentService);
+        CourseDTO course = new CourseDTO(4, "IA", "Intro IA", 6, "ET", 1);
+        when(courseService.updateCourse(course)).thenReturn(course);
+
+        assertThat(facade.updateCourse(course)).isEqualTo(course);
+    }
+
+    @Test
+    void deleteCourse_delegatesToService() {
+        CourseService courseService = mock(CourseService.class);
+        StudentService studentService = mock(StudentService.class);
+        CourseFacade facade = new CourseFacadeImpl(courseService, studentService);
+
+        facade.deleteCourse(8);
+
+        verify(courseService).deleteCourse(8);
+    }
+
+    @Test
+    void deleteCourseWithVersion_delegatesToService() {
+        CourseService courseService = mock(CourseService.class);
+        StudentService studentService = mock(StudentService.class);
+        CourseFacade facade = new CourseFacadeImpl(courseService, studentService);
+
+        facade.deleteCourse(8, 3L);
+
+        verify(courseService).deleteCourse(8, 3L);
     }
 }

@@ -20,9 +20,10 @@ class IntegrationTest {
         webView.registerRouteHandler(new HomeRouteHandler());
 
         JavalinTest.test(webView.getJavalinApp(), (server, client) -> {
-            var response = client.get("/");
-            assertThat(response.code()).isEqualTo(200);
-            assertThat(response.body().string()).contains("AMU Notes");
+            try (var response = client.get("/")) {
+                assertThat(response.code()).isEqualTo(200);
+                assertThat(response.body().string()).contains("AMU Notes");
+            }
         });
     }
 }

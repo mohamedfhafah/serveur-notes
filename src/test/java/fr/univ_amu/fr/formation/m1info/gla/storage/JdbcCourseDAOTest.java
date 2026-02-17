@@ -15,7 +15,7 @@ class JdbcCourseDAOTest {
     private static DataSourceProvider dataSourceProvider;
     private JdbcCourseDAO courseDAO;
     private JdbcTeacherDAO teacherDAO;
-    private static final String DB_URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
+    private static final String DB_URL = "jdbc:h2:mem:testdb_course;DB_CLOSE_DELAY=-1";
     private static Flyway flyway;
 
     @BeforeAll
@@ -75,6 +75,7 @@ class JdbcCourseDAOTest {
         assertEquals(8, result.get().credits());
         assertEquals("Projet+TP+Examen", result.get().formula());
         assertEquals(teacherId, result.get().supervisorId());
+        assertEquals(0L, result.get().version());
     }
 
     @Test
@@ -170,6 +171,37 @@ class JdbcCourseDAOTest {
         assertThrows(SQLException.class, () -> {
             courseDAO.create(course);
         });
+    }
+
+    @Test
+    void testUpdate_ShouldIncrementVersion() throws SQLException {
+        Integer courseId = courseDAO.create(new CourseDTO(null, "GLA", "Desc", 6, "ET", null));
+        CourseDTO current = courseDAO.get(courseId).orElseThrow();
+
+        courseDAO.update(new CourseDTO(courseId, "GLA2", "Desc2", 7, "CC", null, current.version()));
+
+        CourseDTO updated = courseDAO.get(courseId).orElseThrow();
+        assertEquals(current.version() + 1, updated.version());
+    }
+
+    @Test
+    void testUpdate_ShouldThrowOptimisticConflictWhenVersionIsStale() throws SQLException {
+        Integer courseId = courseDAO.create(new CourseDTO(null, "GLA", "Desc", 6, "ET", null));
+        CourseDTO current = courseDAO.get(courseId).orElseThrow();
+        courseDAO.update(new CourseDTO(courseId, "GLA2", "Desc2", 7, "CC", null, current.version()));
+        CourseDTO stalePayload = new CourseDTO(courseId, "Again", "Again", 8, "TP", null, current.version());
+
+        assertThrows(OptimisticLockConflictException.class, () -> courseDAO.update(stalePayload));
+    }
+
+    @Test
+    void testDelete_ShouldThrowOptimisticConflictWhenVersionIsStale() throws SQLException {
+        Integer courseId = courseDAO.create(new CourseDTO(null, "GLA", "Desc", 6, "ET", null));
+        CourseDTO current = courseDAO.get(courseId).orElseThrow();
+        courseDAO.update(new CourseDTO(courseId, "GLA2", "Desc2", 7, "CC", null, current.version()));
+        CourseDTO stalePayload = new CourseDTO(courseId, "GLA2", "Desc2", 7, "CC", null, current.version());
+
+        assertThrows(OptimisticLockConflictException.class, () -> courseDAO.delete(stalePayload));
     }
 
 

@@ -21,7 +21,7 @@ class JdbcStudentDAOTest {
 
     private JdbcStudentDAO studentDAO;
     private DataSourceProvider dataSourceProvider;
-    private static final String DB_URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
+    private static final String DB_URL = "jdbc:h2:mem:testdb_student;DB_CLOSE_DELAY=-1";
 
 
     @BeforeEach
@@ -32,7 +32,7 @@ class JdbcStudentDAOTest {
             throw new RuntimeException("Driver H2 non trouvé dans le classpath", e);
         }
 
-        String url = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1";
+        String url = DB_URL;
         Flyway flyway = Flyway.configure()
                 .dataSource(url, "sa", "")
                 .cleanDisabled(false)
@@ -89,6 +89,7 @@ class JdbcStudentDAOTest {
         assertEquals("Alice", retrieved.get().name());
         assertEquals(15.5, retrieved.get().marks().get(courseId).get("Partiel"));
         assertEquals(List.of(courseId), retrieved.get().courses());
+        assertEquals(0L, retrieved.get().version());
     }
 
     @Test
@@ -149,5 +150,36 @@ class JdbcStudentDAOTest {
         StudentDTO wrongDto = new StudentDTO(id, "WrongName", "Brown", List.of(), new HashMap<>());
         assertDoesNotThrow(() -> studentDAO.delete(wrongDto));
         assertFalse(studentDAO.get(id).isPresent());
+    }
+
+    @Test
+    void shouldIncrementVersionOnUpdate() throws SQLException {
+        Integer id = studentDAO.create(new StudentDTO(-1, "Bob", "Marley", List.of(), new HashMap<>()));
+        StudentDTO current = studentDAO.get(id).orElseThrow();
+
+        studentDAO.update(new StudentDTO(id, "Robert", "Marley", List.of(), new HashMap<>(), current.version()));
+
+        StudentDTO updated = studentDAO.get(id).orElseThrow();
+        assertEquals(current.version() + 1, updated.version());
+    }
+
+    @Test
+    void shouldThrowConflictOnUpdateWhenVersionIsStale() throws SQLException {
+        Integer id = studentDAO.create(new StudentDTO(-1, "Bob", "Marley", List.of(), new HashMap<>()));
+        StudentDTO current = studentDAO.get(id).orElseThrow();
+        studentDAO.update(new StudentDTO(id, "Robert", "Marley", List.of(), new HashMap<>(), current.version()));
+        StudentDTO stalePayload = new StudentDTO(id, "Again", "Again", List.of(), new HashMap<>(), current.version());
+
+        assertThrows(OptimisticLockConflictException.class, () -> studentDAO.update(stalePayload));
+    }
+
+    @Test
+    void shouldThrowConflictOnDeleteWhenVersionIsStale() throws SQLException {
+        Integer id = studentDAO.create(new StudentDTO(-1, "Bob", "Marley", List.of(), new HashMap<>()));
+        StudentDTO current = studentDAO.get(id).orElseThrow();
+        studentDAO.update(new StudentDTO(id, "Robert", "Marley", List.of(), new HashMap<>(), current.version()));
+        StudentDTO stalePayload = new StudentDTO(id, "Robert", "Marley", List.of(), new HashMap<>(), current.version());
+
+        assertThrows(OptimisticLockConflictException.class, () -> studentDAO.delete(stalePayload));
     }
 }
