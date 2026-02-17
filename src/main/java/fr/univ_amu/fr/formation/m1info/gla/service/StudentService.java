@@ -133,7 +133,8 @@ public class StudentService {
         StudentConvertor studentConvertor = new StudentConvertor(courses);
         Student student = studentConvertor.fromDTO(studentDto);
         student.addMark(course, examName, mark);
-        studentDAO.update(studentConvertor.toDTO(student));
+        StudentDTO updatedDto = studentConvertor.toDTO(student).withVersion(studentDto.version());
+        studentDAO.update(updatedDto);
     }
 
     /**
