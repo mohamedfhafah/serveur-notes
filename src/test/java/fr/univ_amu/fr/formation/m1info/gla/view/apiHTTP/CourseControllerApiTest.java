@@ -3,10 +3,10 @@ package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.CourseController;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
 import okhttp3.Response;
@@ -21,18 +21,22 @@ class CourseControllerApiTest {
 
     private InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
     private InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO;
+    private InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO;
+    private InMemoryAppControllerForApiTests appController;
     private Javalin app;
 
     @BeforeEach
     void setUp() {
         courseDAO = new InMemoryDAO<>(new IntegerFactory(-1));
         teacherDAO = new InMemoryDAO<>(new IntegerFactory(-1));
+        studentDAO = new InMemoryDAO<>(new IntegerFactory(-1));
 
         int teacherId = teacherDAO.create(new TeacherDTO(null, "Lacroix", "Albert"));
         courseDAO.create(new CourseDTO(null, "GLA", "Genie logiciel", 6, "ET", teacherId));
 
+        appController = new InMemoryAppControllerForApiTests(teacherDAO, courseDAO, studentDAO);
         app = Javalin.create();
-        new CourseController(courseDAO, teacherDAO).registerRoutes(app);
+        new CourseController(appController).registerRoutes(app, appController);
     }
 
     @Test

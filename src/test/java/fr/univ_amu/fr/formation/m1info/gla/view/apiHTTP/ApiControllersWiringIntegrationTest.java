@@ -2,7 +2,6 @@ package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.DataPopulator;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
@@ -19,7 +18,6 @@ import okhttp3.Response;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
 class ApiControllersWiringIntegrationTest {
 
@@ -34,17 +32,17 @@ class ApiControllersWiringIntegrationTest {
         new DataPopulator(teacherDAO, courseDAO, studentDAO).populate();
 
         ConcreteWebView webView = new ConcreteWebView();
-        AppController mockController = mock(AppController.class);
-        webView.setController(mockController);
+        var appController = new InMemoryAppControllerForApiTests(teacherDAO, courseDAO, studentDAO);
+        webView.setController(appController);
 
-        var teacherApiController = new TeacherController(teacherDAO);
-        var studentApiController = new StudentController(studentDAO, courseDAO);
-        var courseApiController = new CourseController(courseDAO, teacherDAO);
+        var teacherApiController = new TeacherController(appController);
+        var studentApiController = new StudentController(appController);
+        var courseApiController = new CourseController(appController);
 
         var app = webView.getJavalinApp();
-        teacherApiController.registerRoutes(app);
-        studentApiController.registerRoutes(app);
-        courseApiController.registerRoutes(app);
+        teacherApiController.registerRoutes(app, appController);
+        studentApiController.registerRoutes(app, appController);
+        courseApiController.registerRoutes(app, appController);
 
         webView.registerRouteHandler(new HomeRouteHandler());
 
