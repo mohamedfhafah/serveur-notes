@@ -1,14 +1,14 @@
 package fr.univ_amu.fr.formation.m1info.gla.service;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
-import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -16,13 +16,11 @@ class CourseServiceTest {
 
     private CourseService service;
     private InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
-    private List<Teacher> teachers;
 
     @BeforeEach
     void setUp() {
         courseDAO = new InMemoryDAO<>(new IntegerFactory(-1));
-        teachers = new ArrayList<>();
-        service = new CourseService(courseDAO, teachers);
+        service = new CourseService(courseDAO);
     }
 
     @Test

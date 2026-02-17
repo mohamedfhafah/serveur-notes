@@ -71,6 +71,8 @@ dependencies {
     implementation("com.google.inject:guice:7.0.0")
     implementation("com.google.guava:guava:33.5.0-jre")
     implementation("org.hsqldb:hsqldb:2.7.4")
+    implementation("org.flywaydb:flyway-core:10.20.1")
+    implementation("org.flywaydb:flyway-database-hsqldb:10.20.1")
 
     antlr("org.antlr:antlr4:4.13.2")
 

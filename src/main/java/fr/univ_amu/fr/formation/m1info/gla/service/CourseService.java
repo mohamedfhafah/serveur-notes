@@ -1,8 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla.service;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.*;
-import fr.univ_amu.fr.formation.m1info.gla.data.CourseConvertor;
-import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 import fr.univ_amu.fr.formation.m1info.gla.storage.DAO;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.CourseFormula;
 import fr.univ_amu.fr.formation.m1info.gla.model.formulas.SimpleFormulaFactory;
@@ -15,15 +13,10 @@ import java.util.Set;
 
 public class CourseService {
     private final DAO<Integer, CourseDTO> courseDAO;
-    private final List<Teacher> teachers;
-    private final CourseConvertor convertor;
     private final AntlrFormulaParser formulaParser;
 
-    public CourseService(DAO<Integer, CourseDTO> courseDAO,
-            List<Teacher> teachers) {
+    public CourseService(DAO<Integer, CourseDTO> courseDAO) {
         this.courseDAO = courseDAO;
-        this.teachers = teachers;
-        this.convertor = new CourseConvertor(teachers);
         this.formulaParser = new AntlrFormulaParser(new SimpleFormulaFactory());
     }
 
