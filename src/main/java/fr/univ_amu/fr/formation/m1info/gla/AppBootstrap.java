@@ -109,19 +109,19 @@ public class AppBootstrap {
 
     private DAO<Integer, TeacherDTO> getTeacherDAO() {
         return injector.getInstance(
-                Key.get(new TypeLiteral<DAO<Integer, TeacherDTO>>() {
+                Key.get(new TypeLiteral<>() {
                 }, Names.named("teacherDAO")));
     }
 
     private DAO<Integer, CourseDTO> getCourseDAO() {
         return injector.getInstance(
-                Key.get(new TypeLiteral<DAO<Integer, CourseDTO>>() {
+                Key.get(new TypeLiteral<>() {
                 }, Names.named("courseDAO")));
     }
 
     private DAO<Integer, StudentDTO> getStudentDAO() {
         return injector.getInstance(
-                Key.get(new TypeLiteral<DAO<Integer, StudentDTO>>() {
+                Key.get(new TypeLiteral<>() {
                 }, Names.named("studentDAO")));
     }
 }
