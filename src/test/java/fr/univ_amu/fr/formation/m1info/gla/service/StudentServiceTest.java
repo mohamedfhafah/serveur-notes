@@ -16,9 +16,6 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class StudentServiceTest {
 
@@ -90,16 +87,11 @@ class StudentServiceTest {
     }
 
     @Test
-    void addStudent_shouldWrapSqlException() throws SQLException {
-        @SuppressWarnings("unchecked")
-        DAO<Integer, StudentDTO> studentDaoMock = mock(DAO.class);
-        @SuppressWarnings("unchecked")
-        DAO<Integer, CourseDTO> courseDaoMock = mock(DAO.class);
-        @SuppressWarnings("unchecked")
-        DAO<Integer, TeacherDTO> teacherDaoMock = mock(DAO.class);
-        when(studentDaoMock.create(any())).thenThrow(new SQLException("boom"));
-
-        StudentService errorService = new StudentService(studentDaoMock, courseDaoMock, teacherDaoMock);
+    void addStudent_shouldWrapSqlException() {
+        StudentService errorService = new StudentService(
+                new CreateFailingStudentDao(),
+                new InMemoryDAO<>(new IntegerFactory(-1)),
+                new InMemoryDAO<>(new IntegerFactory(-1)));
         StudentDTO input = new StudentDTO(null, "A", "B", List.of(), Map.of());
         assertThatThrownBy(() -> errorService.addStudent(input))
                 .isInstanceOf(IllegalStateException.class)
@@ -193,5 +185,32 @@ class StudentServiceTest {
         var grade = service.getStudentGradeDTO(studentDAO.get(studentId).orElseThrow());
 
         assertThat(grade.grades()).isNotEmpty();
+    }
+
+    private static final class CreateFailingStudentDao implements DAO<Integer, StudentDTO> {
+        @Override
+        public Optional<StudentDTO> get(Integer id) {
+            return Optional.empty();
+        }
+
+        @Override
+        public List<StudentDTO> getAll() {
+            return List.of();
+        }
+
+        @Override
+        public Integer create(StudentDTO object) throws SQLException {
+            throw new SQLException("boom");
+        }
+
+        @Override
+        public void update(StudentDTO object) {
+            // no-op
+        }
+
+        @Override
+        public void delete(StudentDTO object) {
+            // no-op
+        }
     }
 }

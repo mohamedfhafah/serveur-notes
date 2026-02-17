@@ -25,6 +25,10 @@ public class ConfigurationManager {
     }
 
     public static String getProperty(String key) {
+        String systemValue = System.getProperty(key);
+        if (systemValue != null) {
+            return systemValue;
+        }
         return properties.getProperty(key);
     }
 }

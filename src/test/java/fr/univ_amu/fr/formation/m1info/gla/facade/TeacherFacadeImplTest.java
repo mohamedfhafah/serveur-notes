@@ -14,7 +14,6 @@ import static org.mockito.Mockito.*;
 /**
  * Unit tests for {@link TeacherFacadeImpl}.
  */
-@SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
 class TeacherFacadeImplTest {
 
     /**
@@ -64,6 +63,16 @@ class TeacherFacadeImplTest {
         when(service.findTeachers("", "")).thenReturn(List.of(new TeacherDTO(1, "N", "S")));
 
         assertThat(facade.findTeachers(null, null)).hasSize(1);
+    }
+
+    @Test
+    void findTeachers_delegatesToServiceWithNormalizedValues() {
+        TeacherService service = mock(TeacherService.class);
+        TeacherFacade facade = new TeacherFacadeImpl(service);
+        when(service.findTeachers("", "")).thenReturn(List.of());
+
+        facade.findTeachers(null, null);
+
         verify(service).findTeachers("", "");
     }
 

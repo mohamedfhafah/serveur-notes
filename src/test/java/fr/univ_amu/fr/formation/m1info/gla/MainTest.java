@@ -1,24 +1,23 @@
 package fr.univ_amu.fr.formation.m1info.gla;
 
-import fr.univ_amu.fr.formation.m1info.gla.config.ConfigurationManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-
-import java.lang.reflect.Field;
-import java.util.Properties;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@SuppressWarnings("PMD.AvoidAccessibilityAlteration")
 class MainTest {
 
     private static final String SERVER_PORT_KEY = "server_port";
-    private final String originalServerPort = ConfigurationManager.getProperty(SERVER_PORT_KEY);
+    private final String originalServerPortOverride = System.getProperty(SERVER_PORT_KEY);
 
     @AfterEach
-    void restoreProperties() throws Exception {
-        setProperty(SERVER_PORT_KEY, originalServerPort);
+    void restoreProperties() {
+        if (originalServerPortOverride == null) {
+            System.clearProperty(SERVER_PORT_KEY);
+        } else {
+            System.setProperty(SERVER_PORT_KEY, originalServerPortOverride);
+        }
     }
 
     @Test
@@ -46,31 +45,20 @@ class MainTest {
     }
 
     @Test
-    void resolvePort_shouldUseConfigurationWhenArgsDoNotContainPort() throws Exception {
-        setProperty(SERVER_PORT_KEY, "9191");
+    void resolvePort_shouldUseConfigurationWhenArgsDoNotContainPort() {
+        System.setProperty(SERVER_PORT_KEY, "9191");
         assertThat(Main.resolvePort("--name", "demo")).isEqualTo(9191);
     }
 
     @Test
-    void resolvePort_shouldFallbackToDefaultWhenConfigurationIsBlank() throws Exception {
-        setProperty(SERVER_PORT_KEY, "   ");
+    void resolvePort_shouldFallbackToDefaultWhenConfigurationIsBlank() {
+        System.setProperty(SERVER_PORT_KEY, "   ");
         assertThat(Main.resolvePort((String[]) null)).isEqualTo(8080);
     }
 
     @Test
-    void resolvePort_shouldIgnoreInvalidPortFlagWithoutValue() throws Exception {
-        setProperty(SERVER_PORT_KEY, "8282");
+    void resolvePort_shouldIgnoreInvalidPortFlagWithoutValue() {
+        System.setProperty(SERVER_PORT_KEY, "8282");
         assertThat(Main.resolvePort("--port")).isEqualTo(8282);
-    }
-
-    private static void setProperty(String key, String value) throws Exception {
-        Field propertiesField = ConfigurationManager.class.getDeclaredField("properties");
-        propertiesField.setAccessible(true);
-        Properties properties = (Properties) propertiesField.get(null);
-        if (value == null) {
-            properties.remove(key);
-        } else {
-            properties.setProperty(key, value);
-        }
     }
 }

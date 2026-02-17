@@ -21,17 +21,18 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-/**
- * Unit tests for {@link ConcreteAppController} delegation behavior.
- */
 @ExtendWith(MockitoExtension.class)
-@SuppressWarnings({
-        "PMD.UnitTestContainsTooManyAsserts",
-        "PMD.AvoidDuplicateLiterals"
-})
 class ConcreteAppControllerTest {
+
+    private static final String NAME_PROF = "Prof";
+    private static final String SURNAME_X = "X";
+    private static final String COURSE_NAME_GLA = "GLA";
+    private static final String COURSE_DESC = "Desc";
 
     @Mock
     private StudentFacade studentFacade;
@@ -45,128 +46,217 @@ class ConcreteAppControllerTest {
     @InjectMocks
     private ConcreteAppController appController;
 
-    /**
-     * Ensures student listing is delegated to the student facade.
-     */
     @Test
-    @DisplayName("getAllStudents calls findStudent with empty strings")
-    void getAllStudents() {
+    @DisplayName("getAllStudents delegates to facade")
+    void getAllStudents_shouldDelegate() {
         when(studentFacade.getAllStudents()).thenReturn(Collections.emptyList());
+
         appController.getAllStudents();
+
         verify(studentFacade).getAllStudents();
     }
 
-    /**
-     * Ensures student search parameters are forwarded to the student facade.
-     */
     @Test
-    @DisplayName("findStudents delegates to service")
-    void findStudents() {
+    void findStudents_shouldDelegate() {
         appController.findStudents("Doe", "John");
+
         verify(studentFacade).findStudents("Doe", "John");
     }
 
-    /**
-     * Ensures course listing is delegated to the course facade.
-     */
     @Test
-    @DisplayName("getAllCourses delegates to findAllCourses")
-    void getAllCourses() {
+    void getStudentById_shouldReturnFacadeValue() {
+        StudentDTO student = new StudentDTO(1, "A", "B", List.of(), Map.of());
+        when(studentFacade.getStudentById(1)).thenReturn(Optional.of(student));
+
+        assertThat(appController.getStudentById(1)).contains(student);
+    }
+
+    @Test
+    void addStudent_shouldReturnFacadeValue() {
+        StudentDTO student = new StudentDTO(1, "A", "B", List.of(), Map.of());
+        when(studentFacade.addStudent(student)).thenReturn(student);
+
+        assertThat(appController.addStudent(student)).isEqualTo(student);
+    }
+
+    @Test
+    void updateStudent_shouldReturnFacadeValue() {
+        StudentDTO student = new StudentDTO(1, "A", "B", List.of(), Map.of());
+        when(studentFacade.updateStudent(student)).thenReturn(student);
+
+        assertThat(appController.updateStudent(student)).isEqualTo(student);
+    }
+
+    @Test
+    void deleteStudent_shouldDelegate() {
+        appController.deleteStudent(5);
+
+        verify(studentFacade).deleteStudent(5);
+    }
+
+    @Test
+    void deleteStudentWithVersion_shouldDelegate() {
+        appController.deleteStudent(5, 3L);
+
+        verify(studentFacade).deleteStudent(5, 3L);
+    }
+
+    @Test
+    void createStudent_shouldBuildStudentAndDelegate() {
+        appController.createStudent("Name", "Surname");
+
+        verify(studentFacade).addStudent(argThat(student ->
+                "Name".equals(student.name()) && "Surname".equals(student.surname())));
+    }
+
+    @Test
+    void getStudentGrades_shouldReturnFacadeValue() {
+        StudentDTO student = new StudentDTO(1, "A", "B", List.of(), Map.of());
+        GradeDTO grades = new GradeDTO(Map.of());
+        when(studentFacade.getStudentGrades(student)).thenReturn(grades);
+
+        assertThat(appController.getStudentGrades(student)).isEqualTo(grades);
+    }
+
+    @Test
+    @DisplayName("getAllCourses delegates to facade")
+    void getAllCourses_shouldDelegate() {
         when(courseFacade.getAllCourses()).thenReturn(Collections.emptyList());
+
         appController.getAllCourses();
+
         verify(courseFacade).getAllCourses();
     }
 
-    /**
-     * Ensures mark submission is delegated to the course facade.
-     */
     @Test
-    @DisplayName("addMarkToStudent delegates to StudentService")
-    void addMarkToStudent() {
+    void findCoursesByName_shouldReturnFacadeValue() {
+        CourseDTO course = new CourseDTO(1, COURSE_NAME_GLA, COURSE_DESC, 6, "ET", 1);
+        when(courseFacade.findCoursesByName(COURSE_NAME_GLA)).thenReturn(List.of(course));
+
+        assertThat(appController.findCoursesByName(COURSE_NAME_GLA)).containsExactly(course);
+    }
+
+    @Test
+    void getCourseById_shouldReturnFacadeValue() {
+        CourseDTO course = new CourseDTO(1, COURSE_NAME_GLA, COURSE_DESC, 6, "ET", 1);
+        when(courseFacade.getCourseById(1)).thenReturn(Optional.of(course));
+
+        assertThat(appController.getCourseById(1)).contains(course);
+    }
+
+    @Test
+    void addCourse_shouldReturnFacadeValue() {
+        CourseDTO course = new CourseDTO(1, COURSE_NAME_GLA, COURSE_DESC, 6, "ET", 1);
+        when(courseFacade.addCourse(course)).thenReturn(course);
+
+        assertThat(appController.addCourse(course)).isEqualTo(course);
+    }
+
+    @Test
+    void updateCourse_shouldReturnFacadeValue() {
+        CourseDTO course = new CourseDTO(1, COURSE_NAME_GLA, COURSE_DESC, 6, "ET", 1);
+        when(courseFacade.updateCourse(course)).thenReturn(course);
+
+        assertThat(appController.updateCourse(course)).isEqualTo(course);
+    }
+
+    @Test
+    void deleteCourse_shouldDelegate() {
+        appController.deleteCourse(1);
+
+        verify(courseFacade).deleteCourse(1);
+    }
+
+    @Test
+    void deleteCourseWithVersion_shouldDelegate() {
+        appController.deleteCourse(1, 3L);
+
+        verify(courseFacade).deleteCourse(1, 3L);
+    }
+
+    @Test
+    void createCourse_shouldBuildCourseAndDelegate() {
+        appController.createCourse("X", null, null);
+
+        verify(courseFacade).addCourse(argThat(course ->
+                "X".equals(course.name()) && "".equals(course.formula())));
+    }
+
+    @Test
+    void getGradeNamesFromFormula_shouldReturnFacadeValue() {
+        CourseDTO course = new CourseDTO(1, COURSE_NAME_GLA, COURSE_DESC, 6, "ET", 1);
+        when(courseFacade.getGradeNamesFromFormula(course)).thenReturn(Set.of("ET"));
+
+        assertThat(appController.getGradeNamesFromFormula(course)).contains("ET");
+    }
+
+    @Test
+    void getStudentsByCourse_shouldReturnFacadeValue() {
+        when(courseFacade.getStudentsByCourse(1)).thenReturn(List.of());
+
+        assertThat(appController.getStudentsByCourse(1)).isEmpty();
+    }
+
+    @Test
+    void addMarkToStudent_shouldDelegate() {
         appController.addMarkToStudent(1, 2, "Exam", 15.0);
+
         verify(courseFacade).addMarkToStudent(1, 2, "Exam", 15.0);
     }
 
     @Test
-    void studentOperations_shouldDelegate() {
-        StudentDTO student = new StudentDTO(1, "A", "B", List.of(), Map.of());
-        GradeDTO grades = new GradeDTO(Map.of());
-        when(studentFacade.getStudentById(1)).thenReturn(Optional.of(student));
-        when(studentFacade.addStudent(student)).thenReturn(student);
-        when(studentFacade.updateStudent(student)).thenReturn(student);
-        when(studentFacade.getStudentGrades(student)).thenReturn(grades);
-
-        assertThat(appController.getStudentById(1)).contains(student);
-        assertThat(appController.addStudent(student)).isEqualTo(student);
-        assertThat(appController.updateStudent(student)).isEqualTo(student);
-        assertThat(appController.getStudentGrades(student)).isEqualTo(grades);
-
-        appController.deleteStudent(1);
-        appController.deleteStudent(1, 2L);
-        appController.createStudent("Name", "Surname");
-
-        verify(studentFacade).deleteStudent(1);
-        verify(studentFacade).deleteStudent(1, 2L);
-        verify(studentFacade, times(2)).addStudent(any(StudentDTO.class));
-    }
-
-    @Test
-    void courseOperations_shouldDelegate() {
-        CourseDTO course = new CourseDTO(1, "GLA", "Desc", 6, "ET", 1);
-        when(courseFacade.findCoursesByName("GLA")).thenReturn(List.of(course));
-        when(courseFacade.getCourseById(1)).thenReturn(Optional.of(course));
-        when(courseFacade.addCourse(course)).thenReturn(course);
-        when(courseFacade.updateCourse(course)).thenReturn(course);
-        when(courseFacade.getGradeNamesFromFormula(course)).thenReturn(Set.of("ET"));
-        when(courseFacade.getStudentsByCourse(1)).thenReturn(List.of());
-
-        assertThat(appController.findCoursesByName("GLA")).containsExactly(course);
-        assertThat(appController.getCourseById(1)).contains(course);
-        assertThat(appController.addCourse(course)).isEqualTo(course);
-        assertThat(appController.updateCourse(course)).isEqualTo(course);
-        assertThat(appController.getGradeNamesFromFormula(course)).contains("ET");
-        assertThat(appController.getStudentsByCourse(1)).isEmpty();
-
-        appController.deleteCourse(1);
-        appController.deleteCourse(1, 3L);
-        appController.createCourse("X", null, null);
-
-        verify(courseFacade).deleteCourse(1);
-        verify(courseFacade).deleteCourse(1, 3L);
-        verify(courseFacade, atLeastOnce()).addCourse(any(CourseDTO.class));
-    }
-
-    @Test
-    void teacherOperations_shouldDelegate() {
-        TeacherDTO teacher = new TeacherDTO(1, "Prof", "X");
+    void getAllTeachers_shouldReturnFacadeValue() {
+        TeacherDTO teacher = new TeacherDTO(1, NAME_PROF, SURNAME_X);
         when(teacherFacade.getAllTeachers()).thenReturn(List.of(teacher));
-        when(teacherFacade.findTeachers("Prof", "X")).thenReturn(List.of(teacher));
-        when(teacherFacade.getTeacherById(1)).thenReturn(Optional.of(teacher));
-        when(teacherFacade.addTeacher(teacher)).thenReturn(teacher);
-        when(teacherFacade.updateTeacher(teacher)).thenReturn(teacher);
 
         assertThat(appController.getAllTeachers()).containsExactly(teacher);
-        assertThat(appController.findTeachers("Prof", "X")).containsExactly(teacher);
+    }
+
+    @Test
+    void findTeachers_shouldReturnFacadeValue() {
+        TeacherDTO teacher = new TeacherDTO(1, NAME_PROF, SURNAME_X);
+        when(teacherFacade.findTeachers(NAME_PROF, SURNAME_X)).thenReturn(List.of(teacher));
+
+        assertThat(appController.findTeachers(NAME_PROF, SURNAME_X)).containsExactly(teacher);
+    }
+
+    @Test
+    void getTeacherById_shouldReturnFacadeValue() {
+        TeacherDTO teacher = new TeacherDTO(1, NAME_PROF, SURNAME_X);
+        when(teacherFacade.getTeacherById(1)).thenReturn(Optional.of(teacher));
+
         assertThat(appController.getTeacherById(1)).contains(teacher);
+    }
+
+    @Test
+    void addTeacher_shouldReturnFacadeValue() {
+        TeacherDTO teacher = new TeacherDTO(1, NAME_PROF, SURNAME_X);
+        when(teacherFacade.addTeacher(teacher)).thenReturn(teacher);
+
         assertThat(appController.addTeacher(teacher)).isEqualTo(teacher);
+    }
+
+    @Test
+    void createTeacher_shouldBuildTeacherAndDelegate() {
+        appController.createTeacher(NAME_PROF, "Y");
+
+        verify(teacherFacade).addTeacher(argThat(teacher ->
+                NAME_PROF.equals(teacher.name()) && "Y".equals(teacher.surname())));
+    }
+
+    @Test
+    void updateTeacherPayload_shouldReturnFacadeValue() {
+        TeacherDTO teacher = new TeacherDTO(1, NAME_PROF, SURNAME_X);
+        when(teacherFacade.updateTeacher(teacher)).thenReturn(teacher);
+
         assertThat(appController.updateTeacher(teacher)).isEqualTo(teacher);
-
-        appController.createTeacher("Prof", "Y");
-        appController.deleteTeacher(1);
-        appController.deleteTeacher(1, 4L);
-
-        verify(teacherFacade, times(2)).addTeacher(any(TeacherDTO.class));
-        verify(teacherFacade).deleteTeacher(1);
-        verify(teacherFacade).deleteTeacher(1, 4L);
     }
 
     @Test
     void updateTeacherByFields_shouldThrowWhenTeacherMissing() {
         when(teacherFacade.getTeacherById(404)).thenReturn(Optional.empty());
 
-        org.junit.jupiter.api.Assertions.assertThrows(
-                IllegalArgumentException.class,
-                () -> appController.updateTeacher(404, "A", "B"));
+        assertThrows(IllegalArgumentException.class, () -> appController.updateTeacher(404, "A", "B"));
     }
 
     @Test
@@ -176,5 +266,19 @@ class ConcreteAppControllerTest {
         appController.updateTeacher(2, "New", "Teacher");
 
         verify(teacherFacade).updateTeacher(new TeacherDTO(2, "New", "Teacher", 7L));
+    }
+
+    @Test
+    void deleteTeacher_shouldDelegate() {
+        appController.deleteTeacher(1);
+
+        verify(teacherFacade).deleteTeacher(1);
+    }
+
+    @Test
+    void deleteTeacherWithVersion_shouldDelegate() {
+        appController.deleteTeacher(1, 4L);
+
+        verify(teacherFacade).deleteTeacher(1, 4L);
     }
 }

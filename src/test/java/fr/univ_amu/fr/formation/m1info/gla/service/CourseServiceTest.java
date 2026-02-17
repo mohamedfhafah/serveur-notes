@@ -14,9 +14,6 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class CourseServiceTest {
 
@@ -96,11 +93,8 @@ class CourseServiceTest {
     }
 
     @Test
-    void addCourse_shouldWrapSqlException() throws SQLException {
-        @SuppressWarnings("unchecked")
-        DAO<Integer, CourseDTO> daoMock = mock(DAO.class);
-        when(daoMock.create(any())).thenThrow(new SQLException("boom"));
-        CourseService errorService = new CourseService(daoMock);
+    void addCourse_shouldWrapSqlException() {
+        CourseService errorService = new CourseService(new CreateFailingCourseDao());
         CourseDTO input = new CourseDTO(null, "GLA", "Desc", 6, "ET", null);
 
         assertThatThrownBy(() -> errorService.addCourse(input))
@@ -141,5 +135,32 @@ class CourseServiceTest {
         assertThatThrownBy(() -> service.deleteCourse(9999))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Course not found");
+    }
+
+    private static final class CreateFailingCourseDao implements DAO<Integer, CourseDTO> {
+        @Override
+        public Optional<CourseDTO> get(Integer id) {
+            return Optional.empty();
+        }
+
+        @Override
+        public List<CourseDTO> getAll() {
+            return List.of();
+        }
+
+        @Override
+        public Integer create(CourseDTO object) throws SQLException {
+            throw new SQLException("boom");
+        }
+
+        @Override
+        public void update(CourseDTO object) {
+            // no-op
+        }
+
+        @Override
+        public void delete(CourseDTO object) {
+            // no-op
+        }
     }
 }
