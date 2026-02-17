@@ -9,6 +9,7 @@ WS: [ \t\r\n]+ -> skip;
 OPEN_PAREN: '(';
 CLOSE_PAREN: ')';
 SEMICOLON: ';';
+COMMA: ',';
 
 MAX: 'max';
 MULTIPLY: '*';

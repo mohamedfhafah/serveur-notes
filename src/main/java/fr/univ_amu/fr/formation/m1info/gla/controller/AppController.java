@@ -115,10 +115,12 @@ public interface AppController {
      * Creates a new course with the provided information.
      *
      * @param name course name
+     * @param description course description
+     * @param credits number of ECTS credits
      * @param formula course formula (optional)
      * @param teacherId teacher id (optional)
      */
-    void createCourse(String name, String formula, Integer teacherId);
+    void createCourse(String name, String description, int credits, String formula, Integer teacherId);
 
     /**
      * Adds a course.

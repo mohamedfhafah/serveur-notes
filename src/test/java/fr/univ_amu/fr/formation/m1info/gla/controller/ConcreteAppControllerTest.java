@@ -176,7 +176,7 @@ class ConcreteAppControllerTest {
 
     @Test
     void createCourse_shouldBuildCourseAndDelegate() {
-        appController.createCourse("X", null, null);
+        appController.createCourse("X", "", 0, null, null);
 
         verify(courseFacade).addCourse(argThat(course ->
                 "X".equals(course.name()) && "".equals(course.formula())));

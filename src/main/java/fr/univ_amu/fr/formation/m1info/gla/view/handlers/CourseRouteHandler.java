@@ -48,10 +48,12 @@ public class CourseRouteHandler implements RouteHandler {
 
     private void handleCreate(Context ctx, AppController controller) {
         String name = getRequiredFormParam(ctx, "name");
+        String description = ctx.formParam("description");
+        int credits = getRequiredIntFormParam(ctx, "credits");
         String formula = ctx.formParam("formula");
         Integer teacherId = getOptionalIntFormParam(ctx, "teacherId");
 
-        controller.createCourse(name, formula, teacherId);
+        controller.createCourse(name, description, credits, formula, teacherId);
         ctx.redirect(COURSE_FIND_PATH);
     }
 
@@ -70,6 +72,8 @@ public class CourseRouteHandler implements RouteHandler {
     private void handleUpdate(Context ctx, AppController controller) {
         int id = getRequiredIntFormParam(ctx, "id");
         String name = getRequiredFormParam(ctx, "name");
+        String description = ctx.formParam("description");
+        int credits = getRequiredIntFormParam(ctx, "credits");
         String formula = ctx.formParam("formula");
         Integer teacherId = getOptionalIntFormParam(ctx, "teacherId");
 
@@ -78,10 +82,11 @@ public class CourseRouteHandler implements RouteHandler {
         CourseDTO updated = new CourseDTO(
             id,
             name,
-            existing.description(),
-            existing.credits(),
+            description != null ? description : existing.description(),
+            credits,
             formula != null ? formula : existing.formula(),
-            teacherId);
+            teacherId,
+            existing.version());
         controller.updateCourse(updated);
         ctx.redirect(COURSE_FIND_PATH);
     }

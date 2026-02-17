@@ -17,6 +17,9 @@ public class CourseConvertor implements Convertor<Course, CourseDTO> {
 
     @Override
     public Course fromDTO(CourseDTO dto) {
+        if (dto.supervisorId() == null) {
+            return new Course(dto.id(), dto.name(), dto.description(), dto.credits(), dto.formula());
+        }
         Optional<Teacher> teacherOptional = teachers.stream().filter(e -> e.getId() == dto.supervisorId()).findFirst();
         if (teacherOptional.isEmpty()) {
             throw new UnknownTeacherException("No teacher with id " + dto.supervisorId() + " found");
@@ -27,7 +30,8 @@ public class CourseConvertor implements Convertor<Course, CourseDTO> {
 
     @Override
     public CourseDTO toDTO(Course course) {
+        Integer supervisorId = course.getSupervisor() != null ? course.getSupervisor().getId() : null;
         return new CourseDTO(course.getId(), course.getName(), course.getDescription(),
-                course.getCredits(), course.getFormula(), course.getSupervisor().getId());
+                course.getCredits(), course.getFormula(), supervisorId);
     }
 }

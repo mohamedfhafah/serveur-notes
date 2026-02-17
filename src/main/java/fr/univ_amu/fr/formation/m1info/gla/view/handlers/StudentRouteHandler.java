@@ -72,9 +72,12 @@ public class StudentRouteHandler implements RouteHandler {
         int id = getRequiredIntFormParam(ctx, "id");
         String name = getRequiredFormParam(ctx, "name");
         String surname = getRequiredFormParam(ctx, SURNAME_PARAM);
+        List<Integer> courseIds = ctx.formParams("courseIds").stream()
+                .map(Integer::parseInt)
+                .toList();
         StudentDTO existing = controller.getStudentById(id)
             .orElseThrow(() -> new NotFoundResponse(STUDENT_NOT_FOUND_PREFIX + id));
-        StudentDTO updated = new StudentDTO(id, name, surname, existing.courses(), existing.marks());
+        StudentDTO updated = new StudentDTO(id, name, surname, courseIds, existing.marks(), existing.version());
         controller.updateStudent(updated);
         ctx.redirect(STUDENT_FIND_PATH);
     }

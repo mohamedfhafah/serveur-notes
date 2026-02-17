@@ -57,6 +57,11 @@ public class AntlrFormulaVisitor extends fr.univ_amu.fr.formation.m1info.gla.tec
 
 
     @Override
+    public Formula visitParenthesized(fr.univ_amu.fr.formation.m1info.gla.technical.FormulaParser.ParenthesizedContext ctx) {
+        return visit(ctx.expression());
+    }
+
+    @Override
     public Formula visitAddition(fr.univ_amu.fr.formation.m1info.gla.technical.FormulaParser.AdditionContext ctx) {
         Formula[] formulas = childrenFormulas(ctx.expression());
         return formulaFactory.createSum(formulas);

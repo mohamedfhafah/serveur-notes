@@ -101,8 +101,8 @@ class InMemoryAppControllerApiSupport implements AppController {
     }
 
     @Override
-    public void createCourse(String name, String formula, Integer teacherId) {
-        addCourse(new CourseDTO(null, name, "", 0, formula, teacherId));
+    public void createCourse(String name, String description, int credits, String formula, Integer teacherId) {
+        addCourse(new CourseDTO(null, name, description != null ? description : "", credits, formula, teacherId));
     }
 
     @Override

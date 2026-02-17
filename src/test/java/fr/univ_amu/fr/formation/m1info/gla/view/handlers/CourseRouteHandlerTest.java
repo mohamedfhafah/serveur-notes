@@ -70,13 +70,13 @@ class CourseRouteHandlerTest {
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.post(
                     "/course/create",
-                    "name=GLA&formula=ET&teacherId=5",
+                    "name=GLA&description=desc&credits=6&formula=ET&teacherId=5",
                     request -> request.addHeader("Content-Type", "application/x-www-form-urlencoded"))) {
                 assertThat(response.code()).isBetween(200, 399);
             }
         });
 
-        verify(controller).createCourse("GLA", "ET", 5);
+        verify(controller).createCourse("GLA", "desc", 6, "ET", 5);
     }
 
     @Test
@@ -86,13 +86,13 @@ class CourseRouteHandlerTest {
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.post(
                     "/course/create",
-                    "name=GLA&formula=ET&teacherId=",
+                    "name=GLA&description=desc&credits=6&formula=ET&teacherId=",
                     request -> request.addHeader("Content-Type", "application/x-www-form-urlencoded"))) {
                 assertThat(response.code()).isBetween(200, 399);
             }
         });
 
-        verify(controller).createCourse("GLA", "ET", null);
+        verify(controller).createCourse("GLA", "desc", 6, "ET", null);
     }
 
     @Test
@@ -150,7 +150,7 @@ class CourseRouteHandlerTest {
     }
 
     @Test
-    void updateRoute_shouldUseExistingDescriptionAndCredits() {
+    void updateRoute_shouldUseFormDescriptionAndCredits() {
         CourseDTO existing = new CourseDTO(1, "Old", "Desc", 6, "ET", null);
         when(controller.getCourseById(1)).thenReturn(Optional.of(existing));
         Javalin app = newApp();
@@ -158,7 +158,7 @@ class CourseRouteHandlerTest {
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.post(
                     "/course/update",
-                    "id=1&name=NewName&formula=CC&teacherId=7",
+                    "id=1&name=NewName&description=NewDesc&credits=8&formula=CC&teacherId=7",
                     request -> request.addHeader("Content-Type", "application/x-www-form-urlencoded"))) {
                 assertThat(response.code()).isBetween(200, 399);
             }
@@ -167,8 +167,8 @@ class CourseRouteHandlerTest {
         verify(controller).updateCourse(argThat(course ->
                 course.id() == 1
                         && "NewName".equals(course.name())
-                        && "Desc".equals(course.description())
-                        && course.credits() == 6
+                        && "NewDesc".equals(course.description())
+                        && course.credits() == 8
                         && "CC".equals(course.formula())
                         && Integer.valueOf(7).equals(course.supervisorId())));
     }

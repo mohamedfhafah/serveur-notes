@@ -113,8 +113,8 @@ public class ConcreteAppController implements AppController {
     }
 
     @Override
-    public void createCourse(String name, String formula, Integer teacherId) {
-        CourseDTO newCourse = new CourseDTO(-1, name, "", 0, formula != null ? formula : "", teacherId);
+    public void createCourse(String name, String description, int credits, String formula, Integer teacherId) {
+        CourseDTO newCourse = new CourseDTO(-1, name, description != null ? description : "", credits, formula != null ? formula : "", teacherId);
         courseFacade.addCourse(newCourse);
     }
 

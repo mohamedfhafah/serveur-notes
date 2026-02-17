@@ -131,7 +131,7 @@ class StudentRouteHandlerTest {
     }
 
     @Test
-    void updateRoute_shouldUseExistingCoursesAndMarks() {
+    void updateRoute_shouldUseFormCoursesAndExistingMarks() {
         StudentDTO existing = new StudentDTO(1, "Old", "Name", List.of(2), Map.of(2, Map.of("ET", 12.0)));
         when(controller.getStudentById(1)).thenReturn(Optional.of(existing));
         Javalin app = newApp();
@@ -139,7 +139,7 @@ class StudentRouteHandlerTest {
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.post(
                     "/student/update",
-                    "id=1&name=New&surname=Name",
+                    "id=1&name=New&surname=Name&courseIds=2&courseIds=3",
                     request -> request.addHeader("Content-Type", "application/x-www-form-urlencoded"))) {
                 assertThat(response.code()).isBetween(200, 399);
             }
@@ -149,7 +149,7 @@ class StudentRouteHandlerTest {
                 student.id() == 1
                         && "New".equals(student.name())
                         && "Name".equals(student.surname())
-                        && student.courses().equals(existing.courses())
+                        && student.courses().equals(List.of(2, 3))
                         && student.marks().equals(existing.marks())));
     }
 
