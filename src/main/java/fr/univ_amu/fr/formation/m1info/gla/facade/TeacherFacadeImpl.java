@@ -44,6 +44,9 @@ public class TeacherFacadeImpl implements TeacherFacade {
 
     @Override
     public TeacherDTO addTeacher(TeacherDTO teacher) {
+        if (teacherService == null) {
+            throw new IllegalStateException("TeacherService is required for addTeacher");
+        }
         return teacherService.addTeacher(teacher);
     }
 

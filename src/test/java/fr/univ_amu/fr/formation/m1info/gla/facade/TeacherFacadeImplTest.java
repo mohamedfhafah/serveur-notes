@@ -5,6 +5,7 @@ import fr.univ_amu.fr.formation.m1info.gla.service.TeacherService;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 /**
@@ -32,5 +33,15 @@ class TeacherFacadeImplTest {
 
         assertThat(facade.addTeacher(teacher)).isEqualTo(teacher);
         verify(service).addTeacher(teacher);
+    }
+
+    @Test
+    void addTeacher_throwsWhenServiceIsNull() {
+        TeacherFacade facade = new TeacherFacadeImpl(null);
+        TeacherDTO teacher = new TeacherDTO(1, "Durand", "Marie");
+
+        assertThatThrownBy(() -> facade.addTeacher(teacher))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("TeacherService is required");
     }
 }
