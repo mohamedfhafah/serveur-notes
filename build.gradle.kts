@@ -50,16 +50,22 @@ pmd {
     toolVersion = "7.16.0"
     rulesMinimumPriority = 5
     ruleSets = listOf("category/java/errorprone.xml", "category/java/bestpractices.xml")
+    isIgnoreFailures = false
 }
-tasks.named("pmdMain") {
-    enabled = false
+
+apply(from = "pmd-excludes.gradle.kts")
+
+tasks.named<org.gradle.api.plugins.quality.Pmd>("pmdMain") {
+    ignoreFailures = false
 }
-tasks.named("pmdTest") {
-    enabled = false
+
+tasks.named<org.gradle.api.plugins.quality.Pmd>("pmdTest") {
+    ignoreFailures = false
 }
+
 tasks.matching { it.name.startsWith("sonarlint") }.configureEach {
     if (this is VerificationTask) {
-        enabled = false
+        ignoreFailures = false
     }
 }
 
@@ -73,6 +79,8 @@ dependencies {
     implementation("com.google.inject:guice:7.0.0")
     implementation("com.google.guava:guava:33.5.0-jre")
     implementation("org.hsqldb:hsqldb:2.7.4")
+    implementation("org.flywaydb:flyway-core:10.20.1")
+    implementation("org.flywaydb:flyway-database-hsqldb:10.20.1")
 
     antlr("org.antlr:antlr4:4.13.2")
 

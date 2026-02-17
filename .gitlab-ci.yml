@@ -61,7 +61,6 @@ spotbugs:
     paths:
       - build/reports/spotbugs/
     expire_in: 1 week
-  allow_failure: true
 
 pmd:
   stage: quality
@@ -78,7 +77,6 @@ pmd:
     paths:
       - build/reports/pmd/
     expire_in: 1 week
-  allow_failure: true
 
 sonarlint:
   stage: quality
@@ -95,4 +93,3 @@ sonarlint:
     paths:
       - build/reports/sonarlint/
     expire_in: 1 week
-  allow_failure: true

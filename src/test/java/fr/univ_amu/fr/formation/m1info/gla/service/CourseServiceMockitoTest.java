@@ -1,7 +1,6 @@
 package fr.univ_amu.fr.formation.m1info.gla.service;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
-import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,7 +10,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -35,13 +33,10 @@ class CourseServiceMockitoTest {
     private InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
 
     private CourseService courseService;
-    private List<Teacher> teachers;
 
     @BeforeEach
     void setUp() {
-        teachers = new ArrayList<>();
-        teachers.add(new Teacher(0, "Dupont", "Jean"));
-        courseService = new CourseService(courseDAO, teachers);
+        courseService = new CourseService(courseDAO);
     }
 
     @Test

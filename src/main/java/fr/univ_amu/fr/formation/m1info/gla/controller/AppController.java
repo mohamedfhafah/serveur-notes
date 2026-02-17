@@ -15,7 +15,6 @@ import java.util.Set;
  */
 public interface AppController {
 
-    // ========== STUDENTS ==========
     /**
      * Returns all students.
      *
@@ -65,13 +64,12 @@ public interface AppController {
     void createStudent(String name, String surname);
 
     /**
-     * Updates an existing student.
+     * Updates an existing student with full payload.
      *
-     * @param id student id
-     * @param name student name
-     * @param surname student surname
+     * @param student student to update
+     * @return updated student
      */
-    void updateStudent(int id, String name, String surname);
+    StudentDTO updateStudent(StudentDTO student);
     /**
      * Computes the grade bulletin for the student.
      *
@@ -105,13 +103,6 @@ public interface AppController {
     Optional<CourseDTO> getCourseById(int id);
 
     /**
-     * Adds a course.
-     *
-     * @param course course to add
-     * @return persisted course
-     * @throws UnsupportedOperationException if the operation is not supported
-     */
-    /**
      * Creates a new course with the provided information.
      *
      * @param name course name
@@ -121,15 +112,20 @@ public interface AppController {
     void createCourse(String name, String formula, Integer teacherId);
 
     /**
-     * Updates an existing course.
+     * Adds a course.
      *
-     * @param id course id
-     * @param name course name
-     * @param formula course formula (optional)
-     * @param teacherId teacher id (optional)
+     * @param course course to add
+     * @return persisted course
      */
-    void updateCourse(int id, String name, String formula, Integer teacherId);
     CourseDTO addCourse(CourseDTO course);
+
+    /**
+     * Updates an existing course with full payload.
+     *
+     * @param course course to update
+     * @return updated course
+     */
+    CourseDTO updateCourse(CourseDTO course);
 
     /**
      * Deletes a course by id.

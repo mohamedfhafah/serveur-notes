@@ -33,14 +33,10 @@ public class CourseFacadeImpl implements CourseFacade {
         return courseService.getCourseById(id);
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @throws UnsupportedOperationException always, not implemented yet
-     */
+
     @Override
     public CourseDTO addCourse(CourseDTO course) {
-        throw new UnsupportedOperationException("addCourse not supported in this facade");
+        return courseService.addCourse(course);
     }
 
     @Override
@@ -48,14 +44,10 @@ public class CourseFacadeImpl implements CourseFacade {
         return courseService.updateCourse(course);
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @throws UnsupportedOperationException always, not implemented yet
-     */
+
     @Override
     public void deleteCourse(int id) {
-        throw new UnsupportedOperationException("deleteCourse not supported in this facade");
+        courseService.deleteCourse(id);
     }
 
     @Override

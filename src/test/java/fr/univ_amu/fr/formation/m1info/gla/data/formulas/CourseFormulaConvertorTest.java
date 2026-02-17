@@ -10,7 +10,7 @@ import java.util.Set;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
-public class CourseFormulaConvertorTest {
+class CourseFormulaConvertorTest {
     private CourseFormulaDTO variableCourseFormulaDTO;
     private CourseFormulaDTO complexCourseFormulaDTO;
     private CourseFormula variableCourseFormula;

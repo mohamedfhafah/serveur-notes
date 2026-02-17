@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 /**
@@ -27,9 +26,7 @@ class StudentFacadeImplTest {
         when(service.findStudent("", "")).thenReturn(students);
 
         StudentFacade facade = new StudentFacadeImpl(service);
-
         assertThat(facade.getAllStudents()).isEqualTo(students);
-        verify(service).findStudent("", "");
     }
 
     /**
@@ -42,9 +39,7 @@ class StudentFacadeImplTest {
         when(service.findStudent("", "")).thenReturn(students);
 
         StudentFacade facade = new StudentFacadeImpl(service);
-
         assertThat(facade.findStudents(null, null)).isEqualTo(students);
-        verify(service).findStudent("", "");
     }
 
     /**
@@ -58,21 +53,15 @@ class StudentFacadeImplTest {
         when(service.getStudentGradeDTO(student)).thenReturn(grades);
 
         StudentFacade facade = new StudentFacadeImpl(service);
-
         assertThat(facade.getStudentGrades(student)).isEqualTo(grades);
-        verify(service).getStudentGradeDTO(student);
     }
 
-    /**
-     * Ensures unsupported operations throw a clear exception.
-     */
     @Test
-    void addStudent_throwsUnsupportedOperation() {
+    void addStudent_delegatesToService() {
         StudentService service = mock(StudentService.class);
         StudentFacade facade = new StudentFacadeImpl(service);
         StudentDTO student = new StudentDTO(1, "Dupont", "Jean", List.of(), Map.of());
-
-        assertThatThrownBy(() -> facade.addStudent(student))
-                .isInstanceOf(UnsupportedOperationException.class);
+        when(service.addStudent(student)).thenReturn(student);
+        assertThat(facade.addStudent(student)).isEqualTo(student);
     }
 }

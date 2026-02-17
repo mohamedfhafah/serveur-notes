@@ -1,11 +1,12 @@
-package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
+package fr.univ_amu.fr.formation.m1info.gla.view.apihttp;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.TeacherController;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
 import okhttp3.Response;
@@ -19,15 +20,19 @@ class TeacherControllerApiTest {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO;
+    private InMemoryAppControllerApiSupport appController;
     private Javalin app;
 
     @BeforeEach
     void setUp() {
         teacherDAO = new InMemoryDAO<>(new IntegerFactory(-1));
+        var courseDAO = new InMemoryDAO<Integer, IntegerFactory, CourseDTO>(new IntegerFactory(-1));
+        var studentDAO = new InMemoryDAO<Integer, IntegerFactory, StudentDTO>(new IntegerFactory(-1));
+        appController = new InMemoryAppControllerApiSupport(teacherDAO, courseDAO, studentDAO);
         teacherDAO.create(new TeacherDTO(null, "Lacroix", "Albert"));
 
         app = Javalin.create();
-        new TeacherController(teacherDAO).registerRoutes(app);
+        new TeacherController().registerRoutes(app, appController);
     }
 
     @Test
@@ -157,6 +162,19 @@ class TeacherControllerApiTest {
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.put("/api/teachers/NaN", json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(400);
+            }
+        });
+    }
+
+    @Test
+    void updateTeacher_shouldReturn400WhenPayloadIsMalformed() {
+        int existingId = teacherDAO.getAll().get(0).id();
+        String malformedJson = "{broken-json";
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.put("/api/teachers/" + existingId, malformedJson,
                     request -> request.addHeader("Content-Type", "application/json"))) {
                 assertThat(response.code()).isEqualTo(400);
             }

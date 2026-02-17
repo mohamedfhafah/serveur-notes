@@ -26,7 +26,7 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
                 }
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Error when getting course " + key, e);
+            throw new IllegalStateException("Error when getting course " + key, e);
         }
         return Optional.empty();
     }
@@ -42,7 +42,7 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
                 courses.add(mapResultSetToDTO(rs));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Error when getting all courses", e);
+            throw new IllegalStateException("Error when getting all courses", e);
         }
         return courses;
     }
@@ -71,7 +71,7 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
     @Override
     public void update(CourseDTO element) {
         String sql = "UPDATE Course SET name = ?, description = ?, credits = ?, formula = ?, teacher_id = ? " +
-                "WHERE id = ? AND name = ?";
+                "WHERE id = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, element.name());
@@ -84,27 +84,25 @@ public class JdbcCourseDAO implements DAO<Integer, CourseDTO> {
                 ps.setNull(5, Types.INTEGER);
             }
             ps.setInt(6, element.id());
-            ps.setString(7, element.name());
             if (ps.executeUpdate() == 0) {
-                throw new RuntimeException("Mise à jour échouée : cours introuvable ou déjà modifié.");
+                throw new IllegalArgumentException("Update failed : didn't find course.");
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Erreur lors de l'update du cours " + element.id(), e);
+            throw new IllegalStateException("Error when updating courses " + element.id(), e);
         }
     }
 
     @Override
     public void delete(CourseDTO element) {
-        String sql = "DELETE FROM Course WHERE id = ? AND name = ?";
+        String sql = "DELETE FROM Course WHERE id = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, element.id());
-            ps.setString(2, element.name());
             if (ps.executeUpdate() == 0) {
-                throw new RuntimeException("Delete Error : course not found or already deleted.");
+                throw new IllegalArgumentException("Delete Error : course not found or already deleted.");
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Impossible to delete cours " + element.id(), e);
+            throw new IllegalStateException("Impossible to delete cours " + element.id(), e);
         }
     }
 

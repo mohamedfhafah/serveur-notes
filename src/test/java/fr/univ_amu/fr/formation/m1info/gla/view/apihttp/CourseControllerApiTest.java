@@ -1,17 +1,21 @@
-package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
+package fr.univ_amu.fr.formation.m1info.gla.view.apihttp;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.CourseController;
 import io.javalin.Javalin;
 import io.javalin.testtools.JavalinTest;
 import okhttp3.Response;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -21,18 +25,22 @@ class CourseControllerApiTest {
 
     private InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
     private InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO;
+    private InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO;
+    private InMemoryAppControllerApiSupport appController;
     private Javalin app;
 
     @BeforeEach
     void setUp() {
         courseDAO = new InMemoryDAO<>(new IntegerFactory(-1));
         teacherDAO = new InMemoryDAO<>(new IntegerFactory(-1));
+        studentDAO = new InMemoryDAO<>(new IntegerFactory(-1));
 
         int teacherId = teacherDAO.create(new TeacherDTO(null, "Lacroix", "Albert"));
         courseDAO.create(new CourseDTO(null, "GLA", "Genie logiciel", 6, "ET", teacherId));
 
+        appController = new InMemoryAppControllerApiSupport(teacherDAO, courseDAO, studentDAO);
         app = Javalin.create();
-        new CourseController(courseDAO, teacherDAO).registerRoutes(app);
+        new CourseController().registerRoutes(app, appController);
     }
 
     @Test
@@ -131,17 +139,18 @@ class CourseControllerApiTest {
         });
     }
 
-    @Test
-    void createCourse_shouldReturn422WhenFormulaIsNull() {
+    @ParameterizedTest
+    @MethodSource("invalidFormulaPayloads")
+    void createCourse_shouldReturn422WhenFormulaIsInvalid(String formulaJsonValue) {
         int existingTeacherId = teacherDAO.getAll().get(0).id();
         String json = ("{%n"
                 + "  \"id\": null,%n"
                 + "  \"name\": \"POC\",%n"
                 + "  \"description\": \"Programmation Orientee Composants\",%n"
                 + "  \"credits\": 6,%n"
-                + "  \"formula\": null,%n"
+                + "  \"formula\": %s,%n"
                 + "  \"supervisorId\": %d%n"
-                + "}%n").formatted(existingTeacherId);
+                + "}%n").formatted(formulaJsonValue, existingTeacherId);
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.post("/api/courses", json,
@@ -151,24 +160,12 @@ class CourseControllerApiTest {
         });
     }
 
-    @Test
-    void createCourse_shouldReturn422WhenFormulaIsBlank() {
-        int existingTeacherId = teacherDAO.getAll().get(0).id();
-        String json = ("{%n"
-                + "  \"id\": null,%n"
-                + "  \"name\": \"POC\",%n"
-                + "  \"description\": \"Programmation Orientee Composants\",%n"
-                + "  \"credits\": 6,%n"
-                + "  \"formula\": \"   \",%n"
-                + "  \"supervisorId\": %d%n"
-                + "}%n").formatted(existingTeacherId);
-
-        JavalinTest.test(app, (server, client) -> {
-            try (Response response = client.post("/api/courses", json,
-                    request -> request.addHeader("Content-Type", "application/json"))) {
-                assertThat(response.code()).isEqualTo(422);
-            }
-        });
+    private static Stream<String> invalidFormulaPayloads() {
+        return Stream.of(
+                "null",
+                "\"   \"",
+                "\"ET +\""
+        );
     }
 
     @Test
@@ -278,6 +275,28 @@ class CourseControllerApiTest {
     }
 
     @Test
+    void updateCourse_shouldReturn422WhenFormulaSyntaxIsInvalid() {
+        int courseId = courseDAO.getAll().get(0).id();
+        int existingTeacherId = teacherDAO.getAll().get(0).id();
+
+        String json = ("{%n"
+                + "  \"id\": null,%n"
+                + "  \"name\": \"GLA\",%n"
+                + "  \"description\": \"Genie logiciel\",%n"
+                + "  \"credits\": 6,%n"
+                + "  \"formula\": \"ET +\",%n"
+                + "  \"supervisorId\": %d%n"
+                + "}%n").formatted(existingTeacherId);
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.put("/api/courses/" + courseId, json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(422);
+            }
+        });
+    }
+
+    @Test
     void updateCourse_shouldReturn400WhenIdIsInvalid() {
         int existingTeacherId = teacherDAO.getAll().get(0).id();
         String json = ("{%n"
@@ -291,6 +310,19 @@ class CourseControllerApiTest {
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.put("/api/courses/not-a-number", json,
+                    request -> request.addHeader("Content-Type", "application/json"))) {
+                assertThat(response.code()).isEqualTo(400);
+            }
+        });
+    }
+
+    @Test
+    void updateCourse_shouldReturn400WhenPayloadIsMalformed() {
+        int courseId = courseDAO.getAll().get(0).id();
+        String malformedJson = "{invalid-json";
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.put("/api/courses/" + courseId, malformedJson,
                     request -> request.addHeader("Content-Type", "application/json"))) {
                 assertThat(response.code()).isEqualTo(400);
             }

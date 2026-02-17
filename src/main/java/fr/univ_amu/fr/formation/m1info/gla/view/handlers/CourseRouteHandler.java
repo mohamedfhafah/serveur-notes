@@ -6,6 +6,7 @@ import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.view.RouteHandler;
 import io.javalin.Javalin;
+import io.javalin.http.Context;
 import io.javalin.http.BadRequestResponse;
 import io.javalin.http.NotFoundResponse;
 
@@ -18,201 +19,166 @@ import java.util.Set;
  * Registers course-related HTTP routes and delegates to {@link AppController}.
  */
 public class CourseRouteHandler implements RouteHandler {
+    private static final String COURSE_FIND_PATH = "/course/find";
+    private static final String COURSE_NOT_FOUND_PREFIX = "Course not found with id: ";
 
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
+        app.get(COURSE_FIND_PATH, ctx -> handleFind(ctx, controller));
+        app.post(COURSE_FIND_PATH, ctx -> handleFind(ctx, controller));
+        app.get("/course/add", ctx -> handleAdd(ctx, controller));
+        app.post("/course/create", ctx -> handleCreate(ctx, controller));
+        app.get("/course/edit", ctx -> handleEdit(ctx, controller));
+        app.post("/course/update", ctx -> handleUpdate(ctx, controller));
+        app.post("/course/delete", ctx -> handleDelete(ctx, controller));
+        app.get("/course/show", ctx -> handleShow(ctx, controller));
+        app.post("/course/savemarks", ctx -> handleSaveMarks(ctx, controller));
+    }
 
-        // List all courses (GET version)
-        app.get("/course/find", ctx -> {
-            List<CourseDTO> listCourse = controller.findCoursesByName("");
-            Map<String, Object> params = new HashMap<>();
-            params.put("listCourses", listCourse);
-            ctx.render("listcourses.jte", params);
-        });
+    private void handleFind(Context ctx, AppController controller) {
+        String name = ctx.formParam("name");
+        List<CourseDTO> listCourse = controller.findCoursesByName(name != null ? name : "");
+        render(ctx, "listcourses.jte", "listCourses", listCourse);
+    }
 
-        // Search courses (POST version)
-        app.post("/course/find", ctx -> {
-            String name = ctx.formParam("name");
-            List<CourseDTO> listCourse = controller.findCoursesByName(name);
-            Map<String, Object> params = new HashMap<>();
-            params.put("listCourses", listCourse);
-            ctx.render("listcourses.jte", params);
-        });
+    private void handleAdd(Context ctx, AppController controller) {
+        List<TeacherDTO> teachers = controller.getAllTeachers();
+        render(ctx, "addcourse.jte", "allTeachers", teachers);
+    }
 
-        // Show add course form
-        app.get("/course/add", ctx -> {
-            List<TeacherDTO> teachers = controller.getAllTeachers();
-            Map<String, Object> params = new HashMap<>();
-            params.put("allTeachers", teachers);
-            ctx.render("addcourse.jte", params);
-        });
-        // Create course
-        app.post("/course/create", ctx -> {
-            String name = ctx.formParam("name");
-            String formula = ctx.formParam("formula");
-            String teacherIdParam = ctx.formParam("teacherId");
+    private void handleCreate(Context ctx, AppController controller) {
+        String name = getRequiredFormParam(ctx, "name");
+        String formula = ctx.formParam("formula");
+        Integer teacherId = getOptionalIntFormParam(ctx, "teacherId");
 
-            if (name == null || name.isEmpty()) {
-                throw new BadRequestResponse("Course name is required");
-            }
+        controller.createCourse(name, formula, teacherId);
+        ctx.redirect(COURSE_FIND_PATH);
+    }
 
-            Integer teacherId = null;
-            if (teacherIdParam != null && !teacherIdParam.isEmpty()) {
-                try {
-                    teacherId = Integer.parseInt(teacherIdParam);
-                } catch (NumberFormatException e) {
-                    throw new BadRequestResponse("Teacher ID must be a number");
+    private void handleEdit(Context ctx, AppController controller) {
+        int id = getRequiredIntParam(ctx, "id");
+        CourseDTO course = controller.getCourseById(id)
+            .orElseThrow(() -> new NotFoundResponse(COURSE_NOT_FOUND_PREFIX + id));
+        List<TeacherDTO> teachers = controller.getAllTeachers();
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("course", course);
+        params.put("allTeachers", teachers);
+        ctx.render("editcourse.jte", params);
+    }
+
+    private void handleUpdate(Context ctx, AppController controller) {
+        int id = getRequiredIntFormParam(ctx, "id");
+        String name = getRequiredFormParam(ctx, "name");
+        String formula = ctx.formParam("formula");
+        Integer teacherId = getOptionalIntFormParam(ctx, "teacherId");
+
+        CourseDTO existing = controller.getCourseById(id)
+            .orElseThrow(() -> new NotFoundResponse(COURSE_NOT_FOUND_PREFIX + id));
+        CourseDTO updated = new CourseDTO(
+            id,
+            name,
+            existing.description(),
+            existing.credits(),
+            formula != null ? formula : existing.formula(),
+            teacherId);
+        controller.updateCourse(updated);
+        ctx.redirect(COURSE_FIND_PATH);
+    }
+
+    private void handleDelete(Context ctx, AppController controller) {
+        int id = getRequiredIntFormParam(ctx, "id");
+        controller.deleteCourse(id);
+        ctx.redirect(COURSE_FIND_PATH);
+    }
+
+    private void handleShow(Context ctx, AppController controller) {
+        int id = getRequiredIntParam(ctx, "id");
+        CourseDTO course = controller.getCourseById(id)
+            .orElseThrow(() -> new NotFoundResponse(COURSE_NOT_FOUND_PREFIX + id));
+        
+        List<StudentDTO> students = controller.getStudentsByCourse(id);
+        Set<String> gradeNames = controller.getGradeNamesFromFormula(course);
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("course", course);
+        params.put("students", students);
+        params.put("gradeNames", gradeNames);
+        ctx.render("fillmarks.jte", params);
+    }
+
+    private void handleSaveMarks(Context ctx, AppController controller) {
+        int courseId = getRequiredIntFormParam(ctx, "courseId");
+        CourseDTO course = controller.getCourseById(courseId)
+            .orElseThrow(() -> new NotFoundResponse(COURSE_NOT_FOUND_PREFIX + courseId));
+            
+        List<StudentDTO> students = controller.getStudentsByCourse(courseId);
+        Set<String> gradeNames = controller.getGradeNamesFromFormula(course);
+
+        for (StudentDTO student : students) {
+            for (String gradeName : gradeNames) {
+                String paramName = "grade_" + student.id() + "_" + gradeName;
+                String value = ctx.formParam(paramName);
+                
+                if (value != null && !value.isEmpty()) {
+                    double mark = parseMarkOrThrow(value);
+                    controller.addMarkToStudent(student.id(), courseId, gradeName, mark);
                 }
             }
+        }
+        ctx.redirect("/course/show?id=" + courseId);
+    }
 
-            controller.createCourse(name, formula, teacherId);
-            ctx.redirect("/course/find");
-        });
+    private void render(Context ctx, String template, String key, Object value) {
+        Map<String, Object> params = new HashMap<>();
+        params.put(key, value);
+        ctx.render(template, params);
+    }
 
-        // Show edit course form
-        app.get("/course/edit", ctx -> {
-            String idParam = ctx.queryParam("id");
-            if (idParam == null) {
-                throw new NotFoundResponse("Course ID is missing");
+    private String getRequiredFormParam(Context ctx, String paramName) {
+        String value = ctx.formParam(paramName);
+        if (value == null || value.trim().isEmpty()) {
+            throw new BadRequestResponse("Parameter '" + paramName + "' is required");
+        }
+        return value;
+    }
+
+    private int getRequiredIntParam(Context ctx, String paramName) {
+        return parseIntOrThrow(ctx.queryParam(paramName), paramName);
+    }
+
+    private int getRequiredIntFormParam(Context ctx, String paramName) {
+        return parseIntOrThrow(ctx.formParam(paramName), paramName);
+    }
+
+    private Integer getOptionalIntFormParam(Context ctx, String paramName) {
+        String value = ctx.formParam(paramName);
+        if (value == null || value.isEmpty()) {
+            return null;
+        }
+        return parseIntOrThrow(value, paramName);
+    }
+
+    private int parseIntOrThrow(String value, String paramName) {
+        if (value == null) {
+            throw new BadRequestResponse("Parameter '" + paramName + "' is missing");
+        }
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new BadRequestResponse("Parameter '" + paramName + "' must be a number");
+        }
+    }
+
+    private double parseMarkOrThrow(String value) {
+        try {
+            double mark = Double.parseDouble(value);
+            if (mark < 0 || mark > 20) {
+                throw new BadRequestResponse("Mark must be between 0 and 20");
             }
-
-            int id;
-            try {
-                id = Integer.parseInt(idParam);
-            } catch (NumberFormatException e) {
-                throw new BadRequestResponse("ID must be a number");
-            }
-
-            CourseDTO course = controller.getCourseById(id)
-                .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + id));
-            List<TeacherDTO> teachers = controller.getAllTeachers();
-
-            Map<String, Object> params = new HashMap<>();
-            params.put("course", course);
-            params.put("allTeachers", teachers);
-            ctx.render("editcourse.jte", params);
-        });
-
-        // Update course
-        app.post("/course/update", ctx -> {
-            String idParam = ctx.formParam("id");
-            if (idParam == null) {
-                throw new BadRequestResponse("Course ID is missing");
-            }
-
-            int id;
-            try {
-                id = Integer.parseInt(idParam);
-            } catch (NumberFormatException e) {
-                throw new BadRequestResponse("ID must be a number");
-            }
-
-            String name = ctx.formParam("name");
-            String formula = ctx.formParam("formula");
-            String teacherIdParam = ctx.formParam("teacherId");
-
-            if (name == null || name.isEmpty()) {
-                throw new BadRequestResponse("Course name is required");
-            }
-
-            Integer teacherId = null;
-            if (teacherIdParam != null && !teacherIdParam.isEmpty()) {
-                try {
-                    teacherId = Integer.parseInt(teacherIdParam);
-                } catch (NumberFormatException e) {
-                    throw new BadRequestResponse("Teacher ID must be a number");
-                }
-            }
-
-            controller.updateCourse(id, name, formula, teacherId);
-            ctx.redirect("/course/find");
-        });
-
-        // Delete course
-        app.post("/course/delete", ctx -> {
-            String idParam = ctx.formParam("id");
-            if (idParam == null) {
-                throw new BadRequestResponse("Course ID is missing");
-            }
-
-            int id;
-            try {
-                id = Integer.parseInt(idParam);
-            } catch (NumberFormatException e) {
-                throw new BadRequestResponse("ID must be a number");
-            }
-
-            controller.deleteCourse(id);
-            ctx.redirect("/course/find");
-        });
-
-        // Show course details (fill marks page)
-        app.get("/course/show", ctx -> {
-            String idParam = ctx.queryParam("id");
-            if (idParam == null) {
-                throw new NotFoundResponse("Course ID is missing");
-            }
-
-            int id;
-            try {
-                id = Integer.parseInt(idParam);
-            } catch (NumberFormatException e) {
-                throw new BadRequestResponse("ID must be a number");
-            }
-
-            CourseDTO course = controller.getCourseById(id)
-                .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + id));
-            List<StudentDTO> students = controller.getStudentsByCourse(id);
-            Set<String> gradeNames = controller.getGradeNamesFromFormula(course);
-
-            Map<String, Object> params = new HashMap<>();
-            params.put("course", course);
-            params.put("students", students);
-            params.put("gradeNames", gradeNames);
-            ctx.render("fillmarks.jte", params);
-        });
-
-        // Save marks for students
-        app.post("/course/savemarks", ctx -> {
-            String courseIdParam = ctx.formParam("courseId");
-            if (courseIdParam == null) {
-                throw new BadRequestResponse("Course ID is missing");
-            }
-
-            int courseId;
-            try {
-                courseId = Integer.parseInt(courseIdParam);
-            } catch (NumberFormatException e) {
-                throw new BadRequestResponse("Course ID must be a number");
-            }
-
-            CourseDTO course = controller.getCourseById(courseId)
-                .orElseThrow(() -> new NotFoundResponse("Course not found with id: " + courseId));
-            List<StudentDTO> students = controller.getStudentsByCourse(courseId);
-            Set<String> gradeNames = controller.getGradeNamesFromFormula(course);
-
-            for (StudentDTO student : students) {
-                for (String gradeName : gradeNames) {
-                    String paramName = "grade_" + student.id() + "_" + gradeName;
-                    String value = ctx.formParam(paramName);
-                    if (value != null && !value.isEmpty()) {
-                        double mark;
-                        try {
-                            mark = Double.parseDouble(value);
-                        } catch (NumberFormatException e) {
-                            throw new BadRequestResponse("Mark must be a number");
-                        }
-
-                        if (mark < 0 || mark > 20) {
-                            throw new BadRequestResponse("Mark must be between 0 and 20");
-                        }
-
-                        controller.addMarkToStudent(student.id(), courseId, gradeName, mark);
-                    }
-                }
-            }
-
-            ctx.redirect("/course/show?id=" + courseId);
-        });
+            return mark;
+        } catch (NumberFormatException e) {
+            throw new BadRequestResponse("Mark must be a valid number");
+        }
     }
 }

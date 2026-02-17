@@ -7,7 +7,6 @@ public class ToStringFormulaVisitor implements FormulaVisitor<String> {
 
     @Override
     public String visitSum(SumFormula sumFormula) {
-        System.out.println("Visiting Sum");
         StringBuilder result = new StringBuilder();
         Formula[] children = sumFormula.getFormulas();
         for(int i = 0; i < children.length-1; i++) {

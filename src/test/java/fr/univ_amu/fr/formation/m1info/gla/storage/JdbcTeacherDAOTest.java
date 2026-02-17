@@ -126,14 +126,12 @@ class JdbcTeacherDAOTest {
     }
 
     @Test
-    void testDelete_WhenDataDoesNotMatch() throws SQLException {
+    void testDelete_WhenIdMatchesEvenIfPayloadDiffers() throws SQLException {
         TeacherDTO teacher = new TeacherDTO(null, "Dupont", "Jean");
         Integer id = teacherDAO.create(teacher);
         TeacherDTO wrongTeacher = new TeacherDTO(id, "Martin", "Pierre");
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> {
-            teacherDAO.delete(wrongTeacher);
-        });
-        assertTrue(exception.getMessage().contains("Data does not match any Teacher"));
+        assertDoesNotThrow(() -> teacherDAO.delete(wrongTeacher));
+        assertFalse(teacherDAO.get(id).isPresent());
     }
 
     @Test

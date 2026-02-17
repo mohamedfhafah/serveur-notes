@@ -1,8 +1,7 @@
-package fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP;
+package fr.univ_amu.fr.formation.m1info.gla.view.apihttp;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.DataPopulator;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
@@ -10,16 +9,12 @@ import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import fr.univ_amu.fr.formation.m1info.gla.view.ConcreteWebView;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.CourseController;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.StudentController;
-import fr.univ_amu.fr.formation.m1info.gla.view.apiHTTP.TeacherController;
 import fr.univ_amu.fr.formation.m1info.gla.view.handlers.HomeRouteHandler;
 import io.javalin.testtools.JavalinTest;
 import okhttp3.Response;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
 class ApiControllersWiringIntegrationTest {
 
@@ -34,19 +29,14 @@ class ApiControllersWiringIntegrationTest {
         new DataPopulator(teacherDAO, courseDAO, studentDAO).populate();
 
         ConcreteWebView webView = new ConcreteWebView();
-        AppController mockController = mock(AppController.class);
-        webView.setController(mockController);
+        var appController = new InMemoryAppControllerApiSupport(teacherDAO, courseDAO, studentDAO);
+        webView.setController(appController);
 
-        var teacherApiController = new TeacherController(teacherDAO);
-        var studentApiController = new StudentController(studentDAO, courseDAO);
-        var courseApiController = new CourseController(courseDAO, teacherDAO);
-
-        var app = webView.getJavalinApp();
-        teacherApiController.registerRoutes(app);
-        studentApiController.registerRoutes(app);
-        courseApiController.registerRoutes(app);
-
+        webView.registerRouteHandler(new TeacherController());
+        webView.registerRouteHandler(new StudentController());
+        webView.registerRouteHandler(new CourseController());
         webView.registerRouteHandler(new HomeRouteHandler());
+        var app = webView.getJavalinApp();
 
         JavalinTest.test(app, (server, client) -> {
             try (Response homeResponse = client.get("/")) {

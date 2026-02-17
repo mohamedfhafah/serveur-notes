@@ -25,9 +25,9 @@ class InMemoryDAOTest {
         StudentDTO sdto = createStudentDTO();
         assertTrue(dao.get(1).isEmpty());
         dao.create(sdto);
-        Optional<StudentDTO> dto_req = dao.get(1);
-        assertTrue(dto_req.isPresent());
-        assertEquals("T", dto_req.get().name());
+        Optional<StudentDTO> dtoReq = dao.get(1);
+        assertTrue(dtoReq.isPresent());
+        assertEquals("T", dtoReq.get().name());
     }
 
     @Test
@@ -35,39 +35,39 @@ class InMemoryDAOTest {
         InMemoryDAO<Integer, IntegerFactory, StudentDTO> dao = new InMemoryDAO<>(new IntegerFactory());
         StudentDTO sdto = createStudentDTO();
         dao.create(sdto);
-        List<StudentDTO> dto_list = dao.getAll();
-        assertEquals(1, dto_list.size());
+        List<StudentDTO> dtoList = dao.getAll();
+        assertEquals(1, dtoList.size());
     }
 
     @Test
     void create() {
         InMemoryDAO<Integer, IntegerFactory, StudentDTO> dao = new InMemoryDAO<>(new IntegerFactory());
         StudentDTO sdto = createStudentDTO();
-        int new_id = dao.create(sdto);
-        assertEquals(1, new_id);
-        assertTrue(dao.get(new_id).isPresent());
+        int newId = dao.create(sdto);
+        assertEquals(1, newId);
+        assertTrue(dao.get(newId).isPresent());
     }
 
     @Test
     void update() {
         InMemoryDAO<Integer, IntegerFactory, StudentDTO> dao = new InMemoryDAO<>(new IntegerFactory());
         StudentDTO sdto = createStudentDTO();
-        int new_id = dao.create(sdto);
-        StudentDTO new_dto = new StudentDTO(new_id, "A", sdto.surname(), sdto.courses(), sdto.marks());
-        dao.update(new_dto);
-        assertTrue(dao.get(new_id).isPresent());
-        assertEquals("A", new_dto.surname());
-        assertEquals(dao.get(new_id).get().surname(), sdto.surname());
+        int newId = dao.create(sdto);
+        StudentDTO newDto = new StudentDTO(newId, "A", sdto.surname(), sdto.courses(), sdto.marks());
+        dao.update(newDto);
+        assertTrue(dao.get(newId).isPresent());
+        assertEquals("A", newDto.surname());
+        assertEquals(dao.get(newId).get().surname(), sdto.surname());
     }
 
     @Test
     void delete() {
         InMemoryDAO<Integer, IntegerFactory, StudentDTO> dao = new InMemoryDAO<>(new IntegerFactory());
         StudentDTO sdto = createStudentDTO();
-        int new_id = dao.create(sdto);
-        assertTrue(dao.get(new_id).isPresent());
-        StudentDTO new_dto = new StudentDTO(new_id, sdto.name(), sdto.surname(), sdto.courses(), sdto.marks());
-        dao.delete(new_dto);
-        assertFalse(dao.get(new_id).isPresent());
+        int newId = dao.create(sdto);
+        assertTrue(dao.get(newId).isPresent());
+        StudentDTO newDto = new StudentDTO(newId, sdto.name(), sdto.surname(), sdto.courses(), sdto.marks());
+        dao.delete(newDto);
+        assertFalse(dao.get(newId).isPresent());
     }
 }

@@ -8,14 +8,19 @@ public class ConfigurationManager {
     private static final String PROPERTIES_FILE = "configuration.properties";
     private static final Properties properties = new Properties();
 
+    private ConfigurationManager() {
+        throw new UnsupportedOperationException("Utility class");
+    }
+
     static {
-        try (InputStream input = ConfigurationManager.class.getClassLoader().getResourceAsStream(PROPERTIES_FILE)) {
+        ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
+        try (InputStream input = contextClassLoader.getResourceAsStream(PROPERTIES_FILE)) {
             if (input == null) {
-                throw new RuntimeException("Sorry, unable to find " + PROPERTIES_FILE);
+                throw new IllegalStateException("Sorry, unable to find " + PROPERTIES_FILE);
             }
             properties.load(input);
         } catch (IOException ex) {
-            throw new RuntimeException("Error loading configuration properties", ex);
+            throw new IllegalStateException("Error loading configuration properties", ex);
         }
     }
 

@@ -12,7 +12,7 @@ import java.util.List;
 
 import static org.assertj.core.api.AssertionsForClassTypes.*;
 
-public class CourseFormulaDTOXMLConvertorTest {
+class CourseFormulaDTOXMLConvertorTest {
     String variableXML;
     private String complexXML;
 

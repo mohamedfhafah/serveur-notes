@@ -29,7 +29,7 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
                 }
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Error when getting Teacher " + key, e);
+            throw new IllegalStateException("Error when getting Teacher " + key, e);
         }
         return Optional.empty();
     }
@@ -48,7 +48,7 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
                     rs.getString("surname")));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Error when getting Teacher", e);
+            throw new IllegalStateException("Error when getting Teacher", e);
         }
         return teachers;
     }
@@ -81,27 +81,25 @@ public class JdbcTeacherDAO implements DAO<Integer, TeacherDTO> {
             ps.setInt(3, element.id());
 
             if (ps.executeUpdate() == 0) {
-                throw new RuntimeException("Don't find Teacher with id " + element.id());
+                throw new IllegalArgumentException("Don't find Teacher with id " + element.id());
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Error when update Teacher " + element.id(), e);
+            throw new IllegalStateException("Error when update Teacher " + element.id(), e);
         }
     }
 
     @Override
     public void delete(TeacherDTO element) {
-        String sql = "DELETE FROM Teacher WHERE id = ? AND name = ? AND surname = ?";
+        String sql = "DELETE FROM Teacher WHERE id = ?";
         try (Connection conn = dataSourceProvider.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, element.id());
-            ps.setString(2, element.name());
-            ps.setString(3, element.surname());
 
             if (ps.executeUpdate() == 0) {
-                throw new RuntimeException("Data does not match any Teacher or Teacher not found.");
+                throw new IllegalArgumentException("Data does not match any Teacher or Teacher not found.");
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Not possible to delete Teacher " + element.id());
+            throw new IllegalStateException("Not possible to delete Teacher " + element.id(), e);
         }
     }
 }

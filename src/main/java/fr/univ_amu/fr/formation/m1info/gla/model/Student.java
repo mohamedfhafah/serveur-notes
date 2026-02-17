@@ -62,29 +62,29 @@ public class Student {
         Map<Course, Double> grades = new HashMap<>();
 
         for (Course course : courses) {
-            if (!marks.containsKey(course)) continue;
+            if (marks.containsKey(course)) {
+                FormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
+                CourseFormula formula;
+                try {
+                    formula = parser.parse(course.getFormula());
+                } catch (Exception e) {
+                    log.log(Level.WARNING, e, () -> "Error parsing formula for course " + course.getName());
+                    continue;
+                }
 
-            FormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
-            CourseFormula formula;
-            try {
-                formula = parser.parse(course.getFormula());
-            } catch (Exception e) {
-                log.log(Level.WARNING, "Error parsing formula for course " + course.getName(), e);
-                continue;
+                Set<String> variableNames = formula.getVariableNames();
+                Map<String, Double> values = marks.get(course);
+
+                if (!values.isEmpty() && values.keySet().equals(variableNames)) {
+                    double grade = formula.getGrade(values);
+                    grades.put(course, grade);
+                } else if (!values.isEmpty()) {
+                    log.log(
+                        Level.WARNING,
+                        () -> "The grades provided do not match the course variables for course " + course.getName()
+                    );
+                }
             }
-
-            Set<String> variableNames = formula.getVariableNames();
-            Map<String, Double> values = marks.get(course);
-
-            if (values.isEmpty()) continue;
-
-            if(!values.keySet().equals(variableNames)) {
-                log.log(Level.WARNING, "The grades provided do not match the course variables for course " + course.getName());
-                continue;
-            }
-
-            double grade = formula.getGrade(values);
-            grades.put(course, grade);
         }
         return grades;
     }

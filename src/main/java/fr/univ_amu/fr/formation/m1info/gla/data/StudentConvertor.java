@@ -16,7 +16,7 @@ public class StudentConvertor implements Convertor<Student, StudentDTO> {
 
     @Override
     public Student fromDTO(StudentDTO dto) {
-        List<Course> courses = new ArrayList<>();
+        List<Course> mappedCourses = new ArrayList<>();
         Map<Course, Map<String, Double>> marks = new HashMap<>();
         for (Integer courseId: dto.courses()) {
             Optional<Course> courseOptional = this.courses.stream().filter(e -> e.getId() == courseId).findFirst();
@@ -24,16 +24,16 @@ public class StudentConvertor implements Convertor<Student, StudentDTO> {
                 throw new UnknownCourseException("Course with id " + courseId + " not found");
             }
             Course course = courseOptional.get();
-            courses.add(course);
+            mappedCourses.add(course);
             if (dto.marks().containsKey(courseId)) {
-                Map<String, Double> course_marks = new HashMap<>();
+                Map<String, Double> courseMarks = new HashMap<>();
                 for (String s: dto.marks().get(courseId).keySet()) {
-                    course_marks.put(s, dto.marks().get(courseId).get(s));
+                    courseMarks.put(s, dto.marks().get(courseId).get(s));
                 }
-                marks.put(course, course_marks);
+                marks.put(course, courseMarks);
             }
         }
-        return new Student(dto.id(), dto.name(), dto.surname(), courses, marks);
+        return new Student(dto.id(), dto.name(), dto.surname(), mappedCourses, marks);
     }
 
     @Override

@@ -5,16 +5,8 @@ import fr.univ_amu.fr.formation.m1info.gla.data.dto.GradeDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.facade.CourseFacade;
-import fr.univ_amu.fr.formation.m1info.gla.facade.CourseFacadeImpl;
 import fr.univ_amu.fr.formation.m1info.gla.facade.StudentFacade;
-import fr.univ_amu.fr.formation.m1info.gla.facade.StudentFacadeImpl;
 import fr.univ_amu.fr.formation.m1info.gla.facade.TeacherFacade;
-import fr.univ_amu.fr.formation.m1info.gla.facade.TeacherFacadeImpl;
-import fr.univ_amu.fr.formation.m1info.gla.service.CourseService;
-import fr.univ_amu.fr.formation.m1info.gla.service.StudentService;
-import fr.univ_amu.fr.formation.m1info.gla.service.TeacherService;
-import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
-import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,25 +18,9 @@ import java.util.Set;
  */
 public class ConcreteAppController implements AppController {
 
-    private final StudentService studentService;
-    private final CourseService courseService;
     private final StudentFacade studentFacade;
     private final CourseFacade courseFacade;
     private final TeacherFacade teacherFacade;
-
-    /**
-     * Creates the controller with services and builds default facades.
-     *
-     * @param studentService student service
-     * @param courseService  course service
-     */
-    public ConcreteAppController(StudentService studentService, CourseService courseService) {
-        this.studentService = studentService;
-        this.courseService = courseService;
-        this.studentFacade = new StudentFacadeImpl(studentService);
-        this.courseFacade = new CourseFacadeImpl(courseService, studentService);
-        this.teacherFacade = new TeacherFacadeImpl(new TeacherService(new InMemoryDAO<>(new IntegerFactory(-1))));
-    }
 
     /**
      * Creates the controller with explicit facades (preferred for tests/injection).
@@ -54,14 +30,10 @@ public class ConcreteAppController implements AppController {
      * @param teacherFacade teacher facade
      */
     public ConcreteAppController(StudentFacade studentFacade, CourseFacade courseFacade, TeacherFacade teacherFacade) {
-        this.studentService = null;
-        this.courseService = null;
         this.studentFacade = studentFacade;
         this.courseFacade = courseFacade;
         this.teacherFacade = teacherFacade;
     }
-
-    // ========== STUDENTS ==========
 
     @Override
     public List<StudentDTO> getAllStudents() {
@@ -95,11 +67,8 @@ public class ConcreteAppController implements AppController {
     }
 
     @Override
-    public void updateStudent(int id, String name, String surname) {
-        StudentDTO existing = studentFacade.getStudentById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Student not found: " + id));
-        StudentDTO updatedStudent = new StudentDTO(id, name, surname, existing.courses(), existing.marks());
-        studentFacade.updateStudent(updatedStudent);
+    public StudentDTO updateStudent(StudentDTO student) {
+        return studentFacade.updateStudent(student);
     }
 
     @Override
@@ -107,7 +76,6 @@ public class ConcreteAppController implements AppController {
         return studentFacade.getStudentGrades(student);
     }
 
-    // ========== COURSES ==========
 
     @Override
     public List<CourseDTO> getAllCourses() {
@@ -141,12 +109,8 @@ public class ConcreteAppController implements AppController {
     }
 
     @Override
-    public void updateCourse(int id, String name, String formula, Integer teacherId) {
-        CourseDTO existing = courseFacade.getCourseById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Course not found: " + id));
-        CourseDTO updatedCourse = new CourseDTO(id, name, existing.description(), existing.credits(),
-            formula != null ? formula : existing.formula(), teacherId);
-        courseFacade.updateCourse(updatedCourse);
+    public CourseDTO updateCourse(CourseDTO course) {
+        return courseFacade.updateCourse(course);
     }
 
     @Override
@@ -163,8 +127,6 @@ public class ConcreteAppController implements AppController {
     public void addMarkToStudent(int studentId, int courseId, String examName, double mark) {
         courseFacade.addMarkToStudent(studentId, courseId, examName, mark);
     }
-
-    // ========== TEACHERS ==========
 
     @Override
     public List<TeacherDTO> getAllTeachers() {

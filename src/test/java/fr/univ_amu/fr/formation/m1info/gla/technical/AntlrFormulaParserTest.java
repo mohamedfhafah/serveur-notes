@@ -10,9 +10,9 @@ import java.util.Set;
 
 import static org.assertj.core.api.AssertionsForClassTypes.*;
 
-public class AntlrFormulaParserTest {
+class AntlrFormulaParserTest {
     @Test
-    public void testSimpleParse() {
+    void testSimpleParse() {
         AntlrFormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
         CourseFormula courseFormula = parser.parse("0,5 * A + 0,5 * B");
         assertThat(courseFormula.getVariableNames()).isEqualTo(Set.of("A", "B"));
@@ -23,7 +23,7 @@ public class AntlrFormulaParserTest {
     }
 
     @Test
-    public void testComplexParse() {
+    void testComplexParse() {
         AntlrFormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
         CourseFormula courseFormula = parser.parse("max(ET; 0.5*ET + 0.5*CC)");
         assertThat(courseFormula.getVariableNames()).isEqualTo(Set.of("ET", "CC"));
@@ -34,7 +34,7 @@ public class AntlrFormulaParserTest {
     }
 
     @Test
-    public void testThrownExceptions_WithEmptyValuesForGrades() {
+    void testThrownExceptions_WithEmptyValuesForGrades() {
         AntlrFormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
         CourseFormula courseFormula = parser.parse("0,5 * A + 0,5 * B");
         assertThatThrownBy(() -> courseFormula.getGrade(null))
@@ -47,7 +47,7 @@ public class AntlrFormulaParserTest {
     }
 
     @Test
-    public void testThrownExceptions_WithNonMatchingValuesForGrades() {
+    void testThrownExceptions_WithNonMatchingValuesForGrades() {
         AntlrFormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
         CourseFormula courseFormula = parser.parse("0,5 * A + 0,5 * B");
         var values2 = Map.of("A", 12.0, "B", 14.0, "C", 16.0);
@@ -62,7 +62,7 @@ public class AntlrFormulaParserTest {
     }
 
     @Test
-    public void testFormulaVisitorToString() {
+    void testFormulaVisitorToString() {
         AntlrFormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
         CourseFormula courseFormula = parser.parse("max(ET; 0,5 * ET + 0,5 * CC)");
         String formatedFormulaString = new ToStringFormulaVisitor().getString(courseFormula);
@@ -70,13 +70,13 @@ public class AntlrFormulaParserTest {
     }
 
     @Test
-    public void parseInvalidFormula() {
+    void parseInvalidFormula() {
         AntlrFormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
         assertThatThrownBy(() -> parser.parse("0,5 ** A + 0,5 * B"));
     }
 
     @Test
-    public void parseInvalidFormula2() {
+    void parseInvalidFormula2() {
         AntlrFormulaParser parser = new AntlrFormulaParser(new SimpleFormulaFactory());
         assertThatThrownBy(() -> parser.parse("aa"))
                 .isInstanceOf(FormulaParserException.class)

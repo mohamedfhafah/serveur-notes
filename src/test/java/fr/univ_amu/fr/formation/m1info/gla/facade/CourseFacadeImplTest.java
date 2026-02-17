@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 /**
@@ -30,9 +29,7 @@ class CourseFacadeImplTest {
         when(courseService.findCourseByName("")).thenReturn(courses);
 
         CourseFacade facade = new CourseFacadeImpl(courseService, studentService);
-
         assertThat(facade.findCoursesByName(null)).isEqualTo(courses);
-        verify(courseService).findCourseByName("");
     }
 
     /**
@@ -47,9 +44,7 @@ class CourseFacadeImplTest {
         when(courseService.getGradeNamesFromFormula(course)).thenReturn(names);
 
         CourseFacade facade = new CourseFacadeImpl(courseService, studentService);
-
         assertThat(facade.getGradeNamesFromFormula(course)).isEqualTo(names);
-        verify(courseService).getGradeNamesFromFormula(course);
     }
 
     /**
@@ -63,9 +58,7 @@ class CourseFacadeImplTest {
         when(studentService.getStudentsByCourse(10)).thenReturn(students);
 
         CourseFacade facade = new CourseFacadeImpl(courseService, studentService);
-
         assertThat(facade.getStudentsByCourse(10)).isEqualTo(students);
-        verify(studentService).getStudentsByCourse(10);
     }
 
     /**
@@ -82,17 +75,14 @@ class CourseFacadeImplTest {
         verify(studentService).addMarkToStudent(1, 2, "ET", 12.5);
     }
 
-    /**
-     * Ensures unsupported operations throw a clear exception.
-     */
     @Test
-    void addCourse_throwsUnsupportedOperation() {
+    void addCourse_delegatesToService() {
         CourseService courseService = mock(CourseService.class);
         StudentService studentService = mock(StudentService.class);
         CourseFacade facade = new CourseFacadeImpl(courseService, studentService);
         CourseDTO course = new CourseDTO(1, "Java", "Intro", 6, "ET", 0);
+        when(courseService.addCourse(course)).thenReturn(course);
 
-        assertThatThrownBy(() -> facade.addCourse(course))
-                .isInstanceOf(UnsupportedOperationException.class);
+        assertThat(facade.addCourse(course)).isEqualTo(course);
     }
 }

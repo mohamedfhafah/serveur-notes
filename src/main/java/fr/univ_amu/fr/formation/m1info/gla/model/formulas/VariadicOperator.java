@@ -5,7 +5,7 @@ import java.util.Arrays;
 public abstract class VariadicOperator implements Formula{
     protected final Formula[] formulas;
 
-    public VariadicOperator(Formula... formulas) {
+    protected VariadicOperator(Formula... formulas) {
         this.formulas = Arrays.copyOf(formulas, formulas.length);
     }
 
