@@ -42,14 +42,9 @@ public class TeacherFacadeImpl implements TeacherFacade {
         return teacherService.getTeacherById(id);
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @throws UnsupportedOperationException always, not implemented yet
-     */
     @Override
     public TeacherDTO addTeacher(TeacherDTO teacher) {
-        throw new UnsupportedOperationException("addTeacher not supported in this facade");
+        return teacherService.addTeacher(teacher);
     }
 
     @Override

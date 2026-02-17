@@ -29,14 +29,10 @@ public class StudentFacadeImpl implements StudentFacade {
         return studentService.getStudentById(id);
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * @throws UnsupportedOperationException always, not implemented yet
-     */
+
     @Override
     public StudentDTO addStudent(StudentDTO student) {
-        throw new UnsupportedOperationException("addStudent not supported in this facade");
+        return studentService.addStudent(student);
     }
 
     @Override
@@ -51,7 +47,7 @@ public class StudentFacadeImpl implements StudentFacade {
      */
     @Override
     public void deleteStudent(int id) {
-        throw new UnsupportedOperationException("deleteStudent not supported in this facade");
+        studentService.deleteStudent(id);
     }
 
     @Override
