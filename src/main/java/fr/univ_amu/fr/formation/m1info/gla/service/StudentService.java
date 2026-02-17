@@ -1,9 +1,13 @@
 package fr.univ_amu.fr.formation.m1info.gla.service;
 
+import fr.univ_amu.fr.formation.m1info.gla.data.CourseConvertor;
 import fr.univ_amu.fr.formation.m1info.gla.data.GradeConvertor;
-import fr.univ_amu.fr.formation.m1info.gla.data.dto.GradeDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.StudentConvertor;
+import fr.univ_amu.fr.formation.m1info.gla.data.TeacherConvertor;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.GradeDTO;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.model.Course;
 import fr.univ_amu.fr.formation.m1info.gla.model.Student;
 import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
@@ -14,26 +18,27 @@ import java.util.Optional;
 
 public class StudentService {
     private final DAO<Integer, StudentDTO> studentDAO;
-    private final List<Course> courses;
-    private final List<Teacher> teachers;
-    private final StudentConvertor convertor;
+    private final DAO<Integer, CourseDTO> courseDAO;
+    private final DAO<Integer, TeacherDTO> teacherDAO;
 
     public StudentService(DAO<Integer, StudentDTO> studentDAO,
-                          List<Course> courses,
-                          List<Teacher> teachers) {
+                          DAO<Integer, CourseDTO> courseDAO,
+                          DAO<Integer, TeacherDTO> teacherDAO) {
         this.studentDAO = studentDAO;
-        this.courses = courses;
-        this.teachers = teachers;
-        this.convertor = new StudentConvertor(courses);
+        this.courseDAO = courseDAO;
+        this.teacherDAO = teacherDAO;
     }
 
     public List<StudentDTO> findStudent(String name, String surname) {
         return studentDAO.getAll().stream()
-            .filter(studentDTO -> studentDTO.name().contains(name) && studentDTO.surname().contains(surname))
-            .toList();
+                .filter(studentDTO -> studentDTO.name().contains(name) && studentDTO.surname().contains(surname))
+                .toList();
     }
 
     public GradeDTO getStudentGradeDTO(StudentDTO studentDto) {
+        List<Teacher> teachers = loadTeachers();
+        List<Course> courses = loadCourses(teachers);
+
         StudentConvertor studentConvertor = new StudentConvertor(courses);
         GradeConvertor gradeConvertor = new GradeConvertor(teachers);
         Student student = studentConvertor.fromDTO(studentDto);
@@ -76,7 +81,7 @@ public class StudentService {
      */
     public void deleteStudent(int id) {
         StudentDTO student = studentDAO.get(id)
-            .orElseThrow(() -> new RuntimeException("Étudiant non trouvé avec id: " + id));
+                .orElseThrow(() -> new RuntimeException("Étudiant non trouvé avec id: " + id));
         studentDAO.delete(student);
     }
 
@@ -88,29 +93,12 @@ public class StudentService {
      */
     public List<StudentDTO> getStudentsByCourse(int courseId) {
         return studentDAO.getAll().stream()
-            .filter(s -> s.courses().contains(courseId))
-            .toList();
+                .filter(s -> s.courses().contains(courseId))
+                .toList();
     }
 
     /**
-     * Add a mark to a student for a specific course and exam
-     *
-     * @param studentId the student ID
-     * @param course    the course object
-     * @param examName  the name of the exam (e.g., "ET", "CC", "TP")
-     * @param mark      the grade value
-     */
-    public void addMarkToStudent(int studentId, Course course, String examName, double mark) {
-        StudentDTO studentDto = studentDAO.get(studentId)
-            .orElseThrow(() -> new RuntimeException("Étudiant non trouvé"));
-
-        Student student = convertor.fromDTO(studentDto);
-        student.addMark(course, examName, mark);
-        studentDAO.update(convertor.toDTO(student));
-    }
-
-    /**
-     * Add a mark to a student for a specific course (by ID) and exam
+     * Add a mark to a student for a specific course (by ID) and exam.
      *
      * @param studentId the student ID
      * @param courseId  the course ID
@@ -118,11 +106,21 @@ public class StudentService {
      * @param mark      the grade value
      */
     public void addMarkToStudent(int studentId, int courseId, String examName, double mark) {
+        List<Teacher> teachers = loadTeachers();
+        List<Course> courses = loadCourses(teachers);
+
         Course course = courses.stream()
-            .filter(c -> c.getId() == courseId)
-            .findFirst()
-            .orElseThrow(() -> new RuntimeException("Cours non trouvé avec id: " + courseId));
-        addMarkToStudent(studentId, course, examName, mark);
+                .filter(c -> c.getId() == courseId)
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Cours non trouvé avec id: " + courseId));
+
+        StudentDTO studentDto = studentDAO.get(studentId)
+                .orElseThrow(() -> new RuntimeException("Étudiant non trouvé"));
+
+        StudentConvertor studentConvertor = new StudentConvertor(courses);
+        Student student = studentConvertor.fromDTO(studentDto);
+        student.addMark(course, examName, mark);
+        studentDAO.update(studentConvertor.toDTO(student));
     }
 
     /**
@@ -134,5 +132,19 @@ public class StudentService {
     public StudentDTO updateStudent(StudentDTO student) {
         studentDAO.update(student);
         return student;
+    }
+
+    private List<Teacher> loadTeachers() {
+        TeacherConvertor teacherConvertor = new TeacherConvertor();
+        return teacherDAO.getAll().stream()
+                .map(teacherConvertor::fromDTO)
+                .toList();
+    }
+
+    private List<Course> loadCourses(List<Teacher> teachers) {
+        CourseConvertor courseConvertor = new CourseConvertor(teachers);
+        return courseDAO.getAll().stream()
+                .map(courseConvertor::fromDTO)
+                .toList();
     }
 }

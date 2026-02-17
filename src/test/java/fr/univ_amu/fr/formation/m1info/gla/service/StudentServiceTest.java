@@ -1,15 +1,17 @@
 package fr.univ_amu.fr.formation.m1info.gla.service;
 
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.StudentDTO;
-import fr.univ_amu.fr.formation.m1info.gla.model.Course;
-import fr.univ_amu.fr.formation.m1info.gla.model.Teacher;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.data.dto.TeacherDTO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.InMemoryDAO;
 import fr.univ_amu.fr.formation.m1info.gla.storage.IntegerFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -17,15 +19,15 @@ class StudentServiceTest {
 
     private StudentService service;
     private InMemoryDAO<Integer, IntegerFactory, StudentDTO> studentDAO;
-    private List<Course> courses;
-    private List<Teacher> teachers;
+    private InMemoryDAO<Integer, IntegerFactory, CourseDTO> courseDAO;
+    private InMemoryDAO<Integer, IntegerFactory, TeacherDTO> teacherDAO;
 
     @BeforeEach
     void setUp() {
         studentDAO = new InMemoryDAO<>(new IntegerFactory(-1));
-        teachers = new ArrayList<>();
-        courses = new ArrayList<>();
-        service = new StudentService(studentDAO, courses, teachers);
+        courseDAO = new InMemoryDAO<>(new IntegerFactory(-1));
+        teacherDAO = new InMemoryDAO<>(new IntegerFactory(-1));
+        service = new StudentService(studentDAO, courseDAO, teacherDAO);
     }
 
     @Test
