@@ -80,6 +80,7 @@
 
                         <form method="post" action="/student/update">
                             <input type="hidden" name="id" value="${student.id()}" />
+                            <input type="hidden" name="version" value="${student.version()}" />
 
                             <!-- Informations personnelles -->
                             <div class="form-row mb-3">

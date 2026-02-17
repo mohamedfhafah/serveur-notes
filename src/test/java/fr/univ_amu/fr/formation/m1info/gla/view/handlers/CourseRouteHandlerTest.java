@@ -151,14 +151,14 @@ class CourseRouteHandlerTest {
 
     @Test
     void updateRoute_shouldUseFormDescriptionAndCredits() {
-        CourseDTO existing = new CourseDTO(1, "Old", "Desc", 6, "ET", null);
+        CourseDTO existing = new CourseDTO(1, "Old", "Desc", 6, "ET", null, 99L);
         when(controller.getCourseById(1)).thenReturn(Optional.of(existing));
         Javalin app = newApp();
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.post(
                     "/course/update",
-                    "id=1&name=NewName&description=NewDesc&credits=8&formula=CC&teacherId=7",
+                    "id=1&name=NewName&description=NewDesc&credits=8&formula=CC&teacherId=7&version=4",
                     request -> request.addHeader("Content-Type", "application/x-www-form-urlencoded"))) {
                 assertThat(response.code()).isBetween(200, 399);
             }
@@ -170,7 +170,8 @@ class CourseRouteHandlerTest {
                         && "NewDesc".equals(course.description())
                         && course.credits() == 8
                         && "CC".equals(course.formula())
-                        && Integer.valueOf(7).equals(course.supervisorId())));
+                        && Integer.valueOf(7).equals(course.supervisorId())
+                        && course.version() == 4L));
     }
 
     @Test
@@ -181,6 +182,20 @@ class CourseRouteHandlerTest {
             try (Response response = client.post(
                     "/course/update",
                     "id=abc&name=NewName",
+                    request -> request.addHeader("Content-Type", "application/x-www-form-urlencoded"))) {
+                assertThat(response.code()).isEqualTo(400);
+            }
+        });
+    }
+
+    @Test
+    void updateRoute_shouldReturn400WhenVersionMissing() {
+        Javalin app = newApp();
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.post(
+                    "/course/update",
+                    "id=1&name=NewName&description=NewDesc&credits=8&formula=CC&teacherId=7",
                     request -> request.addHeader("Content-Type", "application/x-www-form-urlencoded"))) {
                 assertThat(response.code()).isEqualTo(400);
             }

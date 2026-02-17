@@ -21,6 +21,7 @@ import java.util.Set;
 public class CourseRouteHandler implements RouteHandler {
     private static final String COURSE_FIND_PATH = "/course/find";
     private static final String COURSE_NOT_FOUND_PREFIX = "Course not found with id: ";
+    private static final String VERSION_PARAM = "version";
 
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
@@ -76,6 +77,7 @@ public class CourseRouteHandler implements RouteHandler {
         int credits = getRequiredIntFormParam(ctx, "credits");
         String formula = ctx.formParam("formula");
         Integer teacherId = getOptionalIntFormParam(ctx, "teacherId");
+        long expectedVersion = getRequiredLongFormParam(ctx, VERSION_PARAM);
 
         CourseDTO existing = controller.getCourseById(id)
             .orElseThrow(() -> new NotFoundResponse(COURSE_NOT_FOUND_PREFIX + id));
@@ -86,7 +88,7 @@ public class CourseRouteHandler implements RouteHandler {
             credits,
             formula != null ? formula : existing.formula(),
             teacherId,
-            existing.version());
+            expectedVersion);
         controller.updateCourse(updated);
         ctx.redirect(COURSE_FIND_PATH);
     }
@@ -156,6 +158,10 @@ public class CourseRouteHandler implements RouteHandler {
         return parseIntOrThrow(ctx.formParam(paramName), paramName);
     }
 
+    private long getRequiredLongFormParam(Context ctx, String paramName) {
+        return parseLongOrThrow(ctx.formParam(paramName), paramName);
+    }
+
     private Integer getOptionalIntFormParam(Context ctx, String paramName) {
         String value = ctx.formParam(paramName);
         if (value == null || value.isEmpty()) {
@@ -170,6 +176,17 @@ public class CourseRouteHandler implements RouteHandler {
         }
         try {
             return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new BadRequestResponse("Parameter '" + paramName + "' must be a number");
+        }
+    }
+
+    private long parseLongOrThrow(String value, String paramName) {
+        if (value == null) {
+            throw new BadRequestResponse("Parameter '" + paramName + "' is missing");
+        }
+        try {
+            return Long.parseLong(value);
         } catch (NumberFormatException e) {
             throw new BadRequestResponse("Parameter '" + paramName + "' must be a number");
         }

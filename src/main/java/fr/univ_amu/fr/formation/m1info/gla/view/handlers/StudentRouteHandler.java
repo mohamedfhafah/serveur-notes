@@ -10,6 +10,7 @@ import io.javalin.http.Context;
 import io.javalin.http.BadRequestResponse;
 import io.javalin.http.NotFoundResponse;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +22,8 @@ public class StudentRouteHandler implements RouteHandler {
     private static final String STUDENT_FIND_PATH = "/student/find";
     private static final String SURNAME_PARAM = "surname";
     private static final String STUDENT_NOT_FOUND_PREFIX = "Student not found with id: ";
+    private static final String COURSE_IDS_PARAM = "courseIds";
+    private static final String VERSION_PARAM = "version";
 
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
@@ -49,9 +52,7 @@ public class StudentRouteHandler implements RouteHandler {
     private void handleCreate(Context ctx, AppController controller) {
         String name = getRequiredFormParam(ctx, "name");
         String surname = getRequiredFormParam(ctx, SURNAME_PARAM);
-        List<Integer> courseIds = ctx.formParams("courseIds").stream()
-                .map(Integer::parseInt)
-                .toList();
+        List<Integer> courseIds = parseIntListOrThrow(ctx.formParams(COURSE_IDS_PARAM), COURSE_IDS_PARAM);
         controller.createStudent(name, surname, courseIds);
         ctx.redirect(STUDENT_FIND_PATH);
     }
@@ -72,12 +73,11 @@ public class StudentRouteHandler implements RouteHandler {
         int id = getRequiredIntFormParam(ctx, "id");
         String name = getRequiredFormParam(ctx, "name");
         String surname = getRequiredFormParam(ctx, SURNAME_PARAM);
-        List<Integer> courseIds = ctx.formParams("courseIds").stream()
-                .map(Integer::parseInt)
-                .toList();
+        long expectedVersion = getRequiredLongFormParam(ctx, VERSION_PARAM);
+        List<Integer> courseIds = parseIntListOrThrow(ctx.formParams(COURSE_IDS_PARAM), COURSE_IDS_PARAM);
         StudentDTO existing = controller.getStudentById(id)
             .orElseThrow(() -> new NotFoundResponse(STUDENT_NOT_FOUND_PREFIX + id));
-        StudentDTO updated = new StudentDTO(id, name, surname, courseIds, existing.marks(), existing.version());
+        StudentDTO updated = new StudentDTO(id, name, surname, courseIds, existing.marks(), expectedVersion);
         controller.updateStudent(updated);
         ctx.redirect(STUDENT_FIND_PATH);
     }
@@ -122,6 +122,10 @@ public class StudentRouteHandler implements RouteHandler {
         return parseIntOrThrow(ctx.formParam(paramName), paramName);
     }
 
+    private long getRequiredLongFormParam(Context ctx, String paramName) {
+        return parseLongOrThrow(ctx.formParam(paramName), paramName);
+    }
+
     private int parseIntOrThrow(String value, String paramName) {
         if (value == null) {
             throw new BadRequestResponse("Parameter '" + paramName + "' is missing");
@@ -131,5 +135,24 @@ public class StudentRouteHandler implements RouteHandler {
         } catch (NumberFormatException e) {
             throw new BadRequestResponse("Parameter '" + paramName + "' must be a number");
         }
+    }
+
+    private long parseLongOrThrow(String value, String paramName) {
+        if (value == null) {
+            throw new BadRequestResponse("Parameter '" + paramName + "' is missing");
+        }
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            throw new BadRequestResponse("Parameter '" + paramName + "' must be a number");
+        }
+    }
+
+    private List<Integer> parseIntListOrThrow(List<String> values, String paramName) {
+        List<Integer> parsed = new ArrayList<>();
+        for (String value : values) {
+            parsed.add(parseIntOrThrow(value, paramName));
+        }
+        return parsed;
     }
 }

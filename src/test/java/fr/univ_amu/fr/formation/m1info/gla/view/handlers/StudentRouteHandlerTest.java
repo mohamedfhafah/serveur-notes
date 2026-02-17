@@ -93,6 +93,20 @@ class StudentRouteHandlerTest {
     }
 
     @Test
+    void createRoute_shouldReturn400WhenCourseIdIsInvalid() {
+        Javalin app = newApp();
+
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.post(
+                    "/student/create",
+                    "name=Ana&surname=Durand&courseIds=abc",
+                    request -> request.addHeader("Content-Type", "application/x-www-form-urlencoded"))) {
+                assertThat(response.code()).isEqualTo(400);
+            }
+        });
+    }
+
+    @Test
     void editRoute_shouldRender200WhenStudentExists() {
         StudentDTO student = new StudentDTO(1, "Ana", "Durand", List.of(), Map.of());
         when(controller.getStudentById(1)).thenReturn(Optional.of(student));
@@ -132,14 +146,14 @@ class StudentRouteHandlerTest {
 
     @Test
     void updateRoute_shouldUseFormCoursesAndExistingMarks() {
-        StudentDTO existing = new StudentDTO(1, "Old", "Name", List.of(2), Map.of(2, Map.of("ET", 12.0)));
+        StudentDTO existing = new StudentDTO(1, "Old", "Name", List.of(2), Map.of(2, Map.of("ET", 12.0)), 99L);
         when(controller.getStudentById(1)).thenReturn(Optional.of(existing));
         Javalin app = newApp();
 
         JavalinTest.test(app, (server, client) -> {
             try (Response response = client.post(
                     "/student/update",
-                    "id=1&name=New&surname=Name&courseIds=2&courseIds=3",
+                    "id=1&name=New&surname=Name&version=5&courseIds=2&courseIds=3",
                     request -> request.addHeader("Content-Type", "application/x-www-form-urlencoded"))) {
                 assertThat(response.code()).isBetween(200, 399);
             }
@@ -150,7 +164,8 @@ class StudentRouteHandlerTest {
                         && "New".equals(student.name())
                         && "Name".equals(student.surname())
                         && student.courses().equals(List.of(2, 3))
-                        && student.marks().equals(existing.marks())));
+                        && student.marks().equals(existing.marks())
+                        && student.version() == 5L));
     }
 
     @Test
@@ -160,6 +175,19 @@ class StudentRouteHandlerTest {
             try (Response response = client.post(
                     "/student/update",
                     "id=bad&name=New&surname=Name",
+                    request -> request.addHeader("Content-Type", "application/x-www-form-urlencoded"))) {
+                assertThat(response.code()).isEqualTo(400);
+            }
+        });
+    }
+
+    @Test
+    void updateRoute_shouldReturn400WhenVersionIsMissing() {
+        Javalin app = newApp();
+        JavalinTest.test(app, (server, client) -> {
+            try (Response response = client.post(
+                    "/student/update",
+                    "id=1&name=New&surname=Name",
                     request -> request.addHeader("Content-Type", "application/x-www-form-urlencoded"))) {
                 assertThat(response.code()).isEqualTo(400);
             }

@@ -80,6 +80,7 @@
 
                         <form method="post" action="/course/update">
                             <input type="hidden" name="id" value="${course.id()}" />
+                            <input type="hidden" name="version" value="${course.version()}" />
 
                             <!-- Informations du cours -->
                             <div class="form-group">
