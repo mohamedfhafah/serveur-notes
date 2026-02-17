@@ -2,6 +2,7 @@ package fr.univ_amu.fr.formation.m1info.gla.view.apihttp;
 
 import fr.univ_amu.fr.formation.m1info.gla.controller.AppController;
 import fr.univ_amu.fr.formation.m1info.gla.data.dto.CourseDTO;
+import fr.univ_amu.fr.formation.m1info.gla.storage.OptimisticLockConflictException;
 import fr.univ_amu.fr.formation.m1info.gla.technical.FormulaParserErrorListener;
 import fr.univ_amu.fr.formation.m1info.gla.view.RouteHandler;
 import io.javalin.Javalin;
@@ -21,6 +22,8 @@ public class CourseController implements RouteHandler {
     private static final String COURSE_BASE_PATH = "/api/courses";
     private static final String ID_PATH_SUFFIX = "/{id}";
     private static final String COURSE_ID_PATH = COURSE_BASE_PATH + ID_PATH_SUFFIX;
+    private static final String IF_MATCH_HEADER = "If-Match";
+    private static final String ETAG_HEADER = "ETag";
 
     @Override
     public void registerRoutes(Javalin app, AppController controller) {
@@ -35,13 +38,15 @@ public class CourseController implements RouteHandler {
         Integer id = parseId(ctx);
         if (id == null) return;
 
-        Optional<CourseDTO> course = appController.getCourseById(id);
-        if (course.isEmpty()) {
+        Optional<CourseDTO> courseOpt = appController.getCourseById(id);
+        if (courseOpt.isEmpty()) {
             ctx.status(HttpStatus.NOT_FOUND);
             return;
         }
 
-        ctx.status(HttpStatus.OK).json(course.get());
+        CourseDTO course = courseOpt.get();
+        setEtag(ctx, course.version());
+        ctx.status(HttpStatus.OK).json(course);
     }
 
     private void handleGetAll(@NotNull Context ctx, AppController appController) {
@@ -53,13 +58,24 @@ public class CourseController implements RouteHandler {
         Integer id = parseId(ctx);
         if (id == null) return;
 
-        Optional<CourseDTO> course = appController.getCourseById(id);
-        if (course.isEmpty()) {
+        Optional<CourseDTO> courseOpt = appController.getCourseById(id);
+        if (courseOpt.isEmpty()) {
             ctx.status(HttpStatus.NOT_FOUND);
             return;
         }
-        appController.deleteCourse(id);
-        ctx.status(HttpStatus.NO_CONTENT);
+        Long expectedVersion = parseIfMatchVersion(ctx);
+        if (expectedVersion == null) return;
+        CourseDTO course = courseOpt.get();
+        if (course.version() != expectedVersion) {
+            ctx.status(HttpStatus.PRECONDITION_FAILED);
+            return;
+        }
+        try {
+            appController.deleteCourse(id, expectedVersion);
+            ctx.status(HttpStatus.NO_CONTENT);
+        } catch (OptimisticLockConflictException e) {
+            ctx.status(HttpStatus.CONFLICT);
+        }
     }
 
     private void handleCreate(@NotNull Context ctx, AppController appController) {
@@ -74,14 +90,23 @@ public class CourseController implements RouteHandler {
                 course.formula(),
                 course.supervisorId());
         CourseDTO created = appController.addCourse(request);
+        setEtag(ctx, created.version());
         ctx.status(HttpStatus.CREATED).json(created);
     }
 
     private void handleUpdate(@NotNull Context ctx, AppController appController) {
         Integer id = parseId(ctx);
         if (id == null) return;
-        if (appController.getCourseById(id).isEmpty()) {
+        Optional<CourseDTO> existingOpt = appController.getCourseById(id);
+        if (existingOpt.isEmpty()) {
             ctx.status(HttpStatus.NOT_FOUND);
+            return;
+        }
+        Long expectedVersion = parseIfMatchVersion(ctx);
+        if (expectedVersion == null) return;
+        CourseDTO existing = existingOpt.get();
+        if (existing.version() != expectedVersion) {
+            ctx.status(HttpStatus.PRECONDITION_FAILED);
             return;
         }
         CourseDTO course = getCourseDTO(ctx, appController);
@@ -93,8 +118,16 @@ public class CourseController implements RouteHandler {
                 course.description(),
                 course.credits(),
                 course.formula(),
-                course.supervisorId());
-        CourseDTO persisted = appController.updateCourse(updated);
+                course.supervisorId(),
+                expectedVersion);
+        CourseDTO persisted;
+        try {
+            persisted = appController.updateCourse(updated);
+        } catch (OptimisticLockConflictException e) {
+            ctx.status(HttpStatus.CONFLICT);
+            return;
+        }
+        setEtag(ctx, persisted.version());
         ctx.status(HttpStatus.OK).json(persisted);
     }
 
@@ -149,5 +182,42 @@ public class CourseController implements RouteHandler {
             return null;
         }
         return course;
+    }
+
+    @Nullable
+    private Long parseIfMatchVersion(@NotNull Context ctx) {
+        String ifMatchValue = ctx.header(IF_MATCH_HEADER);
+        if (ifMatchValue == null || ifMatchValue.isBlank()) {
+            ctx.status(HttpStatus.PRECONDITION_FAILED);
+            return null;
+        }
+        try {
+            return parseVersionFromEtag(ifMatchValue);
+        } catch (IllegalArgumentException e) {
+            ctx.status(HttpStatus.PRECONDITION_FAILED);
+            return null;
+        }
+    }
+
+    private long parseVersionFromEtag(@NotNull String etag) {
+        String value = etag.trim();
+        if (value.startsWith("W/")) {
+            value = value.substring(2).trim();
+        }
+        if (value.startsWith("\"") && value.endsWith("\"") && value.length() >= 2) {
+            value = value.substring(1, value.length() - 1);
+        }
+        if (value.startsWith("v")) {
+            value = value.substring(1);
+        }
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid ETag version: " + etag, e);
+        }
+    }
+
+    private void setEtag(@NotNull Context ctx, long version) {
+        ctx.header(ETAG_HEADER, "\"v" + version + "\"");
     }
 }
