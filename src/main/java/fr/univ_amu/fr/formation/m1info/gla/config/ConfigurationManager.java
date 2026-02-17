@@ -9,7 +9,8 @@ public class ConfigurationManager {
     private static final Properties properties = new Properties();
 
     static {
-        try (InputStream input = ConfigurationManager.class.getClassLoader().getResourceAsStream(PROPERTIES_FILE)) {
+        ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
+        try (InputStream input = contextClassLoader.getResourceAsStream(PROPERTIES_FILE)) {
             if (input == null) {
                 throw new RuntimeException("Sorry, unable to find " + PROPERTIES_FILE);
             }

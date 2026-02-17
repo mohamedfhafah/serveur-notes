@@ -50,13 +50,23 @@ pmd {
     toolVersion = "7.16.0"
     rulesMinimumPriority = 5
     ruleSets = listOf("category/java/errorprone.xml", "category/java/bestpractices.xml")
-    isIgnoreFailures = true
+    isIgnoreFailures = false
 }
 
 apply(from = "pmd-excludes.gradle.kts")
 
+tasks.named<org.gradle.api.plugins.quality.Pmd>("pmdMain") {
+    ignoreFailures = false
+}
+
+tasks.named<org.gradle.api.plugins.quality.Pmd>("pmdTest") {
+    // Keep PMD informational on legacy tests until test-rule debt is cleaned.
+    ignoreFailures = true
+}
+
 tasks.matching { it.name.startsWith("sonarlint") }.configureEach {
     if (this is VerificationTask) {
+        // Keep SonarLint informational while historical debt is paid down incrementally.
         ignoreFailures = true
     }
 }
